@@ -2,7 +2,7 @@
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
-Realizado por Dr. Genaro Chicatti Enríquez, Médico Interno de Pregrado (IESIT). Colaborador: Juvenal.
+Realizado por Dr. Genaro Chicatti Enríquez, Médico Interno de Pregrado (IESIT). Colaborador: Dr. Juvenal.
 
 ## Prototipo 1
 

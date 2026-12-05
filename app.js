@@ -1,5 +1,5 @@
 /* Electrocardiograma · prototipo 1 (pantallas vacías)
-   Realizado por Dr. Genaro Chicatti Enríquez · Colaborador: Juvenal */
+   Realizado por Dr. Genaro Chicatti Enríquez · Colaborador: Dr. Juvenal */
 'use strict';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -46,7 +46,7 @@ const APRENDER=[
  {id:'pasos',t:'Lectura en 7 pasos',d:'Ritmo, frecuencia, eje, onda P y PR, QRS, ST y T, y QT, con ejemplos interactivos.',ic:'steps',c:'#8668ff',
   plan:['Un paso por pantalla con comparadores de trazos','Deslizador de frecuencia y rueda del eje','Calculadora de QT (intervalo QT) corregido','Resumen final de los 7 pasos']},
  {id:'atlas',t:'Atlas de los 36 ritmos',d:'Una ficha por ritmo: criterios, trazo, clínica, diferenciales y conducta.',ic:'atlas',c:'#e3002b',
-  plan:['Las 36 fichas agrupadas como en la lista de Juvenal','Trazo de 12 derivaciones con hallazgos resaltados','Botón «Verlo en el monitor» en cada ritmo','Buscador por nombre']},
+  plan:['Las 36 fichas agrupadas como en la lista del Dr. Juvenal','Trazo de 12 derivaciones con hallazgos resaltados','Botón «Verlo en el monitor» en cada ritmo','Buscador por nombre']},
  {id:'casos',t:'Casos clínicos',d:'Los 10 casos del documento de exposición junto con los casos de GCHE2.',ic:'cases',c:'#00a1b3',
   plan:['Viñeta, signos vitales y trazo de 12 derivaciones','Respuesta oculta hasta revelar','Por qué no las otras opciones, conducta y perla clínica','Repetir solo los casos fallados']},
  {id:'practica',t:'Práctica',d:'Cinco modos para entrenar el ojo con trazos al azar.',ic:'bolt',c:'#ff9f0a',
@@ -75,13 +75,13 @@ function card(href,c,ic,title,desc,i,cls='mod'){return`<a class="card glass ${cl
 function vInicio(){
  const f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
  return`<p class="date rise" style="--i:0">${f.charAt(0).toUpperCase()+f.slice(1)}</p>
- <h1 class="rise" style="--i:1">${saludo()},<br>bienvenido <span class="blue">Dr. Genaro</span></h1>
+ <h1 class="rise" style="--i:1">${saludo()},<br><span class="blue">te damos la bienvenida</span></h1>
  <p class="lead rise" style="--i:2">Elige por dónde empezar.</p>
  <div class="mods">
   ${card('#aprender','#0071e3','book','Aprender a leer el electrocardiograma','Fundamentos, lectura en 7 pasos, atlas de 36 ritmos, casos clínicos y práctica.',3)}
   ${card('#monitor','#00a1b3','monitor','Monitor','Monitor de signos vitales interactivo: 36 ritmos, desfibrilador, marcapasos, medicamentos y escenarios.',4)}
  </div>
- <p class="credits rise" style="--i:6">Realizado por <b>Dr. Genaro Chicatti Enríquez</b> · Colaborador: <b>Juvenal</b><br>${VERSION}</p>`;}
+ <p class="credits rise" style="--i:6">Realizado por <b>Dr. Genaro Chicatti Enríquez</b><br>Colaborador: <b>Dr. Juvenal</b><br>${VERSION}</p>`;}
 function vAprender(){return`<a class="back rise" href="#inicio">${svgI('back',18)}Inicio</a>
  <h1 class="rise" style="--i:1">Aprender a leer</h1>
  <p class="lead rise" style="--i:2">De lo básico a lo práctico. Cada sección se llenará en el siguiente prototipo.</p>
@@ -89,7 +89,7 @@ function vAprender(){return`<a class="back rise" href="#inicio">${svgI('back',18
 function vSeccion(id){const s=APRENDER.find(x=>x.id===id);if(!s)return vAprender();
  let extra='';
  if(id==='atlas')extra=`<div class="glass empty rise" style="--i:4;text-align:left"><h3 style="text-align:center">Los 36 ritmos</h3>${RITMOS.map(([g,l])=>`<p class="date" style="margin-top:16px">${g}</p><ul class="plan" style="margin:4px 0 0;max-width:none">${l.map(n=>`<li style="--c:${s.c}">${n}</li>`).join('')}</ul>`).join('')}</div>`;
- if(id==='biblio')extra=`<div class="glass empty rise" style="--i:4"><h3>Créditos</h3><p>Realizado por <b>Dr. Genaro Chicatti Enríquez</b>, Médico Interno de Pregrado.<br>Instituto de Estudios Superiores del Istmo de Tehuantepec (IESIT), Licenciatura de Médico Cirujano.</p><p style="margin-top:12px">Colaborador: <b>Juvenal</b></p></div>`;
+ if(id==='biblio')extra=`<div class="glass empty rise" style="--i:4"><h3>Créditos</h3><p>Realizado por <b>Dr. Genaro Chicatti Enríquez</b>, Médico Interno de Pregrado.<br>Instituto de Estudios Superiores del Istmo de Tehuantepec (IESIT), Licenciatura de Médico Cirujano.</p><p style="margin-top:12px">Colaborador: <b>Dr. Juvenal</b></p></div>`;
  return`<a class="back rise" href="#aprender">${svgI('back',18)}Aprender a leer</a>
  <h1 class="rise" style="--i:1">${s.t}</h1>
  <p class="lead rise" style="--i:2">${s.d}</p>
