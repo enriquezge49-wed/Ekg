@@ -214,3 +214,14 @@ body.mon-on main{max-width:none;padding:0;margin:0}
   .rot button{margin-left:auto;color:#4aa0ff;font-weight:600}
   .mon.rot-ok .rot{display:none}
 }
+
+/* Dosis y evaluación */
+.dose p{margin:4px 0 10px;font-size:15px;line-height:1.5;color:#d6d6db}
+.dose .give{color:#30d158;border-color:#2e6b3d;min-height:44px;width:100%}
+.score{display:flex;align-items:center;gap:18px;margin:2px 0 14px}
+.ring2{--p:0;width:96px;height:96px;border-radius:50%;flex:none;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,#1b1e23 78%,transparent 80%),conic-gradient(#30d158 calc(var(--p)*1%),#2c313a 0)}
+.ring2 b{font-size:30px;font-weight:600;line-height:1}.ring2 span{font-size:11px;color:#8e8e93}
+.check{list-style:none;margin:0;padding:0}
+.check li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:9px 4px;border-bottom:1px solid #2c313a;font-size:14px}
+.check li b{font-size:15px}.check li.ok b{color:#30d158}.check li.no b{color:#ff6961}
+.check li em{font-style:normal;color:#8e8e93;font-size:12.5px;white-space:nowrap}

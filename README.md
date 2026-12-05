@@ -15,3 +15,10 @@ Realizado por Dr. Genaro Chicatti Enríquez, Médico Interno de Pregrado (IESIT)
 - Instructivo del monitor (desde el inicio y desde Ayuda).
 - Los 36 ritmos con trazo real del motor de GCHE2, signos vitales propios, pulso y presión coherentes con cada latido, frecuencia calculada del trazo y capnografía.
 - Cambio de derivación, ventana real de 12 derivaciones, ritmo al azar con el nombre oculto, sonido (pitido y alarmas) y alarmas que se silencian 2 minutos.
+
+## Prototipo 2, parte 2
+
+- Respuesta del paciente en modo de libro o realista: desfibrilación, cardioversión sincronizada, medicamentos con dosis (guías 2025 de la Asociación Americana del Corazón), marcapasos transcutáneo con espigas y captura, y compresiones con artefacto y capnografía.
+- Desfibrilador automático con avisos hablados.
+- Nueve escenarios con presentación narrada, evolución, lista de cotejo, errores y puntaje en la hoja de código.
+- Pestañita de nueva actualización.
