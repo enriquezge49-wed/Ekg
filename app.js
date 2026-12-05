@@ -9,7 +9,7 @@ const store={
   get(k,d){try{const v=localStorage.getItem('ekg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('ekg_'+k,JSON.stringify(v))}catch(e){}}
 };
-const VERSION='Prototipo 1';
+const VERSION='Prototipo 2 · parte 1';
 
 /* ---------- Los 36 ritmos (lista de Juvenal) ---------- */
 const RITMOS=[
@@ -81,6 +81,7 @@ function vInicio(){
   ${card('#aprender','#0071e3','book','Aprender a leer el electrocardiograma','Fundamentos, lectura en 7 pasos, atlas de 36 ritmos, casos clínicos y práctica.',3)}
   ${card('#monitor','#00a1b3','monitor','Monitor','Monitor de signos vitales interactivo: 36 ritmos, desfibrilador, marcapasos, medicamentos y escenarios.',4)}
  </div>
+ <div class="links rise" style="--i:5"><a class="pill ghost" href="#instructivo">${svgI('book',18)}Instructivo del monitor</a></div>
  <p class="credits rise" style="--i:6">Realizado por <b>Dr. Genaro Chicatti Enríquez</b><br>Colaborador: <b>Dr. Juvenal</b><br>${VERSION}</p>`;}
 function vAprender(){return`<a class="back rise" href="#inicio">${svgI('back',18)}Inicio</a>
  <h1 class="rise" style="--i:1">Aprender a leer</h1>
@@ -95,6 +96,30 @@ function vSeccion(id){const s=APRENDER.find(x=>x.id===id);if(!s)return vAprender
  <p class="lead rise" style="--i:2">${s.d}</p>
  <div class="glass empty rise" style="--i:3;--c:${s.c}"><span class="ic" style="--c:${s.c}">${svgI(s.ic,26)}</span><h3>Contenido pendiente</h3><p>Esta pantalla está vacía a propósito: en este prototipo solo revisamos la navegación y el diseño. Aquí irá:</p><ul class="plan">${s.plan.map(p=>`<li>${p}</li>`).join('')}</ul></div>${extra}`;}
 
+
+/* ---------- Instructivo del monitor ---------- */
+const PREP='<span class="badge"><i></i>En preparación</span>';
+const GUIA=[
+ ['Qué es','monitor','#00a1b3',`<p>Un monitor de signos vitales para practicar como si estuvieras a pie de cama. Corre 36 ritmos con su electrocardiograma, presión arterial, saturación de oxígeno y capnografía, y te deja usar el desfibrilador, el marcapasos y los medicamentos.</p><p class="muted">Es una herramienta educativa: no sustituye la formación certificada en soporte vital ni las guías de tu institución.</p>`],
+ ['La pantalla','grid','#0071e3',`<ul class="plan"><li><b>Cuatro canales:</b> electrocardiograma (verde), presión arterial (rojo), pletismografía de la saturación (azul) y capnografía (amarillo). El número grande de cada canal está a la derecha.</li><li><b>La curva de pulso es coherente con el ritmo:</b> en la fibrilación auricular cambia de altura latido a latido, en el bigeminismo la extrasístole casi no genera pulso y en los ritmos de paro desaparece.</li><li><b>Columna derecha:</b> alarmas con cronómetro, medir presión, 12 derivaciones, medicamentos, multimedia del caso y reanimación.</li><li><b>Panel de abajo:</b> ocultar canales, escenarios, marcapasos, temperatura y respiración, sincronizar, desfibrilador y energía.</li></ul>`],
+ ['Cambiar de ritmo','steps','#8668ff',`<ul class="plan"><li><b>Anterior y Siguiente</b> recorren los 36 ritmos en orden.</li><li><b>Teclado de ritmos</b> los muestra todos por grupo para elegir uno.</li><li><b>Ritmo al azar:</b> dentro del teclado. Oculta el nombre para que lo adivines; cuando tengas tu respuesta, toca <b>Revelar</b> sobre el trazo.</li><li><b>Derivación:</b> toca el botón <b>DII</b> del trazo para pasar por las 12 derivaciones.</li><li><b>12 derivaciones:</b> abre el electrocardiograma completo en papel del ritmo que está corriendo.</li></ul>`],
+ ['Practicar sin ver','atlas','#e3002b',`<ul class="plan"><li>Los botones <b>Ocultar</b> esconden la curva y el número de un canal.</li><li><b>Ocultar controles</b> deja solo las curvas; vuelve con <b>Mostrar controles</b>.</li><li>En el panel de instructor puedes apagar el nombre del ritmo en pantalla.</li></ul>`],
+ ['Desfibrilador','bolt','#ff9f0a',`<ul class="plan"><li>Elige la energía con las flechas, toca <b>Cargar</b> y, cuando se ilumine, <b>Descargar</b>.</li><li><b>Sincronizar</b> convierte la descarga en cardioversión sincronizada.</li><li><b>Analizar</b> simula el modo de desfibrilador automático.</li><li><b>Desarmar</b> anula la carga.</li><li>Que el paciente responda a la descarga ${PREP}</li></ul>`],
+ ['Marcapasos transcutáneo','chart','#03aa49',`<ul class="plan"><li>Enciéndelo y ajusta la frecuencia y los miliamperios.</li><li><b>Pausa</b> sirve para ver el ritmo propio del paciente.</li><li>Espigas en el trazo y captura al llegar al umbral ${PREP}</li></ul>`],
+ ['Medicamentos','cases','#00a1b3',`<ul class="plan"><li>Toca un medicamento para anotarlo en la hoja de código. Con <b>Agregar</b> sumas los tuyos.</li><li>Dosis, vía y efecto en el monitor ${PREP}</li></ul>`],
+ ['Reanimación y hoja de código','clock','#ff375f',`<ul class="plan"><li><b>Reanimación</b> inicia un ciclo de compresiones de 2 minutos y te avisa al terminar.</li><li><b>Iniciar escenario</b> arranca el cronómetro del código.</li><li><b>Hoja de código:</b> cada ritmo, descarga, medicamento y ciclo queda anotado con su hora.</li><li>Escenarios con evolución, evaluación final y puntaje ${PREP}</li></ul>`],
+ ['Alarmas y sonido','bolt','#ff9f0a',`<ul class="plan"><li>Amarillo: alarma media (frecuencia menor de 50 o mayor de 120, presión sistólica menor de 90, saturación menor de 90, apnea). Rojo: alarma alta (ritmos graves o sin pulso).</li><li>Las alarmas nunca dicen el nombre del ritmo, para no delatarlo.</li><li>Toca la <b>bocina</b> del trazo para el pitido de cada latido y el sonido de las alarmas. El tono del pitido baja cuando baja la saturación. En iPhone, quita el modo silencio.</li><li>Toca <b>Alarmas</b> para silenciarlas 2 minutos.</li><li>Avisos hablados del desfibrilador ${PREP}</li></ul>`],
+ ['Panel de instructor','sliders2','#6e6e73',`<ul class="plan"><li>Mantén presionado el <b>reloj</b> 2 segundos.</li><li>Ahí eliges el ritmo, apagas o enciendes su nombre en pantalla, cambias los signos vitales y escoges el modo de respuesta del paciente: <b>de libro</b> o <b>realista</b>.</li><li>Línea de tiempo y cambio gradual de ritmo ${PREP}</li></ul>`],
+ ['En el celular','phone','#0071e3',`<ul class="plan"><li>Úsalo en horizontal. Los controles de abajo se abren con el botón de <b>controles</b> de la barra superior.</li><li>Instala la aplicación desde el navegador para usarla sin internet.</li></ul>`]
+];
+I.sliders2='<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>';
+I.phone='<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>';
+function vGuia(){return`<a class="back rise" href="#inicio">${svgI('back',18)}Inicio</a>
+ <h1 class="rise" style="--i:1">Instructivo del monitor</h1>
+ <p class="lead rise" style="--i:2">Todo lo que puedes hacer con el botón Monitor.</p>
+ <div class="guide">${GUIA.map(([t,ic,c,h],i)=>`<section class="glass gsec rise" style="--i:${i+3};--c:${c}"><div class="gh"><span class="ic">${svgI(ic,22)}</span><h3>${t}</h3></div>${h}</section>`).join('')}</div>
+ <div class="rise" style="--i:16;text-align:center;margin-top:26px"><a class="pill" href="#monitor">Abrir el monitor ${svgI('arrow',16)}</a></div>`}
+
 /* ---------- Navegación ---------- */
 let current='';
 function route(){
@@ -106,7 +131,7 @@ function route(){
  if(h==='monitor'){document.body.classList.add('mon-on');app.innerHTML='';hasMon&&Monitor.mount(app);return}
  document.body.classList.remove('mon-on');
  const[a,b]=h.split('/');
- app.innerHTML=a==='aprender'?(b?vSeccion(b):vAprender()):vInicio();
+ app.innerHTML=a==='aprender'?(b?vSeccion(b):vAprender()):a==='instructivo'?vGuia():vInicio();
  window.scrollTo(0,0);
  cardFx();
 }
