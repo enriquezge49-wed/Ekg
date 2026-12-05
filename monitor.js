@@ -1,5 +1,5 @@
-/* Monitor de signos vitales · prototipo 1
-   Diseño completo con botones; los 36 trazos, la respuesta del paciente y el sonido llegan en el prototipo 2.
+/* Monitor de signos vitales: 36 ritmos con trazo real, respuesta del paciente (de libro o realista),
+   desfibrilador, marcapasos, medicamentos, compresiones, escenarios con evaluación y panel de instructor.
    Las curvas que corren aquí son solo una demostración de ritmo sinusal. */
 'use strict';
 const Monitor=(()=>{
@@ -43,7 +43,7 @@ const ENERGIAS=[50,70,100,120,150,170,200,300,360];
 let S,raf=0,el,timers=[];
 const fresh=()=>({paused:false,t:60,last:0,rhythm:0,showDx:store.get('monShowDx',true),mode:store.get('monMode','libro'),
  v:{...RDEF['Ritmo sinusal normal'].v},hid:{},sync:false,lead:1,sound:store.get('monSound',false),mystery:false,silenceUntil:0,
- gen:null,t0:0,n:0,vi:0,trimT:0,hr:75,al:null,extra:null,capture:false,sc:null,ev:[],sched:[],voz:store.get('monVoz',true),thr:60,paceT0:0,analyzing:false,
+ gen:null,t0:0,n:0,vi:0,trimT:0,hr:75,al:null,extra:null,capture:false,sc:null,ev:[],sched:[],voz:store.get('monVoz',true),thr:60,gradual:false,oldGen:null,oldT0:0,tl:[],tlStart:null,paceT0:0,analyzing:false,
  shockN:0,arrestShocks:0,adr:0,amio:false,amio2:false,lido:false,mgG:false,atrop:0,aden:0,sedado:false,airway:false,fibrino:false,infusion:false,cyclesAfterAdr:0,libroShocks:0,libroAnti:false,paceErr:0,offT:0,offErr:false,kReal:0,kSafe:0,roscAt:null,lastScen:0,
  pace:{on:false,rate:70,ma:0,paused:false},energy:6,shocks:0,charged:false,charging:false,
  code:0,codeOn:false,cpr:false,cprT:120,log:[],nibp:false});
@@ -126,7 +126,8 @@ function co2At(ts){const fr=S.cpr&&pulseless()?10:S.v.fr;if(!fr)return 0;const t
 function sample(k){const ts=k/FS,tl=ts-S.t0,j=k%NS;
  if(tl<0){ring.ecg[j]=0;ring.pa[j]=0;ring.sat[j]=0;ring.co2[j]=0;return}
  S.gen.value(tl,BUF);
- ring.ecg[j]=BUF[S.lead]+0.012*(Math.random()-.5)+0.02*Math.sin(ts*1.7);
+ let e1=BUF[S.lead];if(S.oldGen&&tl<5){const w=tl/5,b2=new Float32Array(12);S.oldGen.value(ts-S.oldT0,b2);e1=e1*w+b2[S.lead]*(1-w)}else if(S.oldGen&&tl>=5)S.oldGen=null;
+ ring.ecg[j]=e1+0.012*(Math.random()-.5)+0.02*Math.sin(ts*1.7);
  ring.pa[j]=pulseAt(tl,0.1,false);ring.sat[j]=pulseAt(tl,0.26,true)+0.01*(Math.random()-.5);ring.co2[j]=co2At(ts)+0.006*(Math.random()-.5);
  if(S.pace.on&&!S.pace.paused&&!S.capture){const per=60/S.pace.rate,ph=(ts-S.paceT0+per*100)%per;if(ph<.012)ring.ecg[j]+=1.7*(1-ph/.012)}
  if(S.cpr){const ph=(ts*1.85)%1;ring.ecg[j]+=.55*Math.sin(6.283*ph)+.25*Math.sin(12.566*ph+1);ring.pa[j]=Math.max(ring.pa[j],.55*gs(ph,.3,.09));ring.sat[j]=.25*gs(ph,.45,.12)+.05*Math.random()}}
@@ -179,6 +180,7 @@ function frame(now){raf=requestAnimationFrame(frame);
   const Vn=S.gen.Vn,tl=S.t-S.t0;while(S.vi<Vn.length&&Vn[S.vi].t+.04<=tl){beat();S.vi++}
   if(S.codeOn){S.code+=dt;setTxt('mCode',fmt(S.code))}
   if(S.cpr){S.cprT-=dt;if(S.cprT<=0){S.cprT=120;addLog('Fin del ciclo de 2 minutos: revisa el ritmo');toast('Fin del ciclo de 2 minutos: pausa breve para revisar el ritmo');speak('Revise el ritmo');onCycle()}setTxt('mCprT',fmtc(S.cprT))}
+  if(S.tlStart!=null&&S.tl.some(x=>!x.done)){const el2=S.t-S.tlStart;S.tl.forEach(x=>{if(!x.done&&el2>=x.at){x.done=true;S.mystery=false;setRhythm(x.r,true);addLog('Línea de tiempo: cambio de ritmo')}});const p=document.getElementById('tlNow');if(p)p.textContent=fmt(el2)}
   if(S.sched.length){const due=S.sched.filter(x=>S.t>=x.t);S.sched=S.sched.filter(x=>S.t<x.t);due.forEach(x=>{try{x.fn()}catch(e){console.warn(e)}})}
   if(S.codeOn&&pulseless()&&!S.cpr){S.offT+=dt;if(S.offT>10&&!S.offErr){S.offErr=true;err('Pausa de compresiones mayor de 10 segundos')}}else{S.offT=0;S.offErr=false}
   if(S.sc&&now-S.lastScen>500){S.lastScen=now;scenTick();const E=S.sc&&ESC.find(x=>x.id===S.sc.id);if(E&&E.id==='torsade'&&S.roscAt!=null&&!S.mgG&&!S.sc.rec&&S.code-S.roscAt>25){S.sc.rec=1;goTo('Torsade de pointes');toast('Recurrió la torsade de pointes: ¿qué falta?',3200)}}
@@ -197,7 +199,7 @@ function addLog(t){const c=new Date();S.log.push({h:hh(c.getHours())+':'+hh(c.ge
 /* ---------- Ventanas ---------- */
 function win(title,body,foot='',wide=false){$('#mWinT').textContent=title;$('#mWinB').innerHTML=body;$('#mWinF').innerHTML=foot+`<button class="mb" data-close>Cerrar</button>`;$('#mWinBox').classList.toggle('wide',wide);$('#mWin').classList.add('on');$$('[data-close]',$('#mWin')).forEach(b=>b.onclick=closeWin)}
 function closeWin(){$('#mWin').classList.remove('on')}
-const pend=t=>`<p class="note"><b>Prototipo 1:</b> ${t}</p>`;
+const pend=t=>`<p class="note"><b>Nota:</b> ${t}</p>`;
 function wMeds(){const own=store.get('ownMeds',[]);const all=[...MEDS,['Procedimientos',['Maniobra vagal','Sedación y analgesia','Vía aérea avanzada']],...(own.length?[['Agregados por ti',own]]:[])];
  win('Medicamentos',all.map(([g,l])=>`<p class="grp">${g}</p><div class="chipset">${l.map(n=>`<button class="mb" data-med="${n}">${n}</button>`).join('')}</div>`).join('')+`<p class="note">Toca un medicamento para ver su dosis y administrarlo. Todo queda en la hoja de código. Dosis de las guías 2025 de la Asociación Americana del Corazón; verifica siempre con el protocolo de tu institución.</p>`,`<button class="mb" id="mAddMed">Agregar</button><button class="mb" id="mLog2">Hoja de código</button>`);
  $$('[data-med]').forEach(b=>b.onclick=()=>wMed(b.dataset.med));
@@ -209,7 +211,7 @@ function wMed(n){const ds=DOSIS[n]||[['otro','Administrar','Dosis según indicac
 function wLog(){win('Hoja de código',(S.sc?scoreHTML()+'<p class="grp">Registro</p>':'')+(S.log.length?`<ul class="loglist">${S.log.slice().reverse().map(l=>`<li><time>${l.h}</time><span>${l.t}</span></li>`).join('')}</ul>`:`<p class="note">Todavía no hay acciones. Cada descarga, medicamento, ciclo de compresiones y cambio de ritmo se anota aquí con su hora.</p>`),'',!!S.sc)}
 function wScen(){win('Escenarios',`<p class="note" style="margin:0 0 12px">Modo actual: <b>${S.mode==='libro'?'de libro':'realista'}</b> (cámbialo en el panel de instructor). Al iniciar se borra la hoja de código y empieza el cronómetro.</p>`+ESC.map((e,i)=>`<button class="mb row" data-sc="${i}" style="justify-content:flex-start;text-align:left;width:100%;margin-bottom:8px;padding:12px 14px"><span><b style="display:block;font-size:15px">${i+1}. ${e.t}</b><span style="color:#8e8e93;font-size:13px">${e.d}</span></span></button>`).join(''));
  $$('[data-sc]').forEach(b=>b.onclick=()=>startScen(+b.dataset.sc))}
-function wKeys(){win('Teclado de ritmos',`<button class="mb row" id="kRand" style="width:100%;margin-bottom:6px;color:#64b5ff;min-height:48px">${ic('help')}<span>Ritmo al azar con el nombre oculto (para adivinar)</span></button>`+RITMOS.map(([g,l])=>`<p class="grp">${g}</p><div class="chipset">${l.map(n=>{const i=RITMOS_PLANO.findIndex(r=>r.n===n);return`<button class="mb ${i===S.rhythm?'on':''}" data-r="${i}">${i+1}. ${n}</button>`}).join('')}</div>`).join('')+`<p class="note">El cambio es inmediato. El cambio gradual y la respuesta del paciente a tus acciones llegan en la segunda parte del prototipo 2.</p>`,'',true);
+function wKeys(){win('Teclado de ritmos',`<button class="mb row" id="kRand" style="width:100%;margin-bottom:6px;color:#64b5ff;min-height:48px">${ic('help')}<span>Ritmo al azar con el nombre oculto (para adivinar)</span></button>`+RITMOS.map(([g,l])=>`<p class="grp">${g}</p><div class="chipset">${l.map(n=>{const i=RITMOS_PLANO.findIndex(r=>r.n===n);return`<button class="mb ${i===S.rhythm?'on':''}" data-r="${i}">${i+1}. ${n}</button>`}).join('')}</div>`).join('')+`<p class="note">Para que el ritmo nuevo aparezca poco a poco, elige «Cambio gradual» en el panel de instructor (mantén presionado el reloj).</p>`,'',true);
  $$('[data-r]').forEach(b=>b.onclick=()=>{S.mystery=false;setRhythm(+b.dataset.r);closeWin()});
  $('#kRand').onclick=()=>{let i;do{i=Math.floor(Math.random()*RITMOS_PLANO.length)}while(i===S.rhythm);S.mystery=true;setRhythm(i,true);closeWin()}}
 function paper12(){const d=RD(),g=new ECGM.Gen(d.def,{...d.p,...(S.gen?S.gen.p:{})},4242),N=2500,L=Array.from({length:12},()=>new Float32Array(N)),b=new Float32Array(12);
@@ -226,7 +228,7 @@ function scene(){return`<div class="scene"><svg viewBox="0 0 320 160"><rect widt
 function wCase(){const E=S.sc&&ESC.find(x=>x.id===S.sc.id);
  win('Presentación del caso',scene()+(E?`<h3 style="margin:14px 0 6px;font-size:20px">${E.t}</h3><p style="margin:0;font-size:16px;line-height:1.5">${E.pac}</p>`:`<p class="note">Elige un escenario para ver aquí la presentación del caso.</p>`),E?`<button class="mb" id="mNarr">Reproducir narración</button>`:`<button class="mb" id="mGoScen">Escenarios</button>`);
  const nb=$('#mNarr');if(nb)nb.onclick=()=>{const v=S.voz;S.voz=true;speak(E.pac);S.voz=v};const g=$('#mGoScen');if(g)g.onclick=wScen}
-function wMedia(k){const n={img:'Imagen',aud:'Audio',vid:'Video'}[k];win('Multimedia: '+n,`<p class="grp">Disponible en cada escenario</p><div class="chipset"><button class="mb">Electrocardiograma previo</button><button class="mb">Laboratorios</button><button class="mb">Radiografía</button></div>`+pend('las imágenes de laboratorio e ilustraciones llegan en el prototipo 2; agregar tus propios videos, audios e imágenes queda para una actualización.'))}
+function wMedia(k){const n={img:'Imagen',aud:'Audio',vid:'Video'}[k];win('Multimedia: '+n,`<p class="grp">Del caso actual</p><div class="chipset"><button class="mb" id="mmCase">Presentación del caso</button><button class="mb" id="mm12">Electrocardiograma de 12 derivaciones</button></div>`+pend('agregar tus propios videos, audios e imágenes (laboratorios, radiografías) llegará en una actualización.'));$('#mmCase').onclick=wCase;$('#mm12').onclick=w12}
 function wHelp(){win('Ayuda',`<ul class="loglist">
  <li><time>Reloj</time><span>Mantenlo presionado 2 segundos para abrir el panel de instructor oculto.</span></li>
  <li><time>Ritmo</time><span>Anterior y Siguiente recorren los 36 ritmos. El teclado de ritmos los muestra todos y tiene «Ritmo al azar» para adivinar.</span></li>
@@ -243,18 +245,27 @@ function instrHTML(){const v=S.v,r=(k,l,mi,ma,st=1)=>{const x=v[k]==null?mi:v[k]
  <p class="grp">Modo de respuesta del paciente</p><div class="seg2" id="iMode"><button data-m="libro" class="${S.mode==='libro'?'on':''}">De libro</button><button data-m="real" class="${S.mode==='real'?'on':''}">Realista</button></div>
  <label class="sw"><span>Mostrar el nombre del ritmo en el monitor</span><input type="checkbox" id="iDx" ${S.showDx?'checked':''}><i></i></label>
  <p class="grp">Ritmo actual</p><select id="iR">${RITMOS.map(([g,l])=>`<optgroup label="${g}">${l.map(n=>{const i=RITMOS_PLANO.findIndex(x=>x.n===n);return`<option value="${i}" ${i===S.rhythm?'selected':''}>${n}</option>`}).join('')}</optgroup>`).join('')}</select>
- <div class="seg2" id="iTr" style="margin-top:8px"><button class="on">Cambio inmediato</button><button>Cambio gradual</button></div>
+ <div class="seg2" id="iTr" style="margin-top:8px"><button data-g="0" class="${S.gradual?'':'on'}">Cambio inmediato</button><button data-g="1" class="${S.gradual?'on':''}">Cambio gradual</button></div>
  <p class="grp">Signos vitales</p>${r('fc','Frecuencia',20,220)}${r('pas','Sistólica',40,240)}${r('pad','Diastólica',20,140)}${r('sat','Saturación',50,100)}${r('co2','Dióxido de carbono',0,80)}${r('fr','Respiración',0,40)}${r('temp','Temperatura',33,42,.1)}
- <p class="grp">Línea de tiempo</p><button class="mb row" id="iTl" style="width:100%">Agregar evento (por ejemplo, «a los 2 minutos pasa a fibrilación ventricular»)</button>
- <p class="note">De libro: el tratamiento correcto funciona a la primera. Realista: hay probabilidades, como en la vida real, y el umbral de captura del marcapasos cambia en cada sesión. La línea de tiempo y el cambio gradual llegan en una siguiente entrega.</p>
+ <p class="grp">Línea de tiempo</p><p class="sub2" style="margin:0 0 8px">Programa cambios de ritmo, por ejemplo: «a los 2 minutos pasa a fibrilación ventricular».</p>
+ <select id="tlR">${RITMOS_PLANO.map((r,i)=>`<option value="${i}">${r.n}</option>`).join('')}</select>
+ <div class="irow" style="grid-template-columns:auto 1fr auto"><span>A los</span><span style="display:flex;gap:6px;align-items:center"><input id="tlM" type="number" min="0" max="59" value="2" style="width:60px;padding:8px;border-radius:10px;background:#0f1114;border:1px solid #333944;color:#e8e8ed"> min <input id="tlS" type="number" min="0" max="59" value="0" style="width:60px;padding:8px;border-radius:10px;background:#0f1114;border:1px solid #333944;color:#e8e8ed"> s</span><button class="mb" id="tlAdd" style="min-height:38px;padding:6px 12px">Agregar</button></div>
+ <ul class="loglist" id="tlList"></ul>
+ <div style="display:flex;gap:8px;margin-top:8px"><button class="mb row" id="tlGo" style="flex:1;color:#30d158">${S.tlStart!=null?'Reiniciar':'Iniciar'} línea de tiempo</button><button class="mb row" id="tlClr" style="flex:1">Borrar todo</button></div>
+ <p class="sub2" style="margin:8px 0 0">Tiempo transcurrido: <b id="tlNow">${S.tlStart!=null?fmt(S.t-S.tlStart):'00:00'}</b></p>
+ <p class="note">De libro: el tratamiento correcto funciona a la primera. Realista: hay probabilidades, como en la vida real, y el umbral de captura del marcapasos cambia en cada sesión. Cambio gradual: el trazo nuevo aparece poco a poco en 5 segundos.</p>
  <button class="mb" id="iClose" style="width:100%;margin-top:14px;color:#4aa0ff">Cerrar panel</button>`}
 function openInstr(){const p=$('#mInstr');p.innerHTML=instrHTML();p.classList.add('on');
  $$('#iMode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;store.set('monMode',S.mode);S.thr=S.mode==='libro'?60:55+Math.floor(Math.random()*40);$$('#iMode button').forEach(x=>x.classList.toggle('on',x===b));addLog('Modo '+(S.mode==='libro'?'de libro':'realista'))});
  $('#iDx').onchange=e=>{S.showDx=e.target.checked;store.set('monShowDx',S.showDx);nums()};
  $('#iR').onchange=e=>setRhythm(+e.target.value);
- $$('#iTr button').forEach(b=>b.onclick=()=>$$('#iTr button').forEach(x=>x.classList.toggle('on',x===b)));
+ $$('#iTr button').forEach(b=>b.onclick=()=>{S.gradual=b.dataset.g==='1';$$('#iTr button').forEach(x=>x.classList.toggle('on',x===b))});
+ const tlDraw=()=>{const l=$('#tlList');if(!l)return;const ord=S.tl.slice().sort((a,b)=>a.at-b.at);l.innerHTML=ord.length?ord.map(x=>`<li style="align-items:center"><time>${fmt(x.at)}</time><span style="flex:1;${x.done?'opacity:.5;text-decoration:line-through':''}">${RITMOS_PLANO[x.r].n}</span><button class="mb" data-tl="${S.tl.indexOf(x)}" style="min-height:30px;padding:4px 10px" aria-label="Quitar">✕</button></li>`).join(''):'<li><span class="sub2" style="margin:0">Sin eventos programados.</span></li>';
+  $$('[data-tl]',l).forEach(b=>b.onclick=()=>{S.tl.splice(+b.dataset.tl,1);tlDraw()})};
+ $('#tlAdd').onclick=()=>{const at=(+$('#tlM').value||0)*60+(+$('#tlS').value||0);S.tl.push({at,r:+$('#tlR').value,done:false});if(S.tlStart!=null&&at<=S.t-S.tlStart)S.tl[S.tl.length-1].done=true;tlDraw();toast('Evento agregado a los '+fmt(at),1500)};
+ $('#tlGo').onclick=()=>{if(!S.tl.length){toast('Agrega al menos un evento',1600);return}S.tlStart=S.t;S.tl.forEach(x=>x.done=false);$('#tlGo').innerHTML='<span>Reiniciar línea de tiempo</span>';addLog('Inicio de la línea de tiempo');tlDraw();toast('Línea de tiempo en marcha',1500)};
+ $('#tlClr').onclick=()=>{S.tl=[];S.tlStart=null;tlDraw()};tlDraw();
  $$('[data-v]',p).forEach(i=>i.oninput=()=>{const k=i.dataset.v;S.v[k]=+i.value;if(k==='fc'&&S.gen&&'rate' in S.gen.p&&RD().def.id!=='bav3')S.gen.p.rate=+i.value;if(k==='fc'&&S.gen&&RD().def.id==='bav3')S.gen.p.vr=+i.value;setTxt('iv_'+k,k==='temp'?S.v[k].toFixed(1):String(S.v[k]));nums()});
- $('#iTl').onclick=()=>toast('La línea de tiempo llega en el prototipo 2');
  $('#iClose').onclick=()=>p.classList.remove('on');}
 
 /* ---------- Respuesta del paciente (de libro o realista) ----------
@@ -517,8 +528,9 @@ function startScen(i){const E=ESC[i];closeWin();resetCase();S.sc={id:E.id,i,done
  E.start();S.v=S.v||{};addLog('Escenario: '+E.t);const b=$('#mRun');if(b)b.textContent='Terminar escenario';
  wCase(true);speak(E.pac)}
 function resetCase(){Object.assign(S,{ev:[],sched:[],shockN:0,arrestShocks:0,adr:0,amio:false,amio2:false,lido:false,mgG:false,atrop:0,aden:0,sedado:false,airway:false,fibrino:false,infusion:false,cyclesAfterAdr:0,libroShocks:0,libroAnti:false,paceErr:0,offT:0,offErr:false,kReal:0,kSafe:0,roscAt:null});S.log=[];S.code=0;S.cpr=false;S.cprT=120;S.shocks=0}
-function endScen(auto){const sc=S.sc;if(!sc||sc.done)return;sc.done=true;S.codeOn=false;const b=$('#mRun');if(b)b.textContent='Iniciar escenario';
+function endScen(auto){const sc=S.sc;if(!sc||sc.done)return;sc.done=true;S.codeOn=false;try{window.Stats&&Stats.esc(sc.id,calcScore())}catch(e){}const b=$('#mRun');if(b)b.textContent='Iniciar escenario';
  if(auto){toast('Escenario terminado',2200);speak('Escenario terminado')}addLog('Fin del escenario');wLog()}
+function calcScore(){const sc=S.sc,E=ESC.find(x=>x.id===sc.id);let tot=0,got=0;E.items.forEach(([t,p,f])=>{tot+=p;let ok=false;try{ok=!!f()}catch(e){}if(ok)got+=p});const errs=S.ev.filter(e=>e.k==='err').length;return Math.max(0,Math.round((got-Math.min(got,errs*5))/tot*100))}
 function scoreHTML(){const sc=S.sc;if(!sc)return'';const E=ESC.find(x=>x.id===sc.id);let tot=0,got=0;
  const rows=E.items.map(([t,p,f])=>{tot+=p;let ok=false;try{ok=!!f()}catch(e){}if(ok)got+=p;return`<li class="${ok?'ok':'no'}"><b>${ok?'✓':'✗'}</b><span>${t}</span><em>${ok?p:0} de ${p}</em></li>`}).join('');
  const errs=S.ev.filter(e=>e.k==='err'),avisos=S.ev.filter(e=>e.k==='aviso');const pen=Math.min(got,errs.length*5);const pct=Math.max(0,Math.round((got-pen)/tot*100));
@@ -526,7 +538,7 @@ function scoreHTML(){const sc=S.sc;if(!sc)return'';const E=ESC.find(x=>x.id===sc
  <ul class="check">${rows}</ul>${errs.length?`<p class="grp">Errores</p><ul class="loglist">${errs.map(e=>`<li><time>${fmt(e.t)}</time><span>${e.m}</span></li>`).join('')}</ul>`:''}${avisos.length?`<p class="grp">Observaciones</p><ul class="loglist">${avisos.map(e=>`<li><time>${fmt(e.t)}</time><span>${e.m}</span></li>`).join('')}</ul>`:''}`}
 
 /* ---------- Acciones ---------- */
-function setRhythm(i,quiet){S.rhythm=(i+RITMOS_PLANO.length)%RITMOS_PLANO.length;S.extra=null;S.capture=false;startGen(S.t);ev('rhythm',{to:R().n});if(S.pace.on)paceCheck();addLog('Cambio de ritmo: '+R().n);nums();
+function setRhythm(i,quiet){S.rhythm=(i+RITMOS_PLANO.length)%RITMOS_PLANO.length;if(S.gradual&&S.gen){S.oldGen=S.gen;S.oldT0=S.t0}else S.oldGen=null;S.extra=null;S.capture=false;startGen(S.t);ev('rhythm',{to:R().n});if(S.pace.on)paceCheck();addLog('Cambio de ritmo: '+R().n);nums();
  if(S.mystery)toast('Ritmo al azar: analiza el trazo y toca «Revelar» cuando tengas tu respuesta',3200);else if(!quiet&&!S.showDx)toast('Ritmo '+(S.rhythm+1)+' de 36',1500);
  const p=document.getElementById('mInstr');if(p&&p.classList.contains('on'))openInstr()}
 function startGen(t0){const d=RD0();S.gen=new ECGM.Gen(d.def,{...d.p},1000+Math.floor(Math.random()*5000));S.t0=t0;S.vi=0;S.v={...d.v};$$('.ch').forEach(c=>c.classList.remove('alarm'))}
@@ -593,5 +605,6 @@ function mountInto(target){el=target;newRings();if(!S.gen){startGen(S.t-WIN);S.n
  S.last=0;raf=requestAnimationFrame(frame);}
 function mount(target){S=S||fresh();mountInto(target)}
 function unmount(){cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];ro&&ro.disconnect();removeEventListener('resize',sizeCanvases);removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVis);raf=0;if(el)el.innerHTML='';document.body.classList.remove('mon-on')}
-return{mount,unmount};
+function preset(i){S=S||fresh();S.extra=null;S.capture=false;S.rhythm=i;S.mystery=false;S.gen=null;S.oldGen=null}
+return{mount,unmount,preset};
 })();

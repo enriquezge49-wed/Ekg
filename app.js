@@ -1,4 +1,4 @@
-/* Electrocardiograma · prototipo 1 (pantallas vacías)
+/* Electrocardiograma · versión 1.0
    Realizado por Dr. Genaro Chicatti Enríquez · Colaborador: Dr. Juvenal */
 'use strict';
 const $=(s,r=document)=>r.querySelector(s);
@@ -9,10 +9,11 @@ const store={
   get(k,d){try{const v=localStorage.getItem('ekg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('ekg_'+k,JSON.stringify(v))}catch(e){}}
 };
-const VERSION='Prototipo 2 · parte 2';
+const VERSION='Versión 1.0';
 const VISITANTE_PREVIO=(()=>{try{return localStorage.getItem('ekg_theme')!==null}catch(e){return false}})();
 /* Novedades: la primera es la versión actual. Se muestran en la pestañita de «Nueva actualización». */
 const NOVEDADES=[
+ ['Versión 1.0',['Aprender a leer completo: fundamentos, los 7 pasos, el atlas de los 36 ritmos, 10 casos de lectura y 20 casos de guardia.','Práctica con cinco modos: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.','Mi progreso: aciertos por grupo, racha, ritmos para repasar, puntajes de escenarios y respaldo en archivo.','Desde cada ficha del atlas puedes abrir el ritmo en el monitor.','Panel de instructor completo: línea de tiempo de eventos y cambio gradual de ritmo.']],
  ['Prototipo 2 · parte 2',['El paciente responde: descargas, cardioversión sincronizada, medicamentos, marcapasos y compresiones cambian el monitor.','Modo de libro (lo correcto funciona a la primera) o realista (con probabilidades), desde el panel de instructor.','Cada medicamento muestra su dosis de las guías 2025 de la Asociación Americana del Corazón.','Marcapasos transcutáneo con espigas y captura al llegar al umbral.','Compresiones visibles en el trazo y capnografía durante la reanimación.','Desfibrilador automático con avisos hablados.','Los 9 escenarios con presentación narrada, evolución y hoja de código con lista de cotejo, errores y puntaje.']],
  ['Prototipo 2 · parte 1',['Los 36 ritmos con trazo real en el monitor, cada uno con sus signos vitales.','Curva de pulso y presión coherentes con cada latido; la frecuencia se calcula del trazo.','Cambio de derivación, ventana de 12 derivaciones con el ritmo que corre y ritmo al azar para adivinar.','Sonido: pitido con cada latido y alarmas que se pueden silenciar 2 minutos.','Instructivo del monitor, desde el inicio y desde Ayuda.','Ajustes para que el monitor no se trabe al tocar o deslizar en tabletas.','Este aviso de nueva actualización.']],
  ['Prototipo 1',['Navegación completa y diseño del monitor.']]
@@ -48,20 +49,13 @@ const svgI=(k,s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="
 
 /* ---------- Secciones de Aprender a leer ---------- */
 const APRENDER=[
- {id:'fundamentos',t:'Fundamentos',d:'El papel, las 12 derivaciones, las caras del corazón y cada onda del latido.',ic:'grid',c:'#0071e3',
-  plan:['El papel: cuadritos, cuadros grandes, velocidad y calibración','Las 12 derivaciones con sus territorios coronarios','Ondas, segmentos e intervalos con sus valores normales','Corazón animado sincronizado con el trazo']},
- {id:'pasos',t:'Lectura en 7 pasos',d:'Ritmo, frecuencia, eje, onda P y PR, QRS, ST y T, y QT, con ejemplos interactivos.',ic:'steps',c:'#8668ff',
-  plan:['Un paso por pantalla con comparadores de trazos','Deslizador de frecuencia y rueda del eje','Calculadora de QT (intervalo QT) corregido','Resumen final de los 7 pasos']},
- {id:'atlas',t:'Atlas de los 36 ritmos',d:'Una ficha por ritmo: criterios, trazo, clínica, diferenciales y conducta.',ic:'atlas',c:'#e3002b',
-  plan:['Las 36 fichas agrupadas como en la lista del Dr. Juvenal','Trazo de 12 derivaciones con hallazgos resaltados','Botón «Verlo en el monitor» en cada ritmo','Buscador por nombre']},
- {id:'casos',t:'Casos clínicos',d:'Los 10 casos del documento de exposición junto con los casos de GCHE2.',ic:'cases',c:'#00a1b3',
-  plan:['Viñeta, signos vitales y trazo de 12 derivaciones','Respuesta oculta hasta revelar','Por qué no las otras opciones, conducta y perla clínica','Repetir solo los casos fallados']},
- {id:'practica',t:'Práctica',d:'Cinco modos para entrenar el ojo con trazos al azar.',ic:'bolt',c:'#ff9f0a',
-  plan:['Práctica rápida','Modo examen','Contrarreloj','Guardia nocturna','Tarjetas de repaso']},
- {id:'progreso',t:'Mi progreso',d:'Aciertos por tema, racha de estudio y los ritmos que más fallas.',ic:'chart',c:'#03aa49',
-  plan:['Porcentaje de aciertos por grupo de ritmos','Racha de días de estudio','Lista de ritmos para repasar','Respaldo del avance en un archivo']},
- {id:'biblio',t:'Bibliografía y créditos',d:'Fuentes médicas usadas en la aplicación y quién la hizo.',ic:'refs',c:'#6e6e73',
-  plan:['Libros de texto y guías de práctica clínica','Guías 2025 de la Asociación Americana del Corazón','Guías de Práctica Clínica mexicanas vigentes']}
+ {id:'fundamentos',t:'Fundamentos',d:'El papel, las 12 derivaciones con sus territorios y cada onda del latido con sus valores normales.',ic:'grid',c:'#0071e3'},
+ {id:'pasos',t:'Lectura en 7 pasos',d:'Ritmo, frecuencia, eje, onda P y PR, QRS, ST y T, y QT, con comparadores y calculadoras.',ic:'steps',c:'#8668ff'},
+ {id:'atlas',t:'Atlas de los 36 ritmos',d:'Una ficha por ritmo con su trazo, criterios, clínica, conducta y fármacos. Ábrelo en el monitor.',ic:'atlas',c:'#e3002b'},
+ {id:'casos',t:'Casos clínicos',d:'10 casos de lectura con 12 derivaciones y 20 casos de guardia con decisiones por etapas.',ic:'cases',c:'#00a1b3'},
+ {id:'practica',t:'Práctica',d:'Práctica rápida, modo examen, contrarreloj, guardia nocturna y tarjetas de repaso.',ic:'bolt',c:'#ff9f0a'},
+ {id:'progreso',t:'Mi progreso',d:'Aciertos por grupo, racha de estudio, ritmos para repasar, escenarios y respaldo.',ic:'chart',c:'#03aa49'},
+ {id:'biblio',t:'Bibliografía y créditos',d:'Fuentes médicas de la aplicación y quién la hizo.',ic:'refs',c:'#6e6e73'}
 ];
 
 /* ---------- Tema, reloj y pantalla completa ---------- */
@@ -92,18 +86,8 @@ function vInicio(){
  <p class="credits rise" style="--i:6">Realizado por <b>Dr. Genaro Chicatti Enríquez</b><br>Colaborador: <b>Dr. Juvenal</b><br>${VERSION}</p>`;}
 function vAprender(){return`<a class="back rise" href="#inicio">${svgI('back',18)}Inicio</a>
  <h1 class="rise" style="--i:1">Aprender a leer</h1>
- <p class="lead rise" style="--i:2">De lo básico a lo práctico. Cada sección se llenará en el siguiente prototipo.</p>
+ <p class="lead rise" style="--i:2">De lo básico a lo práctico. Si empiezas de cero, sigue el orden de las tarjetas.</p>
  <div class="subs">${APRENDER.map((s,i)=>card('#aprender/'+s.id,s.c,s.ic,s.t,s.d,i+3,'sub')).join('')}</div>`;}
-function vSeccion(id){const s=APRENDER.find(x=>x.id===id);if(!s)return vAprender();
- let extra='';
- if(id==='atlas')extra=`<div class="glass empty rise" style="--i:4;text-align:left"><h3 style="text-align:center">Los 36 ritmos</h3>${RITMOS.map(([g,l])=>`<p class="date" style="margin-top:16px">${g}</p><ul class="plan" style="margin:4px 0 0;max-width:none">${l.map(n=>`<li style="--c:${s.c}">${n}</li>`).join('')}</ul>`).join('')}</div>`;
- if(id==='biblio')extra=`<div class="glass empty rise" style="--i:4"><h3>Créditos</h3><p>Realizado por <b>Dr. Genaro Chicatti Enríquez</b>, Médico Interno de Pregrado.<br>Instituto de Estudios Superiores del Istmo de Tehuantepec (IESIT), Licenciatura de Médico Cirujano.</p><p style="margin-top:12px">Colaborador: <b>Dr. Juvenal</b></p></div>`;
- return`<a class="back rise" href="#aprender">${svgI('back',18)}Aprender a leer</a>
- <h1 class="rise" style="--i:1">${s.t}</h1>
- <p class="lead rise" style="--i:2">${s.d}</p>
- <div class="glass empty rise" style="--i:3;--c:${s.c}"><span class="ic" style="--c:${s.c}">${svgI(s.ic,26)}</span><h3>Contenido pendiente</h3><p>Esta pantalla está vacía a propósito: en este prototipo solo revisamos la navegación y el diseño. Aquí irá:</p><ul class="plan">${s.plan.map(p=>`<li>${p}</li>`).join('')}</ul></div>${extra}`;}
-
-
 /* ---------- Instructivo del monitor ---------- */
 const PREP='<span class="badge"><i></i>En preparación</span>';
 const GUIA=[
@@ -117,7 +101,7 @@ const GUIA=[
  ['Reanimación y hoja de código','clock','#ff375f',`<ul class="plan"><li><b>Reanimación</b> inicia un ciclo de compresiones de 2 minutos y te avisa al terminar.</li><li><b>Iniciar escenario</b> arranca el cronómetro del código.</li><li><b>Hoja de código:</b> cada ritmo, descarga, medicamento y ciclo queda anotado con su hora.</li><li>Durante las compresiones el trazo se llena de artefacto y la capnografía marca el dióxido de carbono que generan; si aparece pulso, sube de golpe.</li><li>En un paciente sin pulso, una pausa de compresiones mayor de 10 segundos se marca como error.</li></ul>`],
  ['Alarmas y sonido','bolt','#ff9f0a',`<ul class="plan"><li>Amarillo: alarma media (frecuencia menor de 50 o mayor de 120, presión sistólica menor de 90, saturación menor de 90, apnea). Rojo: alarma alta (ritmos graves o sin pulso).</li><li>Las alarmas nunca dicen el nombre del ritmo, para no delatarlo.</li><li>Toca la <b>bocina</b> del trazo para el pitido de cada latido y el sonido de las alarmas. El tono del pitido baja cuando baja la saturación. En iPhone, quita el modo silencio.</li><li>Toca <b>Alarmas</b> para silenciarlas 2 minutos.</li><li>Los avisos hablados del desfibrilador y de los escenarios se apagan en <b>Ajustes</b>.</li></ul>`],
  ['Escenarios','cases','#8668ff',`<ul class="plan"><li>Toca <b>Iniciar escenario</b> y elige uno de los 9: paro en fibrilación ventricular, asistolia, actividad eléctrica sin pulso, bradicardia inestable, taquicardia supraventricular estable e inestable, taquicardia ventricular con pulso, torsade de pointes e hiperpotasemia.</li><li>Empieza con la presentación del caso (con narración) y el cronómetro corre.</li><li>El paciente evoluciona según lo que hagas. Al terminar, la <b>hoja de código</b> muestra tu lista de cotejo, tus errores y un puntaje de 0 a 100.</li><li>Más escenarios en una actualización.</li></ul>`],
- ['Panel de instructor','sliders2','#6e6e73',`<ul class="plan"><li>Mantén presionado el <b>reloj</b> 2 segundos.</li><li>Ahí eliges el ritmo, apagas o enciendes su nombre en pantalla, cambias los signos vitales y escoges el modo de respuesta del paciente: <b>de libro</b> o <b>realista</b>.</li><li>Línea de tiempo y cambio gradual de ritmo ${PREP}</li></ul>`],
+ ['Panel de instructor','sliders2','#6e6e73',`<ul class="plan"><li>Mantén presionado el <b>reloj</b> 2 segundos.</li><li>Ahí eliges el ritmo, apagas o enciendes su nombre en pantalla, cambias los signos vitales y escoges el modo de respuesta del paciente: <b>de libro</b> o <b>realista</b>.</li><li><b>Línea de tiempo:</b> programa cambios de ritmo (por ejemplo, a los 2 minutos pasa a fibrilación ventricular) e inícialos cuando quieras.</li><li><b>Cambio gradual:</b> el trazo nuevo aparece poco a poco en 5 segundos.</li></ul>`],
  ['En el celular','phone','#0071e3',`<ul class="plan"><li>Úsalo en horizontal. Los controles de abajo se abren con el botón de <b>controles</b> de la barra superior.</li><li>Instala la aplicación desde el navegador para usarla sin internet.</li></ul>`]
 ];
 I.sliders2='<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>';
@@ -138,8 +122,9 @@ function route(){
  current=h;
  if(h==='monitor'){document.body.classList.add('mon-on');app.innerHTML='';hasMon&&Monitor.mount(app);return}
  document.body.classList.remove('mon-on');
- const[a,b]=h.split('/');
- app.innerHTML=a==='aprender'?(b?vSeccion(b):vAprender()):a==='instructivo'?vGuia():vInicio();
+ const parts=h.split('/'),[a,b]=parts;
+ if(a==='aprender'&&b&&typeof APR!=='undefined'){if(APR.route(app,parts.slice(1))===false)app.innerHTML=vAprender();window.scrollTo(0,0);cardFx();return}
+ app.innerHTML=a==='aprender'?vAprender():a==='instructivo'?vGuia():vInicio();
  window.scrollTo(0,0);
  cardFx();
 }
