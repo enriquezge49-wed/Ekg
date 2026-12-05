@@ -10,6 +10,12 @@ const store={
   set(k,v){try{localStorage.setItem('ekg_'+k,JSON.stringify(v))}catch(e){}}
 };
 const VERSION='Prototipo 2 · parte 1';
+const VISITANTE_PREVIO=(()=>{try{return localStorage.getItem('ekg_theme')!==null}catch(e){return false}})();
+/* Novedades: la primera es la versión actual. Se muestran en la pestañita de «Nueva actualización». */
+const NOVEDADES=[
+ ['Prototipo 2 · parte 1',['Los 36 ritmos con trazo real en el monitor, cada uno con sus signos vitales.','Curva de pulso y presión coherentes con cada latido; la frecuencia se calcula del trazo.','Cambio de derivación, ventana de 12 derivaciones con el ritmo que corre y ritmo al azar para adivinar.','Sonido: pitido con cada latido y alarmas que se pueden silenciar 2 minutos.','Instructivo del monitor, desde el inicio y desde Ayuda.','Ajustes para que el monitor no se trabe al tocar o deslizar en tabletas.','Este aviso de nueva actualización.']],
+ ['Prototipo 1',['Navegación completa y diseño del monitor.']]
+];
 
 /* ---------- Los 36 ritmos (lista de Juvenal) ---------- */
 const RITMOS=[
@@ -142,7 +148,7 @@ addEventListener('hashchange',route);
 const COLS=['#0071e3','#8668ff','#00a1b3','#ff375f','#ff9f0a','#03aa49'];
 function welcome(){
  const wel=$('#welcome');
- if(sessionStorage.getItem('ekg_w')){wel.remove();route();return}
+ if(sessionStorage.getItem('ekg_w')){wel.remove();route();setTimeout(checkNovedades,600);return}
  const cv=$('#pc'),cx=cv.getContext('2d');let W,H,P=[],ecg=[],peak,peakI=0,T0,last,burst=false,BT=0,running=true;
  const NP=innerWidth<640?1300:2300,DRAW=.62;
  const size=()=>{const d=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
@@ -175,12 +181,33 @@ function welcome(){
    p.r+=p.vr*.5;cx.strokeStyle=p.c;tri(p.x,p.y,p.s,p.r)}
  }
  requestAnimationFrame(frame);
- const enter=()=>{sessionStorage.setItem('ekg_w','1');wel.classList.add('out');route();setTimeout(()=>{running=false;wel.remove()},800)};
+ const enter=()=>{sessionStorage.setItem('ekg_w','1');wel.classList.add('out');route();setTimeout(checkNovedades,900);setTimeout(()=>{running=false;wel.remove()},800)};
  $('#wgreet').textContent=saludo();
  $('#wgo').onclick=enter;
  addEventListener('keydown',function k(e){if(e.key==='Enter'&&document.body.contains(wel)){removeEventListener('keydown',k);enter()}});
 }
 document.addEventListener('DOMContentLoaded',welcome);
 
+/* ---------- Pestañita de nueva actualización ---------- */
+function updPill(txt,fn){let p=$('#upd');if(!p){p=document.createElement('button');p.id='upd';p.className='upd';document.body.appendChild(p)}
+ p.innerHTML=`<i></i><span>${txt}</span>`;p.onclick=fn;requestAnimationFrame(()=>p.classList.add('on'))}
+function hideUpd(){const p=$('#upd');if(p){p.classList.remove('on');setTimeout(()=>p.remove(),400)}}
+function novedades(){hideUpd();store.set('visto',VERSION);let w=$('#sheet');if(w)w.remove();w=document.createElement('div');w.id='sheet';w.className='sheet-wrap';
+ const[v,l]=NOVEDADES[0];
+ w.innerHTML=`<div class="sheet glass" role="dialog" aria-label="Qué hay de nuevo"><p class="date">Nueva actualización</p><h2>${v}</h2><ul class="plan">${l.map(x=>`<li>${x}</li>`).join('')}</ul><button class="pill" id="sheetOk">Entendido</button></div>`;
+ document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'));
+ const close=()=>{w.classList.remove('on');setTimeout(()=>w.remove(),350)};$('#sheetOk').onclick=close;w.onclick=e=>{if(e.target===w)close()}}
+function checkNovedades(){const seen=store.get('visto',null);
+ if(seen===VERSION)return;if(!seen&&!VISITANTE_PREVIO){store.set('visto',VERSION);return}
+ updPill('Nueva actualización · '+VERSION,novedades)}
+addEventListener('hashchange',()=>{const p=$('#upd');if(p)p.classList.toggle('hid',location.hash==='#monitor')});
+
 /* ---------- Funcionamiento sin internet ---------- */
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{
+ const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.register('sw.js').then(reg=>{
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
+  setInterval(()=>reg.update().catch(()=>{}),30*60*1000);
+ }).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)updPill('Nueva actualización lista · Toca para cargarla',()=>location.reload())});
+});

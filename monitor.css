@@ -1,5 +1,8 @@
 /* Monitor: siempre oscuro, como uno real */
-body.mon-on{overflow:hidden;background:#0b0c0e}
+body.mon-on{overflow:hidden;background:#0b0c0e;overscroll-behavior:none;position:fixed;inset:0}
+html:has(body.mon-on){overscroll-behavior:none}
+.mon button,.mon .mb,.mon input{touch-action:manipulation}
+.mon .wv,.mon canvas{touch-action:none}
 body.mon-on .bar,body.mon-on .aurora{display:none}
 body.mon-on main{max-width:none;padding:0;margin:0}
 .mon{--p:#1b1e23;--p2:#22262d;--bd:#2c313a;--tx:#e8e8ed;--tx2:#8e8e93;--ecg:#30d158;--pa:#ff453a;--sat:#40e0ff;--co2:#d4f05a;--amb:#ffb020;
@@ -106,8 +109,8 @@ body.mon-on main{max-width:none;padding:0;margin:0}
 .mon.noctl .showctl{display:flex}
 
 /* Ventanas */
-.mod-wrap{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s}
-.mod-wrap.on{opacity:1;pointer-events:auto}
+.mod-wrap{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.62);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+.mod-wrap.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s,visibility 0s}
 .mwin{width:min(760px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:#1b1e23;border:1px solid #333944;border-radius:20px;color:#e8e8ed;box-shadow:0 30px 80px rgba(0,0,0,.6);transform:translateY(14px) scale(.98);transition:transform .35s var(--spring)}
 .mod-wrap.on .mwin{transform:none}
 .mwin.wide{width:min(1100px,100%)}
@@ -135,6 +138,7 @@ body.mon-on main{max-width:none;padding:0;margin:0}
 
 /* Panel de instructor */
 .instr{position:fixed;top:0;right:0;bottom:0;z-index:75;width:min(380px,92vw);background:#15171b;border-left:1px solid #333944;color:#e8e8ed;padding:max(16px,env(safe-area-inset-top)) 16px 24px;overflow:auto;transform:translateX(105%);transition:transform .45s var(--ease);box-shadow:-20px 0 50px rgba(0,0,0,.5)}
+.instr:not(.on){visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
 .instr.on{transform:none}
 .instr h3{margin:0 0 2px;font-size:20px;font-weight:600}
 .instr .sub2{margin:0 0 14px;color:#8e8e93;font-size:13px}

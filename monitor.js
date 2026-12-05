@@ -137,7 +137,7 @@ function sample(k){const ts=k/FS,tl=ts-S.t0,j=k%NS;
  S.gen.value(tl,BUF);
  ring.ecg[j]=BUF[S.lead]+0.012*(Math.random()-.5)+0.02*Math.sin(ts*1.7);
  ring.pa[j]=pulseAt(tl,0.1,false);ring.sat[j]=pulseAt(tl,0.26,true)+0.01*(Math.random()-.5);ring.co2[j]=co2At(ts)+0.006*(Math.random()-.5)}
-function sizeCanvases(){cvs=['ecg','pa','sat','co2'].map(k=>{const cv=document.getElementById('cv_'+k);if(!cv)return null;const r=cv.parentElement.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return{k,x,w:r.width,h:r.height}})}
+function sizeCanvases(){cvs=['ecg','pa','sat','co2'].map(k=>{const cv=document.getElementById('cv_'+k);if(!cv)return null;const r=cv.parentElement.getBoundingClientRect(),d=Math.min(r.width>700?1.5:2,devicePixelRatio||1);cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return{k,x,w:r.width,h:r.height}})}
 const COL={ecg:'#30d158',pa:'#ff453a',sat:'#40e0ff',co2:'#d4f05a'};
 function yMap(k,v,h){if(k==='ecg')return h*.6-v*h*.34;if(k==='pa'){const top=h*.14,bot=h*.88,hasP=RD().pulso>0;const pas=S.v.pas||0,pad=S.v.pad||0;const mm=hasP?pad+(pas-pad)*Math.min(1.2,v):30+v*4;return bot-((mm-30)/130)*(bot-top)}
  if(k==='sat')return h*.86-v*h*.62;return h*.84-v*h*.6}
@@ -302,11 +302,12 @@ function wire(){
  on('rotOk',()=>$('#mon').classList.add('rot-ok'));
  // Panel de instructor: mantener presionado el reloj 2 segundos
  const ck=$('#mClock');let pt=null;
- const start=e=>{e.preventDefault();ck.classList.add('press');pt=setTimeout(()=>{ck.classList.remove('press');openInstr();if(navigator.vibrate)navigator.vibrate(30)},2000)};
+ const start=e=>{if(e.button>0)return;ck.classList.add('press');pt=setTimeout(()=>{ck.classList.remove('press');openInstr();if(navigator.vibrate)navigator.vibrate(30)},2000)};
  const stop=()=>{clearTimeout(pt);ck.classList.remove('press')};
- ck.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(ev=>ck.addEventListener(ev,stop));
+ ck.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>ck.addEventListener(ev,ev==='pointermove'?(e=>{if(Math.abs(e.movementX)+Math.abs(e.movementY)>6)stop()}):stop));
  ck.addEventListener('contextmenu',e=>e.preventDefault());
 }
+function onVis(){if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(!raf&&el&&document.getElementById('mon')){S.last=0;raf=requestAnimationFrame(frame)}}
 function onKey(e){if(e.key==='Escape'){closeWin();$('#mInstr')&&$('#mInstr').classList.remove('on')}}
 let ro;
 function mountInto(target){el=target;newRings();if(!S.gen){startGen(S.t-WIN);S.n=Math.floor((S.t-WIN)*FS)}
@@ -315,9 +316,9 @@ function mountInto(target){el=target;newRings();if(!S.gen){startGen(S.t-WIN);S.n
  if(sessionStorage.getItem('ekg_rot'))$('#mon').classList.add('rot-ok');
  $('#rotOk').addEventListener('click',()=>sessionStorage.setItem('ekg_rot','1'));
  sizeCanvases();ro=window.ResizeObserver?new ResizeObserver(()=>sizeCanvases()):null;ro&&$$('.wv').forEach(w=>ro.observe(w));
- addEventListener('resize',sizeCanvases);addEventListener('keydown',onKey);
+ addEventListener('resize',sizeCanvases);addEventListener('keydown',onKey);document.addEventListener('visibilitychange',onVis);
  S.last=0;raf=requestAnimationFrame(frame);}
 function mount(target){S=S||fresh();mountInto(target)}
-function unmount(){cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];ro&&ro.disconnect();removeEventListener('resize',sizeCanvases);removeEventListener('keydown',onKey);if(el)el.innerHTML='';document.body.classList.remove('mon-on')}
+function unmount(){cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];ro&&ro.disconnect();removeEventListener('resize',sizeCanvases);removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVis);raf=0;if(el)el.innerHTML='';document.body.classList.remove('mon-on')}
 return{mount,unmount};
 })();

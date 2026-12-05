@@ -69,7 +69,7 @@ class Gen{
     if(!this.morphCache[kind]){ let m=this.def.morph?this.def.morph(this.p,kind):null; this.morphCache[kind]=m||defaultMorph(kind,this.p); }
     return this.morphCache[kind];
   }
-  ensure(t){ while(this.tmax<t+2.5){const r=this.rh.next(); if(r.done){this.tmax=1e9;break;} } }
+  ensure(t){ let k=0; while(this.tmax<t+2.5){const r=this.rh.next(); if(r.done||++k>4000||!isFinite(this.tmax)){this.tmax=Math.max(isFinite(this.tmax)?this.tmax:0,t+2.5);break;} } }
   atr(t,m,extra){this.A.push(Object.assign({t,m},extra||{})); if(t>this.tmax)this.tmax=t;}
   ven(t,kind,rr,extra){this.Vn.push(Object.assign({t,k:kind,rr},extra||{})); if(t>this.tmax)this.tmax=t;}
   static lb(arr,t){let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m].t<t)lo=m+1;else hi=m;}return lo;}
