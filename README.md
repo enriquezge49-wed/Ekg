@@ -1,6 +1,6 @@
-# Electrocardiograma
+# EKG
 
-Versión 1.0: https://enriquezge49-wed.github.io/Ekg/
+(Antes «Electrocardiograma».) Versión 1.0.1: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,3 +33,11 @@ Realizado por Dr. Genaro Chicatti Enríquez, Médico Interno de Pregrado (IESIT)
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
 
 Archivos: `app.js` (inicio y navegación), `monitor.js` y `ritmos.js` (monitor), `motor.js` (motor de trazos de GCHE2), `trazo.js` (trazos en papel), `leccion.js` (fundamentos, 7 pasos y casos de lectura), `fichas.js` y `casos-guardia.js` (contenido de GCHE2), `aprender.js` (atlas, casos, práctica, progreso y bibliografía).
+
+## Versión 1.0.1: preparación para Google Play
+
+- La aplicación se llama EKG.
+- Aviso de privacidad en `privacidad.html` (enlace en Bibliografía y créditos) y aviso de que no es un dispositivo médico.
+- `android/`: proyecto de Android (Trusted Web Activity generado con Bubblewrap 1.28.1), paquete `io.github.enriquezge49wed.ekg`, API objetivo 36. Abre la app publicada en GitHub Pages a pantalla completa.
+- `.github/workflows/android-aab.yml`: en la pestaña Actions, «AAB para Google Play» > Run workflow genera el AAB firmado con la llave de subida (secretos `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEYSTORE_PASSWORD` y `UPLOAD_KEY_ALIAS`). El versionCode sube solo en cada corrida.
+- Para que Android oculte la barra de direcciones, `https://enriquezge49-wed.github.io/.well-known/assetlinks.json` debe incluir la huella SHA-256 de la llave de firma de la app que muestra Play Console.

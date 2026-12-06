@@ -1,4 +1,4 @@
-/* Electrocardiograma · versión 1.0
+/* EKG · versión 1.0.1
    Realizado por Dr. Genaro Chicatti Enríquez · Colaborador: Dr. Juvenal */
 'use strict';
 const $=(s,r=document)=>r.querySelector(s);
@@ -13,6 +13,7 @@ const VERSION='Versión 1.0';
 const VISITANTE_PREVIO=(()=>{try{return localStorage.getItem('ekg_theme')!==null}catch(e){return false}})();
 /* Novedades: la primera es la versión actual. Se muestran en la pestañita de «Nueva actualización». */
 const NOVEDADES=[
+ ['Versión 1.0.1',['La aplicación ahora se llama EKG y se prepara para Google Play.','Aviso de privacidad y aviso de uso educativo en Bibliografía y créditos.']],
  ['Versión 1.0',['Aprender a leer completo: fundamentos, los 7 pasos, el atlas de los 36 ritmos, 10 casos de lectura y 20 casos de guardia.','Práctica con cinco modos: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.','Mi progreso: aciertos por grupo, racha, ritmos para repasar, puntajes de escenarios y respaldo en archivo.','Desde cada ficha del atlas puedes abrir el ritmo en el monitor.','Panel de instructor completo: línea de tiempo de eventos y cambio gradual de ritmo.']],
  ['Prototipo 2 · parte 2',['El paciente responde: descargas, cardioversión sincronizada, medicamentos, marcapasos y compresiones cambian el monitor.','Modo de libro (lo correcto funciona a la primera) o realista (con probabilidades), desde el panel de instructor.','Cada medicamento muestra su dosis de las guías 2025 de la Asociación Americana del Corazón.','Marcapasos transcutáneo con espigas y captura al llegar al umbral.','Compresiones visibles en el trazo y capnografía durante la reanimación.','Desfibrilador automático con avisos hablados.','Los 9 escenarios con presentación narrada, evolución y hoja de código con lista de cotejo, errores y puntaje.']],
  ['Prototipo 2 · parte 1',['Los 36 ritmos con trazo real en el monitor, cada uno con sus signos vitales.','Curva de pulso y presión coherentes con cada latido; la frecuencia se calcula del trazo.','Cambio de derivación, ventana de 12 derivaciones con el ritmo que corre y ritmo al azar para adivinar.','Sonido: pitido con cada latido y alarmas que se pueden silenciar 2 minutos.','Instructivo del monitor, desde el inicio y desde Ayuda.','Ajustes para que el monitor no se trabe al tocar o deslizar en tabletas.','Este aviso de nueva actualización.']],
@@ -145,7 +146,7 @@ function welcome(){
  for(let i=0;i<=900;i++){const u=i/900;ecg.push([x0+u*(x1-x0),cy-A*f(u)])}
  peakI=450;peak=ecg[peakI];
  const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d',{willReadFrequently:true});
- const fs=Math.min(W*.105,H*.15,140);c.font=`800 ${fs}px Inter, system-ui, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('Electrocardiograma',W/2,H*.36);
+ const fs=Math.min(W*.105,H*.15,140);c.font=`800 ${fs}px Inter, system-ui, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('EKG',W/2,H*.36);
  const d=c.getImageData(0,0,W,H).data,st=Math.max(1,Math.round(fs/60)),pts=[];
  for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st)if(d[(y*W+x)*4+3]>128)pts.push([x,y]);
  for(let i=pts.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[pts[i],pts[k]]=[pts[k],pts[i]]}
