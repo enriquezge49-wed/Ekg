@@ -1,10 +1,12 @@
-# Electrocardiograma
+# EKG
 
-Versión 1.0: https://enriquezge49-wed.github.io/Ekg/
+Versión 1.1: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
-Realizado por Dr. Genaro Chicatti Enríquez, Médico Interno de Pregrado (IESIT). Colaborador: Dr. Juvenal.
+Realizado por Dr. Genaro Chicatti Enríquez, Médico Interno de Pregrado (IESIT). Colaborador: Dr. Juvenal Rasgado Gurrion.
+
+EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reemplaza la valoración de un médico, el juicio clínico ni los protocolos de tu hospital. Ante cualquier decisión sobre un paciente, consulta a un profesional de la salud.
 
 ## Prototipo 1
 
@@ -31,5 +33,19 @@ Realizado por Dr. Genaro Chicatti Enríquez, Médico Interno de Pregrado (IESIT)
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 1.1
+
+- Nuevo nombre: EKG. Bienvenida con un corazón de partículas que late, un trazo que lo atraviesa y forma las letras; las letras laten con su monitor y reaccionan al tocarlas.
+- Vidrio, auroras y red de estrellas de fondo que se pausan al tocar, deslizar o abrir ventanas.
+- Aviso de uso educativo (bienvenida, inicio, créditos y ventana para aceptar la primera vez).
+- Medicamentos con dosis sugerida y cantidad libre; en modo realista la respuesta depende de la dosis (baja sin efecto, alta con efectos adversos).
+- Desfibrilador animado con sonidos, marcas de sincronización sobre la onda R y artefacto de descarga en el trazo.
+- Bomba de infusión de tres canales con dosis calculada, gotas, volumen y alarmas; el paciente responde a la dosis.
+- Metrónomo a 110 por minuto, aviso de cambio de compresor, cronómetro de adrenalina.
+- Vía aérea con intubación confirmada por capnografía (posible intubación esofágica en modo realista), laboratorios y causas reversibles con pistas.
+- Tres escenarios pediátricos con dosis y energías por peso (guías 2025 de soporte vital avanzado pediátrico).
+- Gráfica de evolución al terminar el escenario y hoja de código en PDF.
+- Ritmo del día con racha.
 
 Archivos: `app.js` (inicio y navegación), `monitor.js` y `ritmos.js` (monitor), `motor.js` (motor de trazos de GCHE2), `trazo.js` (trazos en papel), `leccion.js` (fundamentos, 7 pasos y casos de lectura), `fichas.js` y `casos-guardia.js` (contenido de GCHE2), `aprender.js` (atlas, casos, práctica, progreso y bibliografía).

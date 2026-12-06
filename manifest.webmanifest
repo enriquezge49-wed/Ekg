@@ -1,6 +1,6 @@
 {
-  "name": "Electrocardiograma",
-  "short_name": "Electrocardiograma",
+  "name": "EKG",
+  "short_name": "EKG",
   "description": "Aprender a leer el electrocardiograma y monitor de signos vitales interactivo.",
   "lang": "es-MX",
   "start_url": "./",

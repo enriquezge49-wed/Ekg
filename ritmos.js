@@ -1,4 +1,4 @@
-/* Los 36 ritmos del monitor (lista del Dr. Juvenal).
+/* Los 36 ritmos del monitor (lista del Dr. Juvenal Rasgado Gurrion).
    Cada ritmo indica qué trazo del motor usa, sus signos vitales de inicio y qué pasa con el pulso:
    pulso 1 = normal, entre 0 y 1 = débil, 0 = sin pulso. «letal» activa la alarma alta. */
 'use strict';

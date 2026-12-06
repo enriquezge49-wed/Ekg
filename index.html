@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f7">
-<title>Electrocardiograma</title>
+<title>EKG</title>
 <meta name="description" content="Aprender a leer el electrocardiograma y monitor de signos vitales interactivo.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-48.png" sizes="48x48">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Electrocardiograma">
+<meta name="apple-mobile-web-app-title" content="EKG">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +22,7 @@
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="net" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <pattern id="g1" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" class="gmin" fill="none" stroke-width="0.07"/></pattern>
  <pattern id="g5" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#g1)"/><path d="M5 0H0V5" class="gmaj" fill="none" stroke-width="0.18"/></pattern>
@@ -32,15 +33,17 @@
   <canvas id="pc" aria-hidden="true"></canvas>
   <div class="wtext" id="wtext">
     <p class="hello"><span id="wgreet">Buenas tardes</span>, <span class="blue">te damos la bienvenida</span></p>
+    <p class="wsub">Aprende a leer el electrocardiograma y practica en el monitor</p>
     <button class="pill" id="wgo">Comenzar <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
+  <p class="waviso" id="waviso"></p>
 </div>
 
 <!-- Barra superior de la aplicación -->
 <header class="bar" id="bar">
-  <a class="logo" href="#inicio" aria-label="Ir al inicio">
+  <a class="logo" id="logo" href="#inicio" aria-label="Ir al inicio">
     <span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13h5l2-5 3 10 3-13 2 8h5"/></svg></span>
-    <span class="logotx">Electrocardiograma</span>
+    <span class="logotx">EKG</span>
   </a>
   <div class="spacer"></div>
   <div class="tools">
