@@ -1,6 +1,6 @@
 # EKG
 
-Versión 1.3: https://enriquezge49-wed.github.io/Ekg/
+Versión 1.4: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,6 +33,16 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 1.4
+
+- Vidrio vivo en las dos tarjetas grandes del inicio: reflejo de luz que sigue al dedo o al cursor, borde iluminado e inclinación ligera; se desvanece al soltar. El vidrio se queda siempre; el modo ahorro solo apaga el fondo animado.
+- Regresa el ícono azul original de la aplicación instalada y de la Play Store (icons/v3). El logotipo dentro de la app no cambia.
+- Repaso de mis errores (los ritmos fallados vuelven hasta dominarlos) y medallas y logros en Mi progreso.
+- Algoritmos de urgencia con cronómetro: paro, bradicardia, taquicardia y taquicardia de QRS ancho (algoritmo de Brugada), enlazados al monitor.
+- Guía de bolsillo, variantes normales (atleta, repolarización precoz, niño por edades) y marcapasos definitivo con fallas de captura, detección y sobredetección (también en el teclado del monitor).
+- 10 casos de lectura y 10 casos de guardia nuevos.
+- Monitor: escenarios de taponamiento cardiaco (pericardiocentesis), tromboembolia pulmonar de alto riesgo, intoxicación por antidepresivos tricíclicos y fibrilación auricular preexcitada; métricas de calidad de la reanimación en la hoja de código.
 
 ## Versión 1.3
 
@@ -71,4 +81,4 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Gráfica de evolución al terminar el escenario y hoja de código en PDF.
 - Ritmo del día con racha.
 
-Archivos: `app.js` (inicio y navegación), `ilustra.js` (ilustración animada de los casos), `v13.css` (estilos de la versión 1.3), `monitor.js` y `ritmos.js` (monitor), `motor.js` (motor de trazos de GCHE2), `trazo.js` (trazos en papel), `leccion.js` (fundamentos, 7 pasos y casos de lectura), `fichas.js` y `casos-guardia.js` (contenido de GCHE2), `aprender.js` (atlas, casos, práctica, progreso y bibliografía).
+Archivos: `app.js` (inicio y navegación), `ilustra.js` (ilustración animada de los casos), `v13.css` (estilos de la versión 1.3), `monitor.js` y `ritmos.js` (monitor), `motor.js` (motor de trazos de GCHE2), `trazo.js` (trazos en papel), `leccion.js` (fundamentos, 7 pasos y casos de lectura), `fichas.js` y `casos-guardia.js` (contenido de GCHE2), `aprender.js` (atlas, casos, práctica, progreso y bibliografía), `v14-datos.js` (trazos nuevos, marcapasos definitivo y casos de lectura nuevos), `v14-guardia.js` (casos de guardia nuevos), `v14.js` y `v14.css` (secciones de la versión 1.4).

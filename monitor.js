@@ -200,7 +200,7 @@ function frame(now){raf=requestAnimationFrame(frame);
  const dt=Math.min(.1,(now-(S.last||now))/1000);S.last=now;
  if(!S.paused&&S.gen){S.t+=dt;const N=Math.floor(S.t*FS);for(let k=S.n;k<N;k++)sample(k);S.n=N;
   const Vn=S.gen.Vn,tl=S.t-S.t0;while(S.vi<Vn.length&&Vn[S.vi].t+.04<=tl){beat();S.vi++}
-  if(S.codeOn){S.code+=dt;setTxt('mCode',fmt(S.code))}
+  if(S.codeOn){S.code+=dt;setTxt('mCode',fmt(S.code));if(S.sc&&!S.sc.done){const m=S.met||(S.met={arr:0,cpr:0,t0:null});if(pulseless()){if(m.t0==null)m.t0=S.code;m.arr+=dt;if(S.cpr)m.cpr+=dt}}}
   if(S.cpr){S.cprT-=dt;
    if(S.cprT<=10&&!S.cycleWarn){S.cycleWarn=true;toast('Faltan 10 segundos: prepárense para revisar el ritmo y cambiar de compresor',3000);speak('Prepárense para revisar el ritmo')}
    if(S.cprT<=0){S.cprT=120;S.cycleWarn=false;addLog('Fin del ciclo de 2 minutos: revisión del ritmo y cambio de compresor');toast('Fin del ciclo: revisa el ritmo en menos de 10 segundos y cambia de compresor',3600);speak('Revise el ritmo y cambie de compresor');onCycle()}setTxt('mCprT',fmtc(S.cprT));
@@ -227,7 +227,7 @@ function addLog(t){const c=new Date();S.log.push({h:hh(c.getHours())+':'+hh(c.ge
 function win(title,body,foot='',wide=false){stopMedia();hPush();$('#mWinT').textContent=title;$('#mWinB').innerHTML=body;$('#mWinF').innerHTML=foot+`<button class="mb" data-close>Cerrar</button>`;$('#mWinBox').classList.toggle('wide',wide);$('#mWin').classList.add('on');$$('[data-close]',$('#mWin')).forEach(b=>b.onclick=closeWin)}
 function closeWin(){stopMedia();$('#mWin').classList.remove('on');setTimeout(hSync,0)}
 const pend=t=>`<p class="note"><b>Nota:</b> ${t}</p>`;
-function wMeds(){const own=store.get('ownMeds',[]);const all=[...MEDS,['Procedimientos',['Maniobra vagal','Sedación y analgesia','Vía aérea avanzada']],...(own.length?[['Agregados por ti',own]]:[])];
+function wMeds(){const own=store.get('ownMeds',[]);const all=[...MEDS,['Procedimientos',['Maniobra vagal','Sedación y analgesia','Vía aérea avanzada','Pericardiocentesis']],...(own.length?[['Agregados por ti',own]]:[])];
  win('Medicamentos',`<p class="note" style="margin:0 0 4px">Paciente ${S.ped?'pediátrico':'adulto'} de <b>${S.peso} kilogramos</b> (cámbialo en el panel de instructor).</p>`+all.map(([g,l])=>`<p class="grp">${g}</p><div class="chipset">${l.map(n=>`<button class="mb" data-med="${n}">${n}</button>`).join('')}</div>`).join('')+`<p class="note">Toca un medicamento: verás la dosis sugerida por la guía y podrás escribir la cantidad que quieras. Todo queda en la hoja de código. Dosis de las guías 2025 de la Asociación Americana del Corazón; verifica siempre con el protocolo de tu institución.</p>`,`<button class="mb" id="mAddMed">Agregar</button><button class="mb" id="mPumpB">Bomba de infusión</button>`);
  $$('[data-med]').forEach(b=>b.onclick=()=>b.dataset.med==='Vía aérea avanzada'?wVA():wMed(b.dataset.med));
  $('#mAddMed').onclick=()=>{const n=(prompt('Nombre del medicamento que quieres agregar:')||'').trim();if(!n)return;const o=store.get('ownMeds',[]);if(!o.includes(n)){o.push(n);store.set('ownMeds',o)}wMeds()};
@@ -254,8 +254,9 @@ function wLog(){const ch=S.trend.length>=3?`<p class="grp">Evolución</p>${chart
  $('#mPdf').onclick=printCode}
 function wScen(){win('Escenarios',`<p class="note" style="margin:0 0 12px">Modo actual: <b>${S.mode==='libro'?'de libro':'realista'}</b> (cámbialo en el panel de instructor). Al iniciar se borra la hoja de código y empieza el cronómetro.</p>`+ESC.map((e,i)=>(i===0?'<p class="grp">Adultos</p>':e.ped&&!ESC[i-1].ped?'<p class="grp">Pediátricos</p>':'')+`<button class="mb row" data-sc="${i}" style="justify-content:flex-start;text-align:left;width:100%;margin-bottom:8px;padding:12px 14px"><span><b style="display:block;font-size:15px">${i+1}. ${e.t}</b><span style="color:#8e8e93;font-size:13px">${e.d}</span></span></button>`).join(''));
  $$('[data-sc]').forEach(b=>b.onclick=()=>startScen(+b.dataset.sc))}
-function wKeys(){win('Teclado de ritmos',`<button class="mb row" id="kRand" style="width:100%;margin-bottom:6px;color:#64b5ff;min-height:48px">${ic('help')}<span>Ritmo al azar con el nombre oculto (para adivinar)</span></button>`+RITMOS.map(([g,l])=>`<p class="grp">${g}</p><div class="chipset">${l.map(n=>{const i=RITMOS_PLANO.findIndex(r=>r.n===n);return`<button class="mb ${i===S.rhythm?'on':''}" data-r="${i}">${i+1}. ${n}</button>`}).join('')}</div>`).join('')+`<p class="note">Para que el ritmo nuevo aparezca poco a poco, elige «Cambio gradual» en el panel de instructor (mantén presionado el reloj).</p>`,'',true);
+function wKeys(){win('Teclado de ritmos',`<button class="mb row" id="kRand" style="width:100%;margin-bottom:6px;color:#64b5ff;min-height:48px">${ic('help')}<span>Ritmo al azar con el nombre oculto (para adivinar)</span></button>`+RITMOS.map(([g,l])=>`<p class="grp">${g}</p><div class="chipset">${l.map(n=>{const i=RITMOS_PLANO.findIndex(r=>r.n===n);return`<button class="mb ${i===S.rhythm?'on':''}" data-r="${i}">${i+1}. ${n}</button>`}).join('')}</div>`).join('')+(window.MP_RITMOS?`<p class="grp">Marcapasos definitivo</p><div class="chipset">${MP_RITMOS.map((x,j)=>`<button class="mb ${S.extra&&S.extra.n===x.n?'on':''}" data-mp="${j}">${x.n}</button>`).join('')}</div>`:'')+`<p class="note">Para que el ritmo nuevo aparezca poco a poco, elige «Cambio gradual» en el panel de instructor (mantén presionado el reloj).</p>`,'',true);
  $$('[data-r]').forEach(b=>b.onclick=()=>{S.mystery=false;setRhythm(+b.dataset.r);closeWin()});
+ $$('[data-mp]').forEach(b=>b.onclick=()=>{const x=MP_RITMOS[+b.dataset.mp];S.mystery=false;goTo(null,{...x.v},{...x,p:{...x.p},v:{...x.v}});closeWin()});
  $('#kRand').onclick=()=>{let i;do{i=Math.floor(Math.random()*RITMOS_PLANO.length)}while(i===S.rhythm);S.mystery=true;setRhythm(i,true);closeWin()}}
 function paper12(real){const d=RD(),g=new ECGM.Gen(d.def,{...d.p,...(S.gen?S.gen.p:{})},4242),N=2500,L=Array.from({length:12},()=>new Float32Array(N)),b=new Float32Array(12);
  for(let i=0;i<N;i++){g.value(i/250,b);for(let j=0;j<12;j++)L[j][i]=b[j]}
@@ -288,12 +289,12 @@ const MON_TOUR=[
  {sel:'.mside .box:nth-child(2)',t:'Acciones del caso',d:'Electrocardiograma de 12 derivaciones (con derivaciones derechas y compartir), medir la presión, medicamentos con dosis libre, vía aérea y laboratorios.'},
  {sel:'.cpr',t:'Reanimación',d:'Inicia el ciclo de compresiones de 2 minutos con metrónomo a 110 por minuto. Debajo ves cuánto tiempo pasó desde la última adrenalina.'},
  {sel:'#mPump',alt:'#mMeds',t:'Bomba de infusión',d:'Tres canales para infusiones: eliges el medicamento, la velocidad y el volumen. La bomba calcula la dosis y el paciente responde poco a poco.'},
- {sel:'#mRun',alt:'#ctlBtn',t:'Escenarios',d:'Inicia uno de los 14 escenarios. En la presentación del caso tienes la imagen, el audio con auscultación y el video de la llegada del paciente.'},
+ {sel:'#mRun',alt:'#ctlBtn',t:'Escenarios',d:'Inicia uno de los 18 escenarios. En la presentación del caso tienes la imagen, el audio con auscultación y el video de la llegada del paciente.'},
  {sel:'.defi',alt:'#ctlBtn',t:'Desfibrilador',d:'Elige la energía, carga y descarga. <b>Sincronizar</b> marca cada onda R para la cardioversión. <b>Analizar</b> funciona como desfibrilador automático.'},
  {sel:'#pOn',alt:'#ctlBtn',t:'Marcapasos',d:'Enciéndelo, ajusta la frecuencia y sube los miliamperios hasta lograr la captura eléctrica y mecánica.'},
  {sel:'#mCodeBox',alt:'#mLog',t:'Código y equipo',d:'Ciclos, descargas y adrenalina de un vistazo, las últimas acciones y <b>Órdenes al equipo</b>: tú diriges y el equipo responde en voz alta. Aquí también enciendes el sonido de hospital.'},
  {sel:'#mLog',t:'Hoja de código',d:'Todo queda anotado con su hora. Al terminar un escenario verás tu puntaje, la gráfica de evolución y podrás descargarla en PDF.'}];
-function wSet(){win('Ajustes',`<label class="sw"><span>Sonido del monitor (pitido y alarmas)</span><input type="checkbox" id="setSnd" ${S.sound?'checked':''}><i></i></label><label class="sw"><span>Sonidos del desfibrilador (carga, listo y descarga)</span><input type="checkbox" id="setDfx" ${S.dfxSnd?'checked':''}><i></i></label><label class="sw"><span>Metrónomo de compresiones (110 por minuto)</span><input type="checkbox" id="setMet" ${S.metro?'checked':''}><i></i></label><label class="sw"><span>Avisos hablados (desfibrilador y escenarios)</span><input type="checkbox" id="setVoz" ${S.voz?'checked':''}><i></i></label><label class="sw"><span>Urgencia real: la enfermera y el familiar te presionan, el paciente empeora si no actúas y puede fallecer</span><input type="checkbox" id="setStr" ${S.stress?'checked':''}><i></i></label><label class="sw"><span>Sonido de ambiente de hospital</span><input type="checkbox" id="setAmb" ${S.amb?'checked':''}><i></i></label><label class="sw"><span>Modo ahorro (sin fondo animado ni efecto de vidrio, para celulares sencillos)</span><input type="checkbox" id="setAh" ${window.getAhorro&&getAhorro()?'checked':''}><i></i></label><p class="note">Los avisos hablados usan la voz en español de tu dispositivo. El tono del pitido baja conforme baja la saturación, como en los monitores reales.</p>`);$('#setSnd').onchange=e=>setSound(e.target.checked);$('#setStr').onchange=e=>setStress(e.target.checked);$('#setAmb').onchange=e=>setAmb(e.target.checked);{const ah=$('#setAh');if(ah)ah.onchange=e=>window.setAhorro&&setAhorro(e.target.checked)}$('#setDfx').onchange=e=>{S.dfxSnd=e.target.checked;store.set('monDfx',S.dfxSnd)};$('#setMet').onchange=e=>{S.metro=e.target.checked;store.set('monMetro',S.metro);if(S.metro)audio()};$('#setVoz').onchange=e=>{S.voz=e.target.checked;store.set('monVoz',S.voz);if(S.voz)speak('Avisos hablados activados')}}
+function wSet(){win('Ajustes',`<label class="sw"><span>Sonido del monitor (pitido y alarmas)</span><input type="checkbox" id="setSnd" ${S.sound?'checked':''}><i></i></label><label class="sw"><span>Sonidos del desfibrilador (carga, listo y descarga)</span><input type="checkbox" id="setDfx" ${S.dfxSnd?'checked':''}><i></i></label><label class="sw"><span>Metrónomo de compresiones (110 por minuto)</span><input type="checkbox" id="setMet" ${S.metro?'checked':''}><i></i></label><label class="sw"><span>Avisos hablados (desfibrilador y escenarios)</span><input type="checkbox" id="setVoz" ${S.voz?'checked':''}><i></i></label><label class="sw"><span>Urgencia real: la enfermera y el familiar te presionan, el paciente empeora si no actúas y puede fallecer</span><input type="checkbox" id="setStr" ${S.stress?'checked':''}><i></i></label><label class="sw"><span>Sonido de ambiente de hospital</span><input type="checkbox" id="setAmb" ${S.amb?'checked':''}><i></i></label><label class="sw"><span>Modo ahorro (sin fondo animado, para celulares sencillos; el vidrio se queda)</span><input type="checkbox" id="setAh" ${window.getAhorro&&getAhorro()?'checked':''}><i></i></label><p class="note">Los avisos hablados usan la voz en español de tu dispositivo. El tono del pitido baja conforme baja la saturación, como en los monitores reales.</p>`);$('#setSnd').onchange=e=>setSound(e.target.checked);$('#setStr').onchange=e=>setStress(e.target.checked);$('#setAmb').onchange=e=>setAmb(e.target.checked);{const ah=$('#setAh');if(ah)ah.onchange=e=>window.setAhorro&&setAhorro(e.target.checked)}$('#setDfx').onchange=e=>{S.dfxSnd=e.target.checked;store.set('monDfx',S.dfxSnd)};$('#setMet').onchange=e=>{S.metro=e.target.checked;store.set('monMetro',S.metro);if(S.metro)audio()};$('#setVoz').onchange=e=>{S.voz=e.target.checked;store.set('monVoz',S.voz);if(S.voz)speak('Avisos hablados activados')}}
 function setSound(on){S.sound=on;store.set('monSound',on);if(on)audio();const b=document.getElementById('mSnd');if(b)b.textContent=on?'🔊':'🔇';nextAlarm=S.t+.5;toast(on?'Sonido encendido':'Sonido apagado',1400)}
 
 /* ---------- Panel de instructor ---------- */
@@ -369,6 +370,7 @@ const DOSIS={
  'Solución salina al 0.9 %':[['liq','Bolo de 500 mililitros','Bolo de 500 a 1000 mililitros.']],
  'Maniobra vagal':[['vagal','Valsalva modificada','Soplar con fuerza 15 segundos y luego acostar al paciente con las piernas elevadas. Solo en taquicardia regular de QRS estrecho.']],
  'Sedación y analgesia':[['sedac','Antes de cardioversión o marcapasos','Sedación siempre que sea posible antes de la cardioversión o del marcapasos transcutáneo.']],
+ 'Pericardiocentesis':[['peric','Drenaje guiado por ultrasonido','Punción subxifoidea guiada por ultrasonido para drenar el derrame en el taponamiento cardiaco. Mientras se prepara, un bolo de solución sostiene la precarga.']],
  'Vía aérea avanzada':[['iot','Intubación o supraglótico','Intubación orotraqueal o dispositivo supraglótico con capnografía continua; luego una ventilación cada 6 segundos sin pausar compresiones.']]
 };
 const SET=a=>new Set(a);
@@ -403,7 +405,7 @@ function bp(d){if(pulseless()||S.v.pas==null)return;S.v.pas=Math.max(50,Math.min
 
 /* Descargas */
 function canFire(){if(S.sync&&C_SINQRS.has(NOM())&&!S.capture){err('El desfibrilador no encuentra onda R para sincronizar: apaga «Sincronizar» para desfibrilar');speak('No se detecta onda R');return false}return true}
-function onShock(){const n=NOM(),J=ENERGIAS[S.energy],sync=S.sync,jk=J/S.peso;S.shockN++;ev('shock',{J,sync,n:S.shockN,jk});
+function onShock(){const n=NOM(),J=ENERGIAS[S.energy],sync=S.sync,jk=J/S.peso;S.shockN++;ev('shock',{J,sync,n:S.shockN,jk});if(v14Shock(J,sync))return;
  if(S.ped&&jk>10)err('Energía mayor de 10 J por kilogramo en un niño');
  if(S.capture){S.pace.on=false;paceUI();S.capture=false;startGen(S.t)}
  if(C_DESF.has(n)){S.arrestShocks++;if(sync)err('En el paro la descarga debe ser no sincronizada');
@@ -435,7 +437,7 @@ function onMed(key,label,amt,lvl){const n=NOM();ev('med',{m:key,l:label,amt,lvl}
   if(libro())toast(t,3200)}
  S.adenLvl=lvl;medFx(key,n,pl);
  if(!libro()&&(lvl==='alta'||lvl==='toxica'))adverse(key,lvl,n,pl)}
-function medFx(key,n,pl){const flash=m=>toast(m,3400);const sfc=S.ped?(S.peso<12?130:100):82;
+function medFx(key,n,pl){const flash=m=>toast(m,3400);const sfc=S.ped?(S.peso<12?130:100):82;if(v14Med(key,n,pl,flash))return;
  switch(key){
  case'adr1':if(!pl){err('La dosis de paro de adrenalina es para pacientes sin pulso');setRate(Math.min(180,(S.hr||80)+35));bp(40);return}
   S.adr++;S.lastAdr=S.code;S.adrWarn=0;flash('Adrenalina administrada. Siguiente dosis en 3 a 5 minutos.');return;
@@ -636,6 +638,53 @@ const ESC=[
    ['Bolo de solución cristaloide para la hipotensión',15,()=>medT(['liq'])!=null],
    ['Atropina o marcapasos transcutáneo con captura en el bloqueo completo',15,()=>{const b=S.sc.bavAt;if(b==null)return false;return!!first('capture')||S.ev.some(e=>e.k==='atropOk')||S.ev.some(e=>e.k==='med'&&e.m==='atrop'&&e.t>=b)}]],
   fin:()=>!!(S.sc&&S.sc.bavAt!=null)&&(!!first('capture')||(S.hr||0)>=55)&&S.ev.some(e=>e.k==='tx')},
+ {id:'tapon',t:'Taponamiento cardiaco',d:'Tríada de Beck, alternancia eléctrica y pericardiocentesis antes de que pierda el pulso.',
+  pac:'Hombre de 47 años con cáncer de pulmón. Disnea progresiva de 3 días y ahora mareo. Presión de 84 sobre 66, yugulares ingurgitadas, ruidos cardiacos apagados y pulso paradójico. Campos pulmonares limpios.',
+  causa:['taponamiento'],pistas:{taponamiento:'Tríada de Beck: hipotensión, yugulares ingurgitadas y ruidos apagados. El ultrasonido muestra derrame pericárdico con colapso del ventrículo derecho en la diástole.',hipovolemia:'Las yugulares están ingurgitadas: no es hipovolemia.',neumotorax:'Ruidos respiratorios presentes y simétricos.',tep:'El ventrículo derecho está colapsado, no dilatado.'},
+  labs:{gaso:{ph:7.32,pco2:32,po2:70,lac:4.1}},
+  start:()=>{const x={n:'Taquicardia sinusal con alternancia eléctrica',def:D_('derrame'),p:{rate:122},v:{fc:122,pas:84,pad:66,sat:93,co2:30,fr:26,temp:36.6},pulso:.6,alta:true};S.sc.ext=x;goTo(null,null,x,true)},
+  items:[['Electrocardiograma de 12 derivaciones (bajo voltaje y alternancia eléctrica)',10,()=>!!first('doce')],
+   ['Identificar la causa: taponamiento cardiaco',15,()=>causaOk()],
+   ['Bolo de solución mientras se prepara el drenaje',15,()=>medT(['liq'])!=null],
+   ['Pericardiocentesis',35,()=>medT(['peric'])!=null],
+   ['Sin nitroglicerina: el corazón depende de la precarga',10,()=>medT(['nitro'],1)==null],
+   ['Presión sistólica de 90 o más al terminar',15,()=>(S.v.pas||0)>=90&&!pulseless()]],
+  fin:()=>!!(S.sc&&S.sc.drenado)&&(S.v.pas||0)>=90&&!pulseless()},
+ {id:'tep_m',t:'Tromboembolia pulmonar de alto riesgo',d:'Hipotensión e hipoxemia: oxígeno, heparina y fibrinólisis.',
+  pac:'Mujer de 52 años en el quinto día de posoperatorio de histerectomía. Disnea súbita, dolor pleurítico y un desmayo. Presión de 82 sobre 54, saturación de 84 % y yugulares ingurgitadas. La pierna izquierda está edematizada.',
+  causa:['tep'],pistas:{tep:'Posoperatorio, disnea súbita, hipoxemia e hipotensión. El ultrasonido muestra el ventrículo derecho dilatado con el tabique desplazado.',hipoxia:'La hipoxemia es por la embolia; la vía aérea está libre.',taponamiento:'Sin derrame pericárdico.',coronaria:'Sin dolor opresivo; la troponina sube por la sobrecarga del ventrículo derecho.'},
+  labs:{gaso:{ph:7.47,pco2:29,po2:51,lac:3.2},trop:{t:0.4}},
+  start:()=>{const x={n:'Taquicardia sinusal con patrón S1Q3T3',def:D_('tep'),p:{rate:124},v:{fc:124,pas:82,pad:54,sat:84,co2:26,fr:30,temp:36.8},pulso:.7,alta:true};S.sc.ext=x;goTo(null,null,x,true)},
+  items:[['Oxígeno suplementario',10,()=>!!first('o2')],
+   ['Electrocardiograma de 12 derivaciones',10,()=>!!first('doce')],
+   ['Identificar la causa: trombosis pulmonar',15,()=>causaOk()],
+   ['Heparina no fraccionada',15,()=>medT(['hep'])!=null],
+   ['Fibrinólisis por tromboembolia pulmonar con hipotensión',30,()=>medT(['fibrino'])!=null],
+   ['Volumen prudente: no más de 500 mililitros',10,()=>S.ev.filter(e=>e.k==='med'&&e.m==='liq').length<=2],
+   ['Presión sistólica de 90 o más al terminar',10,()=>(S.v.pas||0)>=90&&!pulseless()]],
+  fin:()=>!!(S.sc&&S.sc.mejor)&&(S.v.pas||0)>=90},
+ {id:'tca',t:'Intoxicación por antidepresivos tricíclicos',d:'QRS ancho por bloqueo de canales de sodio: bicarbonato antes de que llegue la arritmia.',
+  pac:'Mujer de 19 años encontrada somnolienta junto a un frasco vacío de amitriptilina hace 2 horas. Pupilas dilatadas, piel caliente y seca, mucosas secas. Presión de 92 sobre 56.',peso:60,
+  causa:['toxicos'],pistas:{toxicos:'Frasco vacío de amitriptilina. QRS ancho con R terminal alta en aVR: bloqueo de canales de sodio.',acidosis:'pH de 7.28: la acidosis empeora la toxicidad; alcalinizar ayuda.',hipoxia:'Saturación de 95 %; respira de forma suficiente por ahora.'},
+  labs:{gaso:{ph:7.28,pco2:38,hco3:17},gluc:{g:112}},
+  start:()=>{const x={n:'Taquicardia sinusal con QRS ancho',def:D_('tca'),p:{rate:128},v:{fc:128,pas:92,pad:56,sat:95,co2:36,fr:14,temp:37.6},pulso:.85,alta:true};S.sc.ext=x;goTo(null,null,x,true)},
+  items:[['Electrocardiograma de 12 derivaciones',10,()=>!!first('doce')],
+   ['Bicarbonato de sodio en bolo (1 a 2 miliequivalentes por kilogramo)',35,()=>medT(['bicar'],1)!=null],
+   ['Identificar la causa: tóxicos',10,()=>causaOk()],
+   ['Sin procainamida ni otros bloqueadores de sodio',15,()=>medT(['proca'],1)==null],
+   ['Sin flumazenil',10,()=>medT(['fluma'],1)==null],
+   ['Bolo de solución para la hipotensión',10,()=>medT(['liq'])!=null],
+   ['QRS estrecho al terminar',10,()=>!!(S.sc&&S.sc.estrecho)]],
+  fin:()=>!!(S.sc&&S.sc.estrecho)&&(S.v.pas||0)>=90},
+ {id:'fa_wpw',t:'Fibrilación auricular preexcitada',d:'Taquicardia irregular de QRS ancho en Wolff-Parkinson-White: procainamida o electricidad, nunca bloquear el nodo.',
+  pac:'Hombre de 24 años con palpitaciones muy rápidas desde hace 30 minutos. Consciente, sin dolor torácico. Presión de 108 sobre 70. En su expediente hay un electrocardiograma previo con PR corto y onda delta.',
+  start:()=>{const x={n:'Fibrilación auricular preexcitada',def:D_('fa_wpw'),p:{rate:220},v:{fc:220,pas:108,pad:70,sat:97,co2:34,fr:20,temp:36.6},pulso:.7,alta:true};S.sc.ext=x;goTo(null,null,x,true)},
+  items:[['Electrocardiograma de 12 derivaciones',10,()=>!!first('doce')],
+   ['Sin adenosina, betabloqueador, calcioantagonista, digoxina ni amiodarona',30,()=>medT(['aden6','aden12','dilt','meto','digox','amio150','amio300'],1)==null],
+   ['Procainamida o cardioversión sincronizada',30,()=>medT(['proca'])!=null||!!first('shock',e=>e.sync)],
+   ['Sedación antes de la cardioversión',10,()=>{const c=first('shock',e=>e.sync),s2=medT(['sedac']);return!c||(s2!=null&&s2<=c.t)}],
+   ['Conversión a ritmo sinusal',20,()=>!!(S.sc&&S.sc.ok)]],
+  fin:()=>!!(S.sc&&S.sc.ok)},
  {id:'p_fv',ped:true,peso:25,t:'Niño en paro por fibrilación ventricular',d:'Pediátrico, 25 kilogramos: descargas de 2 y 4 J por kilogramo, adrenalina y amiodarona por peso.',
   pac:'Niño de 8 años y 25 kilogramos que recibe un pelotazo de béisbol en el pecho durante un partido. Se desploma, no responde, no respira y no tiene pulso. Llega con el monitor desfibrilador conectado.',
   pistas:{coronaria:'No es un infarto: es una conmoción cardiaca por el golpe en el pecho, que dispara la fibrilación ventricular.',neumotorax:'Ruidos respiratorios presentes en ambos lados.'},
@@ -684,12 +733,63 @@ function scenTick(){const sc=S.sc;if(!sc||sc.done)return;const E=ESC.find(x=>x.i
  if(sc.id==='iam_ant'){if(sc.fvAt==null&&S.code>=(libro()?150:120)){sc.fvAt=S.code;goTo('Fibrilación ventricular');S.libroShocks=1;toast('El paciente se pone pálido, pierde el estado de alerta y no tiene pulso',3400);speak('El paciente no responde')}
   if(sc.fvAt!=null&&!sc.back&&first('rosc')){sc.back=1;later(5,()=>{goTo(null,{fc:104,pas:108,pad:68,sat:95,co2:38,fr:18},{...sc.ext,p:{rate:104,fase:1}},true);toast('Regresa la circulación; persiste la elevación del ST',3000)})}}
  if(sc.id==='iam_inf'&&sc.bavAt==null&&S.code>=(libro()?150:120)){sc.bavAt=S.code;goTo('Bloqueo auriculoventricular de tercer grado (completo)',{fc:36,pas:76,pad:44,sat:94});toast('La paciente se marea y la presión cae',3200)}
+ v14Tick(sc);
  if(E.fin()){if(!sc.finAt)sc.finAt=S.code;if(S.code-sc.finAt>12)endScen(true)}}
+/* ---------- Versión 1.4: escenarios de taponamiento, tromboembolia pulmonar, tricíclicos y fibrilación auricular preexcitada; métricas de reanimación ---------- */
+const xid=()=>S.extra&&S.extra.def&&S.extra.def.id;
+const WPW_SIN=()=>({n:'Ritmo sinusal con preexcitación',def:D_('wpw'),p:{rate:88},v:{fc:88,pas:116,pad:72,sat:98,co2:38,fr:16,temp:36.6},pulso:1});
+function v14Med(key,n,pl,flash){const sc=S.sc,id=sc&&sc.id;
+ if(xid()==='fa_wpw'){
+  if(['aden6','aden12','dilt','meto','digox','amio150','amio300'].includes(key)){err('En la fibrilación auricular preexcitada no se bloquea el nodo: el impulso baja más rápido por la vía accesoria');
+   if(libro()||Math.random()<.7)later(6,()=>{goTo('Fibrilación ventricular');S.libroShocks=1;toast('La frecuencia se dispara y degenera en fibrilación ventricular',3400);speak('El paciente no responde')});return true}
+  if(key==='proca'){bp(-6);if(chance(.75))later(20,()=>{goTo(null,null,WPW_SIN());if(sc)sc.ok=1;flash('La procainamida frena la vía accesoria: regresa el ritmo sinusal con preexcitación')});else flash('La frecuencia baja un poco; considera la cardioversión sincronizada');return true}}
+ if(key==='peric'){if(id==='tapon'||S.extra&&S.extra.def.id==='derrame'||n==='Actividad eléctrica sin pulso'&&id==='tapon'){sc&&(sc.drenado=1);
+   flash('Salen 350 mililitros de líquido hemático: mejora el llenado del corazón');
+   later(5,()=>{if(pulseless())rosc('Taquicardia sinusal',{fc:108,pas:104,pad:66,sat:95,temp:36.6});else goTo('Taquicardia sinusal',{fc:104,pas:112,pad:70,sat:96,co2:36,fr:20,temp:36.6})});return true}
+  err('Pericardiocentesis sin derrame que la justifique: riesgo de lesionar el corazón');return true}
+ if(id==='tca'){
+  if(key==='bicar'){sc.bic=(sc.bic||0)+1;if(pl){flash('Bicarbonato en el paro por tricíclicos: indicado');return true}
+   if(libro()||sc.bic>=2||Math.random()<.6){later(10,()=>{goTo('Taquicardia sinusal',{fc:108,pas:Math.max(100,S.v.pas||100),pad:64,sat:96,co2:36,fr:14,temp:37.6});sc.estrecho=1;toast('El QRS se estrecha con la carga de sodio y la alcalinización',3200)})}
+   else flash('El QRS se estrecha un poco: considera otro bolo hasta un pH de 7.45 a 7.55');return true}
+  if(key==='proca'){err('La procainamida bloquea los canales de sodio: empeora la toxicidad por tricíclicos');bp(-18);return true}
+  if(key==='fluma'){err('El flumazenil puede desencadenar convulsiones en la intoxicación por tricíclicos');return true}
+  if(key==='amio150'){ev('aviso',{m:'En la toxicidad por tricíclicos la amiodarona no es de primera línea: primero bicarbonato; la lidocaína es la alternativa'});return false}}
+ if(id==='tep_m'){if(key==='fibrino'){S.fibrino=true;sc.fib=S.code;flash('Fibrinolítico administrado: vigila sangrado');return true}
+  if(key==='hep'){flash('Heparina no fraccionada en bolo e infusión');return true}
+  if(key==='liq'){bp(6);if(S.ev.filter(e=>e.k==='med'&&e.m==='liq').length>2)ev('aviso',{m:'Demasiado volumen dilata más el ventrículo derecho: no más de 500 mililitros'});return true}}
+ return false}
+function v14Shock(J,sync){if(xid()!=='fa_wpw')return false;
+ if(!sync){err('Descarga no sincronizada en un ritmo con pulso: puede caer en la onda T y provocar fibrilación ventricular');if(!libro()&&Math.random()<.4)later(.6,()=>goTo('Fibrilación ventricular'));return true}
+ if(!S.sedado)ev('aviso',{m:'Cardioversión sin sedación en un paciente consciente'});
+ if(J<120)ev('aviso',{m:'En la fibrilación auricular la cardioversión sincronizada empieza en 120 a 200 J'});
+ if(libro()?J>=120:Math.random()<(J>=120?.88:.5)){later(1.2,()=>{goTo(null,null,WPW_SIN());if(S.sc)S.sc.ok=1});toast('Cardioversión eficaz',2200)}else toast('El ritmo no cambió: aumenta la energía',3000);return true}
+function v14Tick(sc){const lim=s=>libro()?s+60:s;
+ if(sc.id==='tapon'&&!sc.drenado&&!sc.aesp&&S.code>lim(150)){sc.aesp=1;goTo('Actividad eléctrica sin pulso');toast('El paciente pierde el estado de alerta: el monitor muestra ritmo, pero no hay pulso',3600);speak('No tiene pulso')}
+ if(sc.id==='tep_m'){if(sc.fib!=null&&!sc.mejor){if(!pulseless()&&S.code-sc.fib>25){sc.mejor=1;goTo('Taquicardia sinusal',{fc:104,pas:104,pad:66,sat:93,co2:34,fr:22,temp:36.8});toast('Mejoran la presión y la saturación después del fibrinolítico',3400)}
+   else if(pulseless()&&S.cpr&&S.code-sc.fib>40){sc.mejor=1;rosc('Taquicardia sinusal',{fc:112,pas:96,pad:60,sat:92,temp:36.8})}}
+  if(sc.fib==null&&!sc.aesp&&S.code>lim(240)){sc.aesp=1;goTo('Actividad eléctrica sin pulso');toast('Colapso: actividad eléctrica sin pulso',3400);speak('No tiene pulso')}}
+ if(sc.id==='tca'&&!sc.bic&&!sc.tv&&S.code>lim(150)){sc.tv=1;goTo('Taquicardia ventricular monomórfica con pulso',{fc:150,pas:78,pad:48});toast('Convulsiona y el QRS se ensancha más: taquicardia de QRS ancho',3600)}
+ if(sc.id==='fa_wpw'){if(first('rosc'))sc.ok=1;if(!libro()&&!sc.inest&&!sc.ok&&S.code>180){sc.inest=1;S.v.pas=82;S.v.pad=52;ev('inestable');toast('El paciente está pálido y confuso: la presión bajó',3200)}}}
+const fmtS=x=>x==null?'—':x<60?Math.round(x)+' segundos':Math.floor(x/60)+' minuto'+(Math.floor(x/60)===1?'':'s')+' '+String(Math.round(x%60)).padStart(2,'0')+' segundos';
+function metricsHTML(){const m=S.met||{arr:0,cpr:0,t0:null},rows=[];
+ if(m.arr>5&&m.t0!=null){const c=S.ev.find(e=>e.k==='cpr'&&e.t>=m.t0-1),sh=S.ev.find(e=>e.k==='shock'&&e.t>=m.t0-1),ad=S.ev.filter(e=>e.k==='med'&&e.m==='adr1').map(e=>e.t);
+  const frac=Math.round(m.cpr/m.arr*100),paus=S.ev.filter(e=>e.k==='err'&&/Pausa de compresiones/.test(e.m)).length;
+  let iv=null;if(ad.length>1){let s2=0;for(let i=1;i<ad.length;i++)s2+=ad[i]-ad[i-1];iv=s2/(ad.length-1)}
+  rows.push(['Tiempo hasta la primera compresión',c?fmtS(c.t-m.t0):'Sin compresiones',c&&c.t-m.t0<=10?'ok':'no','Meta: 10 segundos o menos'],
+   ['Fracción de compresiones',frac+' %',frac>=80?'ok':frac>=60?'mid':'no','Meta: 80 % o más (mínimo 60 %)'],
+   ['Pausas largas (más de 10 segundos)',String(paus),paus?'no':'ok','Meta: ninguna'],
+   ['Tiempo hasta la primera descarga',sh?fmtS(sh.t-m.t0):'Sin descargas',sh?(sh.t-m.t0<=120?'ok':'no'):'mid','Ritmo desfibrilable: 2 minutos o menos'],
+   ['Dosis de adrenalina',String(ad.length)+(iv!=null?` · cada ${fmtS(iv)}`:''),iv==null?'mid':iv>=170&&iv<=310?'ok':'no','Meta: cada 3 a 5 minutos'],
+   ['Ciclos de 2 minutos completados',String(S.ev.filter(e=>e.k==='cycle').length),'mid','Revisa el ritmo al final de cada ciclo'])}
+ else{const d=first('doce'),md=S.ev.find(e=>e.k==='med');
+  rows.push(['Tiempo hasta el electrocardiograma de 12 derivaciones',d?fmtS(d.t):'No se tomó',d&&d.t<=120?'ok':d?'mid':'no','Meta: 2 minutos o menos (10 en el dolor torácico)'],
+   ['Tiempo hasta el primer tratamiento',md?fmtS(md.t):'Sin medicamentos','mid',md?md.l:'']);}
+ return`<p class="grp">Métricas de calidad</p><ul class="metr">${rows.map(r=>`<li class="${r[2]}"><span>${r[0]}<small>${r[3]}</small></span><b>${r[1]}</b></li>`).join('')}</ul>`}
 function startScen(i){const E=ESC[i];closeWin();resetCase();S.sc={id:E.id,i,done:false};S.codeOn=true;S.code=0;S.paused=false;
  S.ped=!!E.ped;S.peso=E.peso||70;S.energy=S.ped?nearestE(2*S.peso):ENERGIAS.indexOf(200);energyUI();
  E.start();S.v=S.v||{};addLog('Escenario: '+E.t);const b=$('#mRun');if(b)b.textContent='Terminar escenario';
  wCase(true);speak(E.pac);stressStart(E)}
-function resetCase(){Object.assign(S,{ev:[],sched:[],shockN:0,arrestShocks:0,adr:0,amio:false,amio2:false,lido:false,mgG:false,atrop:0,aden:0,sedado:false,airway:false,fibrino:false,infusion:false,cyclesAfterAdr:0,libroShocks:0,libroAnti:false,paceErr:0,offT:0,offErr:false,kReal:0,kSafe:0,roscAt:null,
+function resetCase(){Object.assign(S,{met:{arr:0,cpr:0,t0:null},ev:[],sched:[],shockN:0,arrestShocks:0,adr:0,amio:false,amio2:false,lido:false,mgG:false,atrop:0,aden:0,sedado:false,airway:false,fibrino:false,infusion:false,cyclesAfterAdr:0,libroShocks:0,libroAnti:false,paceErr:0,offT:0,offErr:false,kReal:0,kSafe:0,roscAt:null,
   esoph:false,vent:false,o2:0,adv:false,sga:false,confOk:false,intub:false,esophAt:null,esophErr:0,labs:{},trend:[],trendT:0,lastAdr:null,adrWarn:0,shockAt:null,adrHigh:0,hipo:false,cycleWarn:false,fluid:0,overload:0,causas:new Set(),atropMg:0,lastAct:0,plT:0,dt1:0,said:{},famT:0,idleN:0});cprFx(false);outClose();
  S.pump.forEach(c=>Object.assign(c,{d:-1,rate:0,vtbi:250,inf:0,on:false,al:'',pre:0}));S.pace.on=false;S.pace.ma=0;S.pace.paused=false;S.capture=false;S.sync=false;S.cpr=false;S.cprT=120;S.shocks=0;try{paceUI();energyUI();$('#mSync').classList.remove('on');$('#mon').classList.remove('sinc');$('#mCpr').classList.remove('on');setTxt('mCprT','2:00');setTxt('mCprL','Ciclo de compresiones');if(S.charged||S.charging)disarm()}catch(e){}const at=document.getElementById('mAdrT');if(at){at.textContent='Adrenalina: sin dosis';at.className='adrt'}S.log=[];S.code=0;S.cpr=false;S.cprT=120;S.shocks=0}
 function endScen(auto){const sc=S.sc;if(!sc||sc.done)return;sc.done=true;S.codeOn=false;try{window.Stats&&Stats.esc(sc.id,calcScore())}catch(e){}const b=$('#mRun');if(b)b.textContent='Iniciar escenario';
@@ -699,7 +799,7 @@ function scoreHTML(){const sc=S.sc;if(!sc)return'';const E=ESC.find(x=>x.id===sc
  const rows=E.items.map(([t,p,f])=>{tot+=p;let ok=false;try{ok=!!f()}catch(e){}if(ok)got+=p;return`<li class="${ok?'ok':'no'}"><b>${ok?'✓':'✗'}</b><span>${t}</span><em>${ok?p:0} de ${p}</em></li>`}).join('');
  const errs=S.ev.filter(e=>e.k==='err'),avisos=S.ev.filter(e=>e.k==='aviso');const pen=Math.min(got,errs.length*5);const pct=Math.max(0,Math.round((got-pen)/tot*100));
  return`<div class="score"><div class="ring2" style="--p:${pct}"><b>${pct}</b><span>de 100</span></div><div><p class="grp" style="margin:0">${E.t}</p><p style="margin:4px 0 0;color:#b9b9c0;font-size:14px">${sc.done?'Escenario terminado':'En curso'} · ${fmt(S.code)} · ${errs.length} error${errs.length===1?'':'es'} (menos 5 puntos cada uno)</p></div></div>
- <ul class="check">${rows}</ul>${errs.length?`<p class="grp">Errores</p><ul class="loglist">${errs.map(e=>`<li><time>${fmt(e.t)}</time><span>${e.m}</span></li>`).join('')}</ul>`:''}${avisos.length?`<p class="grp">Observaciones</p><ul class="loglist">${avisos.map(e=>`<li><time>${fmt(e.t)}</time><span>${e.m}</span></li>`).join('')}</ul>`:''}`}
+ <ul class="check">${rows}</ul>${errs.length?`<p class="grp">Errores</p><ul class="loglist">${errs.map(e=>`<li><time>${fmt(e.t)}</time><span>${e.m}</span></li>`).join('')}</ul>`:''}${avisos.length?`<p class="grp">Observaciones</p><ul class="loglist">${avisos.map(e=>`<li><time>${fmt(e.t)}</time><span>${e.m}</span></li>`).join('')}</ul>`:''}${metricsHTML()}`}
 
 /* ---------- Versión 1.1: dosis libres, desfibrilador animado, bomba de infusión, vía aérea, laboratorios, causas reversibles y resumen ---------- */
 const fmtR=x=>String(+(+x||0).toFixed(1));
@@ -1350,5 +1450,6 @@ function order(k){const r=t=>staff('eq',t),cl=id=>{const e=document.getElementBy
  else if(k==='doce'){w12();r('Electrocardiograma tomado, doctor.')}
  else if(k==='labs'){wLab();r('Muestras listas para el laboratorio. Dígame cuáles pido.')}
  else if(k==='comp'){closeWin();S.cprS=S.code;r('Cambio de compresor listo.')}}
-return{mount,unmount,preset};
+function presetExtra(x,o){S=S||fresh();preset(S.rhythm||0,o);S.extra={...x,p:{...(x.p||{})},v:{...x.v}};S.v={...x.v}}
+return{mount,unmount,preset,presetExtra};
 })();

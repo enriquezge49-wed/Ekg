@@ -130,8 +130,9 @@ const CFG={
   mobitz1:()=>avBlock({pp:0.75,prs:[0.16,0.25,0.30,null],seed:131,start:-0.2}),
   brd:()=>sinus({rate:72,vent:V_RBBB,seed:141})
 };
+if(window.LEC_EXTRA)Object.assign(CFG,window.LEC_EXTRA.cfg);
 const SIG={};
-function getSig(k){if(!SIG[k])SIG[k]=synth(CFG[k]());return SIG[k];}
+function getSig(k){if(!SIG[k]){const c=CFG[k]();SIG[k]=c&&c.motor&&window.motorSig?motorSig(ECGM.DEFS.find(d=>d.id===c.motor),c.p,c.seed):synth(c);}return SIG[k];}
 
 /* ============================================================
    Dibujo de trazos (unidades en milímetros: 25 milímetros por segundo, 10 milímetros por milivoltio)
@@ -313,6 +314,8 @@ const CASES=[
  conducta:['Está estable: amiodarona 150 miligramos intravenosa en 10 minutos (se puede repetir), seguida de infusión de 1 miligramo por minuto durante 6 horas; la procainamida es alternativa.','Si se vuelve inestable o no responde: cardioversión eléctrica sincronizada.','No uses verapamilo ni diltiazem en una taquicardia de complejo ancho: pueden causar colapso hemodinámico.','Después: estudio de cardiopatía isquémica y valoración de desfibrilador automático implantable.'],
  perla:'Taquicardia de complejo ancho en un paciente con infarto previo: es taquicardia ventricular hasta demostrar lo contrario, aunque esté estable.'}
 ];
+/* Versión 1.4: casos de lectura nuevos (v14-datos.js) */
+if(window.LEC_EXTRA){CASES.push(...window.LEC_EXTRA.cases);}
 
 /* ============================================================
    Estado
@@ -710,7 +713,7 @@ function rRes(){const s=score(),tot=CASES.length,pct=Math.round(s.ok/tot*100),C=
 function iRes(){setTimeout(()=>{const r=$('#ringFg');if(r)r.style.strokeDashoffset=r.dataset.off},150);
  $$('.res-list li').forEach(li=>li.onclick=()=>{location.hash=li.dataset.href});
  $('#repFail').onclick=()=>{const f=failedIdx();if(!f.length)return;f.forEach(i=>delete S.answers[CASES[i].id]);saveAnswers();location.hash='#aprender/casos/lectura/'+f[0]};
- $('#resetAll2').onclick=()=>{if(!confirm('¿Borrar tus respuestas de los diez casos?'))return;S.answers={};saveAnswers();mount(cur.el,cur.g,cur.i,cur.base)}}
+ $('#resetAll2').onclick=()=>{if(!confirm('¿Borrar tus respuestas de los casos de lectura?'))return;S.answers={};saveAnswers();mount(cur.el,cur.g,cur.i,cur.base)}}
 const LECT=[...CASES.map((c,i)=>({id:'caso'+(i+1),t:'Caso '+(i+1),r:()=>rCase(i),i:()=>iCase(i)})),{id:'resultados',t:'Resultados',r:rRes,i:iRes}];
 const GROUPS={fundamentos:FUND,pasos:PASOS,lectura:LECT};
 let cur={};

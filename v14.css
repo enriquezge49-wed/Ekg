@@ -1,0 +1,41 @@
+/* EKG · versión 1.4: medallas, algoritmos con cronómetro, guía de bolsillo, tablas y métricas del monitor */
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:6px}
+.medal{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;background:var(--fill);opacity:.72;transition:transform .3s var(--spring),opacity .3s}
+.medal.ok{opacity:1;background:linear-gradient(160deg,color-mix(in srgb,#ffd60a 26%,var(--card)),var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,#ffb800 45%,transparent)}
+.medal .mic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--muted);margin-bottom:4px}
+.medal.ok .mic{background:linear-gradient(145deg,#ffe066,#f0a500);color:#5a3b00;box-shadow:0 4px 14px rgba(240,165,0,.35)}
+.medal b{font-size:15px;line-height:1.2}.medal small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.medal i{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,var(--muted) 22%,transparent);overflow:hidden;margin-top:6px}
+.medal i s{display:block;height:100%;background:var(--accent);border-radius:3px;text-decoration:none}
+.medal em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted)}.medal.ok em{color:#b07800}.dark .medal.ok em{color:#ffd60a}
+.medal:active{transform:scale(.97)}
+
+.crono{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.crono>div{padding:12px 14px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);transition:background .3s,color .3s}
+.crono small{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
+.crono b{display:block;font-size:clamp(24px,4vw,34px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
+.crono .warn{background:var(--orangebg);color:var(--orange)}.crono .late{background:var(--redbg);color:var(--red)}
+.anode h3{margin:0 0 8px;font-size:clamp(20px,2.4vw,26px);font-weight:600;letter-spacing:-.015em}
+.anode.tv{box-shadow:inset 4px 0 0 var(--red),var(--shadow)}.anode.ok{box-shadow:inset 4px 0 0 var(--green),var(--shadow)}
+.aops{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.aops .btn{min-height:48px;padding:12px 18px;font-size:15.5px}
+.alog{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}.alog time{display:inline-block;min-width:48px;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:6px}
+
+.bols details summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;list-style:none}.bols details summary::-webkit-details-marker{display:none}
+.bols details summary h4{margin:0;flex:1}.bols details summary::after{content:"+";font-size:20px;color:var(--muted)}.bols details[open] summary::after{content:"−"}
+.bols dl{display:grid;grid-template-columns:minmax(150px,.42fr) 1fr;gap:0;margin:12px 0 0}
+.bols dt,.bols dd{margin:0;padding:10px 8px;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+.bols dt{font-weight:600}
+@media(max-width:620px){.bols dl{grid-template-columns:1fr}.bols dd{border-top:0;padding-top:0}}
+
+.tbl-wrap{overflow-x:auto;margin:10px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th,.tbl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+.tbl th{font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+
+/* Métricas de calidad en la hoja de código del monitor */
+.metr{list-style:none;margin:0 0 6px;padding:0}
+.metr li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #2c313a;font-size:14px}
+.metr li span{flex:1}.metr li small{display:block;color:#8e8e93;font-size:12px;margin-top:2px}
+.metr li b{font-variant-numeric:tabular-nums;white-space:nowrap;padding:4px 10px;border-radius:980px;background:#2c313a}
+.metr li.ok b{color:#30d158;background:rgba(48,209,88,.14)}.metr li.mid b{color:#ffd60a;background:rgba(255,214,10,.12)}.metr li.no b{color:#ff6961;background:rgba(255,69,58,.14)}
+@media(max-width:560px){.crono{grid-template-columns:1fr 1fr}.crono>div:first-child{grid-column:1/-1}}
