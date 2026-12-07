@@ -326,13 +326,43 @@ const LETTERS='ABCD';
    Pantallas
    ============================================================ */
 const WAVES=[
- {id:'P',name:'Onda P',color:'#0a84ff',r:[0.22,0.335],que:'Despolarización de las aurículas.',normal:'Duración menor de 0.12 segundos y amplitud menor de 2.5 milímetros. Positiva en DI, DII y aVF; negativa en aVR.',busca:'Que exista, que sea igual en todos los latidos y que cada P vaya seguida de un QRS.'},
- {id:'PR',name:'Intervalo PR',color:'#5e5ce6',r:[0.22,0.38],interval:true,que:'Del inicio de la P al inicio del QRS: el tiempo que tarda el impulso en cruzar aurículas, nodo auriculoventricular y sistema de His-Purkinje.',normal:'0.12 a 0.20 segundos (de 3 a 5 cuadritos).',busca:'Largo: bloqueos auriculoventriculares. Corto con onda delta: preexcitación.'},
- {id:'QRS',name:'Complejo QRS',color:'#ff375f',r:[0.378,0.472],que:'Despolarización de los ventrículos.',normal:'Menor de 0.12 segundos (lo habitual es 0.08 a 0.10 segundos).',busca:'Anchura, morfología en V1 y V6, voltaje y ondas Q patológicas.'},
- {id:'ST',name:'Segmento ST',color:'#ff9f0a',r:[0.472,0.55],que:'Del punto J (final del QRS) al inicio de la onda T: los ventrículos están completamente despolarizados.',normal:'Isoeléctrico, a la misma altura que el segmento PR.',busca:'Elevación o depresión: lesión, isquemia o pericarditis.'},
- {id:'T',name:'Onda T',color:'#30b0c7',r:[0.55,0.758],que:'Repolarización de los ventrículos.',normal:'Asimétrica (sube lento y baja rápido) y en el mismo sentido que el QRS. Positiva en DI, DII y de V3 a V6; negativa en aVR.',busca:'T picuda, invertida o aplanada.'},
- {id:'QT',name:'Intervalo QT',color:'#bf5af2',r:[0.378,0.758],interval:true,que:'Del inicio del QRS al final de la T: toda la actividad eléctrica de los ventrículos.',normal:'QT corregido menor de 0.45 segundos en hombres y de 0.46 segundos en mujeres.',busca:'Prolongado: riesgo de torsade de pointes.'}
+ {id:'P',name:'Onda P',color:'#0a84ff',r:[0.22,0.335],que:'Despolarización de las aurículas: primero la derecha y luego la izquierda.',normal:'Duración menor de 0.12 segundos (3 cuadritos) y amplitud menor de 2.5 milímetros. Positiva en DI, DII y aVF; negativa en aVR; en V1 puede ser bifásica.',busca:'Que exista, que sea igual en todos los latidos y que cada P vaya seguida de un QRS.',
+  como:'Mídela en DII, donde se ve mejor: del inicio al final de la onda y del nivel de la línea de base a su punta.',
+  alt:['Alta (2.5 milímetros o más en DII): crecimiento auricular derecho, la «P pulmonar» de la enfermedad pulmonar.','Ancha y mellada (0.12 segundos o más): crecimiento auricular izquierdo, la «P mitral».','Negativa en DII y aVF: ritmo de la unión o auricular bajo; positiva en aVR con DI negativa: electrodos de los brazos invertidos o dextrocardia.','Ausente: fibrilación auricular, ritmo de la unión, hiperpotasemia grave.','Varias formas distintas: taquicardia auricular multifocal o marcapasos migratorio.'],
+  perla:'Busca la P en DII y en V1. Si no la encuentras, sospecha que está escondida en la T del latido previo.'},
+ {id:'PR',name:'Intervalo PR',color:'#5e5ce6',r:[0.22,0.38],interval:true,que:'Del inicio de la P al inicio del QRS: el tiempo que tarda el impulso en cruzar aurículas, nodo auriculoventricular y sistema de His-Purkinje.',normal:'0.12 a 0.20 segundos (de 3 a 5 cuadritos).',busca:'Largo: bloqueos auriculoventriculares. Corto con onda delta: preexcitación.',
+  como:'Del inicio de la onda P al primer movimiento del QRS (sea onda Q o R). Usa la derivación donde el PR se vea más largo.',
+  alt:['Mayor de 0.20 segundos y constante: bloqueo auriculoventricular de primer grado.','Se alarga latido a latido hasta que una P no conduce: Mobitz I (Wenckebach).','Menor de 0.12 segundos con onda delta: Wolff-Parkinson-White. Sin onda delta: ritmo de la unión o conducción acelerada.','Variable sin relación entre P y QRS: bloqueo completo o disociación auriculoventricular.'],
+  perla:'El PR depende sobre todo del nodo auriculoventricular: se alarga con betabloqueadores, calcioantagonistas, digoxina y tono vagal.'},
+ {id:'Seg',lb:'PR',name:'Segmento PR',color:'#64d2ff',r:[0.335,0.378],que:'Del final de la P al inicio del QRS: el impulso cruza el nodo auriculoventricular y el haz de His. Es la línea de base de referencia.',normal:'Isoeléctrico. Sirve de referencia para medir si el ST está elevado o deprimido.',busca:'Depresión del segmento PR: pericarditis aguda (con elevación del PR en aVR).',
+  como:'Compáralo con la línea TP (entre la T y la siguiente P). Si los dos están al mismo nivel, úsalo como cero para medir el ST.',
+  alt:['Depresión difusa con elevación en aVR: pericarditis aguda.','Depresión en infarto auricular (raro).'],
+  perla:'Mide el ST tomando como referencia el segmento PR, no la línea TP, cuando la frecuencia es alta.'},
+ {id:'QRS',name:'Complejo QRS',color:'#ff375f',r:[0.378,0.472],que:'Despolarización de los ventrículos. Onda Q: primera deflexión negativa. Onda R: primera positiva. Onda S: negativa después de la R.',normal:'Menor de 0.12 segundos (lo habitual es 0.08 a 0.10 segundos). La R crece de V1 a V6 y la transición (R igual a S) está en V3 o V4.',busca:'Anchura, morfología en V1 y V6, voltaje y ondas Q patológicas.',
+  como:'Del primer movimiento después del PR al punto J. Mídelo en la derivación donde se vea más ancho.',
+  alt:['0.12 segundos o más: bloqueo de rama, ritmo ventricular, marcapasos, hiperpotasemia o preexcitación.','Voltaje alto: hipertrofia ventricular (Sokolow-Lyon: S en V1 más R en V5 o V6 de 35 milímetros o más).','Voltaje bajo (menos de 5 milímetros en extremidades): derrame pericárdico, obesidad, enfisema, hipotiroidismo.','Onda Q patológica (0.04 segundos o más, o mayor de un cuarto de la R): infarto previo.','Alternancia eléctrica (un QRS alto y uno bajo): derrame pericárdico con taponamiento.'],
+  perla:'Mira siempre V1 y V6 juntos: ahí se reconocen los bloqueos de rama de un vistazo.'},
+ {id:'ST',name:'Segmento ST',color:'#ff9f0a',r:[0.472,0.55],que:'Del punto J (final del QRS) al inicio de la onda T: los ventrículos están completamente despolarizados.',normal:'Isoeléctrico, a la misma altura que el segmento PR. Puede haber elevación cóncava menor de 1 milímetro en V2 y V3 en jóvenes (repolarización precoz).',busca:'Elevación o depresión: lesión, isquemia o pericarditis.',
+  como:'Mide la altura en el punto J (donde termina el QRS) con respecto al segmento PR. Compara siempre dos derivaciones contiguas.',
+  alt:['Elevación convexa en un territorio con imagen en espejo: infarto con elevación del ST.','Elevación cóncava y difusa con PR deprimido: pericarditis.','Depresión horizontal o descendente: isquemia subendocárdica o imagen en espejo.','Depresión «en cubeta»: efecto de la digoxina.','Elevación en V1 a V3 en «aleta de tiburón» con T negativa: patrón de Brugada.'],
+  perla:'Una depresión del ST en V1 a V3 puede ser un infarto posterior: pide V7, V8 y V9.'},
+ {id:'T',name:'Onda T',color:'#30b0c7',r:[0.55,0.758],que:'Repolarización de los ventrículos.',normal:'Asimétrica (sube lento y baja rápido) y en el mismo sentido que el QRS. Positiva en DI, DII y de V3 a V6; negativa en aVR; variable en DIII, aVL y V1. Menor de 5 milímetros en extremidades y de 10 en precordiales.',busca:'T picuda, invertida o aplanada.',
+  como:'Observa su forma, su dirección respecto al QRS y su altura. Termina donde la rama descendente toca la línea de base.',
+  alt:['Alta, picuda, estrecha y simétrica: hiperpotasemia.','Hiperaguda (ancha y alta): fase muy temprana del infarto.','Invertida y simétrica: isquemia, síndrome de Wellens, tromboembolia pulmonar (V1 a V4), hemorragia subaracnoidea (T gigantes).','Aplanada con onda U: hipopotasemia.','Opuesta al QRS en bloqueo de rama o hipertrofia: cambio secundario esperado.'],
+  perla:'Una T nueva invertida en V2 y V3 en un paciente que ya no tiene dolor puede ser Wellens: no le hagas prueba de esfuerzo.'},
+ {id:'QT',name:'Intervalo QT',color:'#bf5af2',r:[0.378,0.758],interval:true,que:'Del inicio del QRS al final de la T: toda la actividad eléctrica de los ventrículos.',normal:'QT corregido menor de 0.45 segundos en hombres y de 0.46 segundos en mujeres.',busca:'Prolongado: riesgo de torsade de pointes.',
+  como:'Del inicio del QRS al final de la T en DII o V5. Corrígelo con la frecuencia (Bazett: QT entre la raíz cuadrada del intervalo R–R en segundos).',
+  alt:['Largo: hipopotasemia, hipomagnesemia, hipocalcemia, fármacos (macrólidos, quinolonas, haloperidol, ondansetrón, amiodarona), síndrome congénito.','Corto: hipercalcemia, digoxina, síndrome de QT corto congénito.'],
+  perla:'Regla rápida: con frecuencia de 60 a 100, si el QT ocupa más de la mitad del R–R, probablemente está largo.'}
 ];
+/* Otros elementos del trazo que no se ven en el latido normal ampliado */
+const EXTRAS=[
+ ['Onda Q','#ff375f','Primera deflexión negativa del QRS. Las q septales pequeñas en DI, aVL, V5 y V6 son normales.','Patológica si mide 0.04 segundos o más, más de 2 milímetros de profundidad o más de un cuarto de la R, en dos derivaciones contiguas: necrosis (infarto previo).'],
+ ['Punto J','#ff9f0a','Donde termina el QRS y empieza el ST. Ahí se mide la elevación o depresión del ST.','Onda J de Osborn (una joroba en el punto J): hipotermia, hipercalcemia grave.'],
+ ['Onda U','#30d158','Pequeña onda después de la T, en el mismo sentido que ella; se ve mejor en V2 y V3 con frecuencias bajas.','Prominente (más de 1 milímetro o mayor que la T): hipopotasemia, fármacos antiarrítmicos. Invertida: isquemia.'],
+ ['Onda delta','#5e5ce6','Empastamiento al inicio del QRS que acorta el PR: el impulso entra a los ventrículos por una vía accesoria.','PR corto, onda delta y QRS ancho: patrón de Wolff-Parkinson-White.'],
+ ['Intervalo R–R','#8e8e93','Distancia entre dos ondas R. De ahí se calcula la frecuencia: 1500 entre los cuadritos del R–R.','Irregular: fibrilación auricular, extrasístoles, arritmia sinusal (cambia con la respiración).'],
+ ['Onda épsilon','#bf5af2','Pequeña muesca al final del QRS en V1 a V3.','Displasia arritmogénica del ventrículo derecho.']];
 
 const STEPS=[
 {n:1,id:'ritmo',title:'Ritmo',q:'¿Es ritmo sinusal? ¿Es regular?',
@@ -468,35 +498,136 @@ function rPapel(){
  <p class="muted small" style="margin-top:12px">Unidades usadas en este documento: s (segundos), mm (milímetros), mV (milivoltios), mmHg (milímetros de mercurio), mg (miligramos), mL (mililitros).</p></div></div>`;}
 
 const TERR=[
- {n:'Inferior',l:['II','III','aVF'],c:'#ff375f',a:'Coronaria derecha en la mayoría; a veces circunfleja.'},
- {n:'Lateral alta',l:['I','aVL'],c:'#ff9f0a',a:'Circunfleja o ramas diagonales de la descendente anterior.'},
- {n:'Lateral baja',l:['V5','V6'],c:'#30b0c7',a:'Circunfleja.'},
- {n:'Septal',l:['V1','V2'],c:'#0a84ff',a:'Descendente anterior (ramas septales).'},
- {n:'Anterior',l:['V3','V4'],c:'#5e5ce6',a:'Descendente anterior.'},
- {n:'aVR',l:['aVR'],c:'#bf5af2',a:'Mira la cavidad. Elevación del ST en aVR con depresión difusa: isquemia subendocárdica extensa (tronco o enfermedad de varios vasos).'}];
-function rDeriv(){return`<div class="sec-head"><p class="eyebrow">Fundamentos</p><h2>Las 12 derivaciones</h2><p class="lsub">Doce "cámaras" que miran al corazón desde ángulos distintos. Toca un territorio para resaltar sus derivaciones.</p></div>
- <div class="lcard"><div class="ecg-tools"><div class="terr" id="terr">${TERR.map((t,i)=>`<button class="chip" data-t="${i}" style="--c:${t.c}">${t.n}</button>`).join('')}</div><button class="btn small" data-zoom="#ecgDer">Ampliar</button></div><div class="ecg-scroll" id="ecgDer"></div><div class="result" id="terrOut" style="margin-top:14px">Electrocardiograma normal: ritmo sinusal a 75 por minuto. Elige un territorio.</div></div>
- <div class="grid2"><div class="lcard"><h4>Plano frontal (extremidades)</h4><ul class="clean"><li>Bipolares: DI, DII y DIII.</li><li>Aumentadas: aVR, aVL y aVF.</li><li>Sirven para el eje y para la cara inferior y lateral alta.</li></ul></div>
- <div class="lcard"><h4>Plano horizontal (precordiales)</h4><ul class="clean"><li>V1: cuarto espacio intercostal, borde esternal derecho. V2: igual, borde izquierdo.</li><li>V4: quinto espacio intercostal, línea medioclavicular. V3: entre V2 y V4.</li><li>V5: línea axilar anterior y V6: línea axilar media, a la altura de V4.</li></ul></div></div>`;}
-function iDeriv(){const box=$('#ecgDer');box.innerHTML=ecg12SVG(getSig('normal'));animateIn(box);
- $$('#terr .chip').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');$$('#terr .chip').forEach(x=>x.classList.remove('on'));const t=TERR[+b.dataset.t];
-  if(on){b.classList.add('on');setHL(box,[{leads:t.l}],0,[t.c]);$('#terrOut').innerHTML=`<b>${t.n}</b> (${t.l.map(leadName).join(', ')}): ${t.a}`;}else{setHL(box,[],-1);$('#terrOut').innerHTML='Elige un territorio.';}});}
+ {n:'Inferior',l:['II','III','aVF'],c:'#ff375f',a:'Coronaria derecha en la mayoría; a veces circunfleja.',e:'DI y aVL',f:'inf'},
+ {n:'Lateral alta',l:['I','aVL'],c:'#ff9f0a',a:'Circunfleja o ramas diagonales de la descendente anterior.',e:'DII, DIII y aVF',f:'lat'},
+ {n:'Lateral baja',l:['V5','V6'],c:'#30b0c7',a:'Circunfleja.',e:'DIII y aVF',f:'latb'},
+ {n:'Septal',l:['V1','V2'],c:'#0a84ff',a:'Descendente anterior (ramas septales).',e:'—',f:'sep'},
+ {n:'Anterior',l:['V3','V4'],c:'#5e5ce6',a:'Descendente anterior.',e:'DII, DIII y aVF',f:'ant'},
+ {n:'aVR',l:['aVR'],c:'#bf5af2',a:'Mira la cavidad. Elevación del ST en aVR con depresión difusa: isquemia subendocárdica extensa (tronco o enfermedad de varios vasos).',e:'Depresión difusa en las demás',f:'avr'}];
+function heartSVG(){return`<svg class="heart-faces" viewBox="0 0 260 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Caras del corazón">
+ <path d="M58 70C52 36 98 26 124 44c22-20 74-16 80 30 4 34-6 70 4 104 2 8-6 12-14 10-40-8-92-22-120-56-16-20-20-42-16-62z" fill="var(--hf-bg)" stroke="var(--hf-line)" stroke-width="1.4"/>
+ <path d="M60 72c14 22 40 30 62 26-2 26 2 54 22 78-30-6-62-22-80-44-10-16-10-40-4-60z" fill="var(--hf-rv)"/>
+ <g class="hf" data-f="lat"><path d="M168 46c20 4 34 18 36 38l-2 22-22-6c-2-20-6-36-12-54z"/></g>
+ <g class="hf" data-f="latb"><path d="M202 106c-2 26 0 50 6 72l-24-14c-4-24-4-46-4-64z"/></g>
+ <g class="hf" data-f="ant"><path d="M146 66c8-10 16-18 22-20 6 18 10 34 12 54 0 18 0 40 4 64l-22-2c-12-24-16-58-16-96z"/></g>
+ <g class="hf" data-f="sep"><path d="M124 46c8 4 16 10 22 20 0 38 4 72 16 96l-18 14c-20-24-24-52-22-78 0-22 0-38 2-52z"/></g>
+ <g class="hf" data-f="inf"><path d="M66 134c26 26 66 42 104 48l22 2c6 0 12 2 16-4l2 8c-4 6-10 8-16 8-44-6-96-20-124-50z"/></g>
+ <g class="hf" data-f="avr"><circle cx="108" cy="78" r="12"/></g>
+ <text x="40" y="22" class="hft">Derecha del paciente</text><text x="250" y="22" text-anchor="end" class="hft">Izquierda</text>
+ <g class="hfl"><text x="214" y="70" data-f="lat">DI · aVL</text><text x="214" y="150" data-f="latb">V5 · V6</text><text x="154" y="120" text-anchor="middle" data-f="ant">V3 · V4</text><text x="124" y="198" text-anchor="middle" data-f="inf">DII · DIII · aVF</text><text x="134" y="58" text-anchor="middle" data-f="sep">V1 · V2</text><text x="108" y="81.5" text-anchor="middle" data-f="avr">aVR</text></g>
+ <text x="78" y="110" class="hft" text-anchor="middle">VD</text><text x="190" y="124" class="hft" text-anchor="middle">VI</text></svg>`;}
+const LEADVIEW=[['DI','0°','Lateral alta','Brazo izquierdo menos brazo derecho'],['DII','+60°','Inferior','Pierna izquierda menos brazo derecho; la mejor para la onda P y la tira de ritmo'],['DIII','+120°','Inferior','Pierna izquierda menos brazo izquierdo'],['aVR','−150°','Cavidad','Mira desde el hombro derecho; casi todo es negativo'],['aVL','−30°','Lateral alta','Mira desde el hombro izquierdo'],['aVF','+90°','Inferior','Mira desde abajo (el pie)'],['V1','Plano horizontal','Septal y ventrículo derecho','La mejor para la onda P en el plano horizontal y los bloqueos de rama'],['V2','Plano horizontal','Septal','Espejo de la cara posterior'],['V3','Plano horizontal','Anterior','Zona de transición'],['V4','Plano horizontal','Anterior (punta)','Zona de transición'],['V5','Plano horizontal','Lateral baja',''],['V6','Plano horizontal','Lateral baja','La R más clara de la hipertrofia izquierda']];
+function rDeriv(){return`<div class="sec-head"><p class="eyebrow">Fundamentos</p><h2>Las 12 derivaciones</h2><p class="lsub">Doce "cámaras" que miran al corazón desde ángulos distintos. Toca una cara para resaltar sus derivaciones o muestra todas a la vez.</p></div>
+ <div class="lcard"><div class="ecg-tools"><div class="terr" id="terr"><button class="chip all" id="terrAll" style="--c:#8668ff">Mostrar todas las caras</button>${TERR.map((t,i)=>`<button class="chip" data-t="${i}" style="--c:${t.c}">${t.n}</button>`).join('')}</div><button class="btn small" data-zoom="#ecgDer">Ampliar</button></div>
+ <div class="der-grid"><div class="ecg-scroll" id="ecgDer"></div><div class="hf-wrap" id="hfWrap">${heartSVG()}</div></div>
+ <div class="result" id="terrOut" style="margin-top:14px">Electrocardiograma normal: ritmo sinusal a 75 por minuto. Elige una cara o toca «Mostrar todas las caras».</div></div>
+ <div class="lcard"><h4>Caras, arterias e imagen en espejo</h4><div class="vtable t4"><div class="th"><b>Cara</b><span>Derivaciones</span><span>Arteria más probable</span><span>Espejo (depresión del ST)</span></div>${TERR.map(t=>`<div><b style="color:${t.c}">${t.n}</b><span>${t.l.map(leadName).join(', ')}</span><span>${t.a.split('.')[0]}</span><span>${t.e}</span></div>`).join('')}<div><b style="color:#8e8e93">Anterior extensa</b><span>V1 a V6, DI y aVL</span><span>Descendente anterior proximal</span><span>DII, DIII y aVF</span></div><div><b style="color:#8e8e93">Posterior</b><span>V7, V8 y V9</span><span>Circunfleja o coronaria derecha</span><span>Depresión del ST con R alta en V1 a V3</span></div><div><b style="color:#8e8e93">Ventrículo derecho</b><span>V3R y V4R</span><span>Coronaria derecha proximal</span><span>—</span></div></div>
+ <p class="muted small" style="margin:10px 0 0">Dos derivaciones son <b>contiguas</b> cuando miran la misma cara. Los criterios de infarto siempre piden el cambio en al menos dos contiguas.</p></div>
+ <div class="grid2"><div class="lcard"><h4>Plano frontal (extremidades)</h4><ul class="clean"><li><b>Bipolares (triángulo de Einthoven):</b> DI = brazo izquierdo menos brazo derecho; DII = pierna izquierda menos brazo derecho; DIII = pierna izquierda menos brazo izquierdo.</li><li><b>Ley de Einthoven:</b> DII = DI + DIII. Si no se cumple, revisa los electrodos.</li><li><b>Aumentadas:</b> aVR, aVL y aVF comparan un miembro contra el promedio de los otros dos.</li><li>Sirven para el eje y para la cara inferior y lateral alta.</li></ul></div>
+ <div class="lcard"><h4>Plano horizontal (precordiales)</h4><ul class="clean"><li>V1: cuarto espacio intercostal, borde esternal derecho. V2: igual, borde izquierdo.</li><li>V4: quinto espacio intercostal, línea medioclavicular. V3: entre V2 y V4.</li><li>V5: línea axilar anterior y V6: línea axilar media, a la altura de V4.</li><li>Míralo todo en la pestaña <a href="#aprender/fundamentos/2" style="color:var(--accent)">Colocación de electrodos</a>.</li></ul></div></div>
+ <div class="lcard"><h4>Qué mira cada derivación</h4><div class="leadgrid">${LEADVIEW.map(x=>`<div><b>${x[0]}</b><span class="ang">${x[1]}</span><span>${x[2]}</span>${x[3]?`<small>${x[3]}</small>`:''}</div>`).join('')}</div></div>
+ <div class="lcard pearl"><h4>Truco para no perderte</h4><p style="margin:0">Piensa en las derivaciones como fotógrafos: la onda que viene hacia el fotógrafo se ve positiva y la que se aleja, negativa. Por eso aVR, que mira desde el hombro derecho, ve casi todo negativo en un corazón normal.</p></div>`;}
+function iDeriv(){const box=$('#ecgDer');box.innerHTML=ecg12SVG(getSig('normal'));animateIn(box);const hf=$('#hfWrap');
+ const faces=on=>{$$('.hf',hf).forEach(g=>{const t=TERR.find(x=>x.f===g.dataset.f),o=on.includes(g.dataset.f);g.style.fill=o?t.c:'';g.classList.toggle('on',o)});$$('.hfl text',hf).forEach(t=>t.classList.toggle('on',on.includes(t.dataset.f)))};
+ const one=i=>{$$('#terr .chip').forEach(x=>x.classList.remove('on'));if(i<0){setHL(box,[],-1);faces([]);$('#terrOut').innerHTML='Elige una cara o toca «Mostrar todas las caras».';return}
+  const t=TERR[i];$(`#terr .chip[data-t="${i}"]`).classList.add('on');setHL(box,[{leads:t.l}],0,[t.c]);faces([t.f]);$('#terrOut').innerHTML=`<b>${t.n}</b> (${t.l.map(leadName).join(', ')}): ${t.a} <span class="muted">Imagen en espejo: ${t.e}.</span>`};
+ let cur=-1;$$('#terr .chip[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;cur=cur===i?-1:i;one(cur)});
+ $$('.hf',hf).forEach(g=>g.onclick=()=>{const i=TERR.findIndex(t=>t.f===g.dataset.f);cur=cur===i?-1:i;one(cur)});
+ $('#terrAll').onclick=()=>{const on=!$('#terrAll').classList.contains('on');cur=-1;one(-1);if(on){$('#terrAll').classList.add('on');setHL(box,TERR.map(t=>({leads:t.l})),-1,TERR.map(t=>t.c));faces(TERR.map(t=>t.f));
+  $('#terrOut').innerHTML=`<div class="allfaces">${TERR.map(t=>`<span style="--c:${t.c}"><i></i><b>${t.n}</b> ${t.l.map(leadName).join(', ')}</span>`).join('')}</div>`}};}
 
-function rOndas(){return`<div class="sec-head"><p class="eyebrow">Fundamentos</p><h2>Ondas, segmentos e intervalos</h2><p class="lsub">Toca cada parte del latido (derivación DII, ampliada) para ver qué representa y su valor normal.</p></div>
+function rOndas(){return`<div class="sec-head"><p class="eyebrow">Fundamentos</p><h2>Ondas, segmentos e intervalos</h2><p class="lsub">Toca cada parte del latido (derivación DII, ampliada) para ver qué representa, su valor normal, cómo medirla y qué alteraciones buscar.</p></div>
  <div class="lcard"><div class="beat-wrap" id="beat"></div><div class="chips" id="waveChips">${WAVES.map(w=>`<button class="chip" data-w="${w.id}" style="--c:${w.color}">${w.name}</button>`).join('')}</div></div>
- <div class="lcard info" id="waveInfo"></div>`;}
+ <div class="lcard info" id="waveInfo"></div>
+ <div class="lcard"><h4>Valores normales de un vistazo</h4><div class="vtable">${[['Onda P','menor de 0.12 s','menor de 2.5 mm','3 cuadritos'],['Intervalo PR','0.12 a 0.20 s','—','3 a 5 cuadritos'],['Complejo QRS','menor de 0.12 s','—','menos de 3 cuadritos'],['Segmento ST','isoeléctrico','menos de 1 mm','—'],['Onda T','—','menor de 5 mm (extremidades) y 10 mm (precordiales)','—'],['QT corregido','menor de 0.45 s (hombres) y 0.46 s (mujeres)','—','menos de la mitad del R–R'],['Frecuencia','60 a 100 por minuto','—','300 entre cuadros grandes'],['Eje','−30° a +90°','—','DI y aVF positivos']].map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span><span>${r[2]}</span><span>${r[3]}</span></div>`).join('')}</div><p class="muted small" style="margin:10px 0 0">s: segundos · mm: milímetros. Un cuadrito mide 0.04 segundos y 0.1 milivoltios.</p></div>
+ <div class="sec-head" style="margin-top:26px"><h2 style="font-size:24px">Otros elementos del trazo</h2><p class="lsub">No aparecen en el latido normal, pero debes reconocerlos.</p></div>
+ <div class="grid3">${EXTRAS.map(([n,c,q,a])=>`<div class="lcard xw" style="--c:${c}"><h4 style="color:${c}">${n}</h4><p>${q}</p><p class="muted small" style="margin:0"><b>Cuándo importa:</b> ${a}</p></div>`).join('')}</div>
+ <div class="lcard pearl"><h4>Para recordar el orden</h4><p style="margin:0">P (aurículas) → PR (nodo) → QRS (ventrículos se despolarizan) → ST (meseta) → T (se repolarizan) → U (a veces). Todo lo que pasa en el trazo tiene su momento en el latido.</p></div>`;}
 function iOndas(){
  const s=synth({events:[{t:0.22,comps:P_NORMAL},{t:0.38,comps:V_NORMAL(0.8)}],dur:0.96,clean:true},['II']);
  const M=2,W=28,H=22,B=14,x=t=>M+t*25;
  function draw(sel){
-  let regs='';WAVES.filter(w=>!w.interval).forEach(w=>{const on=sel===w.id;regs+=`<g class="reg" data-w="${w.id}" style="opacity:${sel&&!on?.35:1}"><rect x="${x(w.r[0])}" y="1" width="${x(w.r[1])-x(w.r[0])}" height="${H-2}" fill="${w.color}" fill-opacity="${on?.22:.08}" rx=".4"/><text x="${(x(w.r[0])+x(w.r[1]))/2}" y="${w.id==='ST'?4.6:2.9}" font-size="1.05" text-anchor="middle" fill="${w.color}" font-weight="700">${w.id}</text></g>`;});
+  let regs='';WAVES.filter(w=>!w.interval).forEach(w=>{const on=sel===w.id;regs+=`<g class="reg" data-w="${w.id}" style="opacity:${sel&&!on?.35:1}"><rect x="${x(w.r[0])}" y="1" width="${x(w.r[1])-x(w.r[0])}" height="${H-2}" fill="${w.color}" fill-opacity="${on?.22:.08}" rx=".4"/><text x="${(x(w.r[0])+x(w.r[1]))/2}" y="${w.id==='ST'?4.6:w.id==='Seg'?6.3:2.9}" font-size="${w.id==='Seg'?.85:1.05}" text-anchor="middle" fill="${w.color}" font-weight="700">${w.lb||w.id}</text></g>`;});
   let br='';const w=WAVES.find(v=>v.id===sel);
-  if(w){const a=x(w.r[0]),b=x(w.r[1]);br=`<path d="M${a} 18.6V19.6H${b}V18.6" fill="none" stroke="${w.color}" stroke-width=".22"/><text x="${(a+b)/2}" y="21.2" font-size="1.25" text-anchor="middle" fill="${w.color}" font-weight="700">${(w.r[1]-w.r[0]).toFixed(2).replace(/^0/,'0')} s</text>`;}
+  if(w){const a=x(w.r[0]),b=x(w.r[1]);br=`<path d="M${a} 18.6V19.6H${b}V18.6" fill="none" stroke="${w.color}" stroke-width=".22"/><text x="${(a+b)/2}" y="21.2" font-size="1.25" text-anchor="middle" fill="${w.color}" font-weight="700">${(w.r[1]-w.r[0]).toFixed(2)} s</text>`;}
   $('#beat').innerHTML=`<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" class="paper"/><rect width="${W}" height="${H}" fill="url(#g5)"/>${regs}<path class="trace" style="stroke-width:.22" d="${pathD(s.II,0,s.II.length,M,B)}"/>${br}</svg>`;
   $$('#beat .reg').forEach(g=>g.onclick=()=>pick(g.dataset.w));}
  function pick(id){draw(id);$$('#waveChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.w===id));const w=WAVES.find(v=>v.id===id);
-  $('#waveInfo').innerHTML=`<h3 style="color:${w.color};margin-bottom:14px">${w.name}</h3><dl><dt>Qué representa</dt><dd>${w.que}</dd><dt>Valor normal</dt><dd>${w.normal}</dd><dt>Qué buscar</dt><dd>${w.busca}</dd></dl>`;}
+  $('#waveInfo').innerHTML=`<h3 style="color:${w.color};margin-bottom:14px">${w.name}</h3><dl><dt>Qué representa</dt><dd>${w.que}</dd><dt>Valor normal</dt><dd>${w.normal}</dd>${w.como?`<dt>Cómo medirla</dt><dd>${w.como}</dd>`:''}<dt>Qué buscar</dt><dd>${w.busca}</dd>${w.alt?`<dt>Alteraciones y sus causas</dt><dd><ul class="clean">${w.alt.map(a=>`<li>${a}</li>`).join('')}</ul></dd>`:''}</dl>${w.perla?`<div class="pearl-in"><b>Perla:</b> ${w.perla}</div>`:''}`;}
  $$('#waveChips .chip').forEach(c=>c.onclick=()=>pick(c.dataset.w));pick('P');}
+
+/* ---------- Colocación de electrodos ---------- */
+const COLORES={
+ aha:{nom:'Americano (Asociación Americana del Corazón)',RA:['#f2f2f7','Blanco'],LA:['#1d1d1f','Negro'],RL:['#30d158','Verde'],LL:['#ff3b30','Rojo'],V:[['#ff3b30','Rojo'],['#ffd60a','Amarillo'],['#30d158','Verde'],['#0a84ff','Azul'],['#ff9f0a','Naranja'],['#bf5af2','Morado']],
+  memo:'«Blanco a la derecha» y «humo sobre fuego»: el negro arriba del rojo en el lado izquierdo; el verde (pasto) en la pierna derecha.'},
+ iec:{nom:'Europeo (Comisión Electrotécnica Internacional)',RA:['#ff3b30','Rojo'],LA:['#ffd60a','Amarillo'],RL:['#1d1d1f','Negro'],LL:['#30d158','Verde'],V:[['#ff3b30','Blanco y rojo'],['#ffd60a','Blanco y amarillo'],['#30d158','Blanco y verde'],['#8b5a2b','Blanco y café'],['#1d1d1f','Blanco y negro'],['#bf5af2','Blanco y morado']],
+  memo:'«El semáforo»: rojo, amarillo y verde en el sentido de las manecillas del reloj empezando por el brazo derecho; el negro (tierra) en la pierna derecha.'}};
+const EPOS={
+ V1:[138,141,'Cuarto espacio intercostal, en el borde derecho del esternón.'],V2:[162,141,'Cuarto espacio intercostal, en el borde izquierdo del esternón.'],
+ V3:[184,154,'A la mitad del camino entre V2 y V4.'],V4:[206,166,'Quinto espacio intercostal, en la línea medioclavicular izquierda.'],
+ V5:[236,168,'Línea axilar anterior izquierda, a la altura de V4 (en línea horizontal, no siguiendo el espacio).'],V6:[258,168,'Línea axilar media izquierda, a la altura de V4 y V5.'],
+ RA:[30,212,'Brazo derecho: en la muñeca o en el hombro derecho, sobre piel sin hueso prominente.'],LA:[270,212,'Brazo izquierdo: en la muñeca o en el hombro izquierdo.'],
+ RL:[112,330,'Pierna derecha: tobillo o pierna. Es la tierra: no forma parte de ninguna derivación.'],LL:[188,330,'Pierna izquierda: tobillo o pierna.']};
+const EDER={V3R:[116,154,'Espejo de V3 en el lado derecho.'],V4R:[94,166,'Quinto espacio intercostal, línea medioclavicular derecha. La más útil para el infarto del ventrículo derecho.'],V5R:[64,168,'Línea axilar anterior derecha.'],V6R:[42,168,'Línea axilar media derecha.']};
+const EMON={RA:[96,86,'Debajo de la clavícula derecha.'],LA:[204,86,'Debajo de la clavícula izquierda.'],LL:[206,262,'Abdomen, parte baja del lado izquierdo (sobre el reborde costal o más abajo).'],RL:[94,262,'Abdomen, parte baja del lado derecho (tierra, solo en el de 5 electrodos).'],V:[138,141,'En el de 5 electrodos: el electrodo del pecho, casi siempre en la posición de V1.']};
+function torso(){const ics=[95,118,141,164,187];
+ return`<path class="tor" d="M150 34c-14 0-22 10-22 22v6c-34 4-60 12-78 24-14 10-22 40-26 80l-4 52c-2 18 2 28 12 30l16 2 6-60 6 14c4 30 4 74 0 110h180c-4-36-4-80 0-110l6-14 6 60 16-2c10-2 14-12 12-30l-4-52c-4-40-12-70-26-80-18-12-44-20-78-24v-6c0-12-8-22-22-22z"/>
+ <path class="cla" d="M84 74q30-10 58 2M158 76q28-12 58-2"/><path class="ste" d="M142 76h16l-2 118h-12z"/><path class="lou" d="M140 94h20"/>
+ ${ics.map((y,i)=>`<path class="ic2" d="M144 ${y}q-40 6-80 22M156 ${y}q40 6 80 22"/><text x="${i===2||i===3?118:120}" y="${y+3}" class="icl" text-anchor="end">${i+2}.º</text>`).join('')}
+ <path class="ln" d="M206 70v170M94 70v170M236 92v150M258 104v130"/>
+ <text x="206" y="252" class="lnl" text-anchor="middle">Medioclavicular</text><text x="236" y="262" class="lnl" text-anchor="middle">Axilar anterior</text><text x="262" y="274" class="lnl" text-anchor="middle">Axilar media</text>
+ <text x="164" y="92" class="lnl">Ángulo de Louis (2.ª costilla)</text>`}
+function rElec(){return`<div class="sec-head"><p class="eyebrow">Fundamentos</p><h2>Colocación de electrodos</h2><p class="lsub">Un electrodo mal puesto cambia el trazo y puede simular un infarto. Toca cada electrodo para ver dónde va y cómo encontrarlo.</p></div>
+ <div class="lcard"><div class="ecg-tools"><div class="chips" id="elMode" style="margin:0"><button class="chip on" data-m="doce">12 derivaciones</button><button class="chip" data-m="der">Derechas y posteriores</button><button class="chip" data-m="mon">Monitor de 3 y 5 electrodos</button><button class="chip" data-m="err">Errores de colocación</button></div>
+ <div class="seg" id="elCol"><button class="on" data-c="aha">Colores americanos</button><button data-c="iec">Colores europeos</button></div></div>
+ <div class="el-grid"><div class="el-svg" id="elSvg"></div><div id="elInfo" class="el-info"></div></div></div>
+ <div class="grid2"><div class="lcard"><h4>Cómo encontrar los espacios</h4><ul class="clean"><li>Palpa el <b>ángulo de Louis</b>: el borde que se siente entre el manubrio y el cuerpo del esternón. A su lado está la <b>segunda costilla</b>.</li><li>Justo debajo queda el <b>segundo espacio intercostal</b>. Baja con el dedo: tercero, cuarto (V1 y V2) y quinto (V4).</li><li>Coloca primero V1, V2 y V4; después V3 entre V2 y V4, y V5 y V6 en línea horizontal con V4.</li><li>En mujeres, coloca V4 a V6 <b>debajo de la mama</b>, no encima de ella.</li></ul></div>
+ <div class="lcard"><h4>Antes de tomar el trazo</h4><ul class="clean"><li>Piel limpia y seca; rasura si hay mucho vello.</li><li>Paciente acostado, relajado, sin hablar y sin tocar metal.</li><li>Revisa 25 milímetros por segundo y 10 milímetros por milivoltio.</li><li>Anota en el trazo si usaste posiciones distintas (derivaciones derechas, posteriores o electrodos en el tronco).</li></ul></div></div>`;}
+function iElec(){let mode='doce',col='aha';
+ const dot=(k,x,y,c,lb,cls='')=>`<g class="eld ${cls}" data-k="${k}" tabindex="0"><circle cx="${x}" cy="${y}" r="9" fill="${c[0]}" stroke="${c[0]==='#f2f2f7'||c[0]==='#ffd60a'?'#555':'#fff'}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="15" class="elp"/><text x="${x}" y="${(lb||k).length>4?y+22:y-13}" text-anchor="middle" class="ell">${lb||k}</text></g>`;
+ const info=(t,h)=>{$('#elInfo').innerHTML=`<h4>${t}</h4>${h}`};
+ function draw(){const C=COLORES[col];let g='',side='';
+  if(mode==='doce'||mode==='err'){g+=['V1','V2','V3','V4','V5','V6'].map((k,i)=>dot(k,EPOS[k][0],EPOS[k][1],C.V[i])).join('')+['RA','LA','RL','LL'].map(k=>dot(k,EPOS[k][0],EPOS[k][1],C[k],{RA:'Brazo derecho',LA:'Brazo izquierdo',RL:'Pierna derecha',LL:'Pierna izquierda'}[k])).join('')}
+  if(mode==='der'){g+=['V3R','V4R','V5R','V6R'].map(k=>dot(k,EDER[k][0],EDER[k][1],['#ff2d55','#ff2d55'],k,'r')).join('')+['V1','V2'].map((k,i)=>dot(k,EPOS[k][0],EPOS[k][1],C.V[i])).join('');
+   side=`<svg viewBox="0 0 300 300" class="el-back"><text x="150" y="20" text-anchor="middle" class="lnl" style="font-size:12px;font-weight:700">Espalda (cara posterior)</text><path class="tor" d="M150 40c-14 0-22 10-22 22v6c-34 4-60 12-78 24-14 10-22 40-26 80l-4 52 260 0-4-52c-4-40-12-70-26-80-18-12-44-20-78-24v-6c0-12-8-22-22-22z"/><path class="ste" d="M147 70h6v160h-6z"/><path class="cla" d="M80 120q26 10 40 40M220 120q-26 10-40 40"/><path class="ln" d="M228 100v140M200 110v130"/>${[['V7',238,176],['V8',204,176],['V9',168,176]].map(([k,x,y])=>dot(k,x,y,['#64d2ff','#64d2ff'],k,'p')).join('')}<text x="232" y="252" class="lnl" text-anchor="middle">Axilar posterior</text><text x="196" y="262" class="lnl" text-anchor="middle">Punta de la escápula</text></svg>`}
+  if(mode==='mon'){g+=Object.entries(EMON).map(([k,[x,y]])=>dot(k,x,y,k==='V'?['#bf5af2','#bf5af2']:C[k],{RA:'Brazo derecho',LA:'Brazo izquierdo',LL:'Pierna izquierda',RL:'Pierna derecha',V:'Pecho (V)'}[k])).join('')}
+  $('#elSvg').innerHTML=`<svg viewBox="0 0 300 362" class="el-torso">${torso()}${g}</svg>${side}`;
+  $$('.eld').forEach(d=>d.onclick=()=>pick(d.dataset.k));
+  if(mode==='doce')info('Los 10 electrodos del electrocardiograma de 12 derivaciones',`<p>Seis en el pecho (V1 a V6) y cuatro en las extremidades. Con ellos el aparato calcula las 12 derivaciones.</p><p><b>Código de colores ${C.nom.toLowerCase()}:</b></p><div class="elkeys">${['RA','LA','RL','LL'].map(k=>`<span><i style="background:${C[k][0]}"></i>${{RA:'Brazo derecho',LA:'Brazo izquierdo',RL:'Pierna derecha',LL:'Pierna izquierda'}[k]}: ${C[k][1]}</span>`).join('')}${C.V.map((v,i)=>`<span><i style="background:${v[0]}"></i>V${i+1}: ${v[1]}</span>`).join('')}</div><p class="muted small">${C.memo}</p><p class="muted small">Toca cualquier electrodo para ver cómo encontrarlo.</p>`);
+  if(mode==='der')info('Derivaciones derechas y posteriores',`<ul class="clean"><li><b>Derechas (V3R a V6R):</b> las mismas posiciones de V3 a V6, pero en espejo del lado derecho. Pídelas en todo infarto inferior: la elevación del ST de 1 milímetro o más en V4R indica infarto del ventrículo derecho (evita nitratos y diuréticos, da volumen).</li><li><b>Posteriores (V7, V8 y V9):</b> en la espalda, a la altura de V6: V7 en la línea axilar posterior, V8 en la punta de la escápula y V9 junto a la columna. La elevación del ST de 0.5 milímetros o más indica infarto posterior.</li><li>Sospecha infarto posterior cuando ves depresión del ST con R alta en V1 a V3.</li><li>Rotula el trazo: el aparato seguirá imprimiendo «V4», aunque el electrodo esté en V4R.</li></ul>`);
+  if(mode==='mon')info('Monitor de 3 y de 5 electrodos',`<ul class="clean"><li><b>3 electrodos:</b> brazo derecho bajo la clavícula derecha, brazo izquierdo bajo la clavícula izquierda y pierna izquierda en el abdomen bajo izquierdo. Te da DI, DII y DIII; normalmente se vigila DII.</li><li><b>5 electrodos:</b> agrega la pierna derecha (tierra) en el abdomen bajo derecho y un electrodo de pecho (casi siempre en V1). Permite ver las derivaciones de extremidades y una precordial.</li><li>Pon los electrodos sobre hueso o músculo quieto, lejos de donde irán los parches del desfibrilador.</li><li>El monitor sirve para el ritmo; para buscar isquemia siempre toma un electrocardiograma de 12 derivaciones.</li></ul>`);
+  if(mode==='err'){info('Errores de colocación más frecuentes',`<div class="chips" id="errSeg" style="margin:0 0 10px"><button class="chip on" data-e="0">Correcto</button><button class="chip" data-e="1">Brazos invertidos</button><button class="chip" data-e="2">Brazo derecho con pierna izquierda</button><button class="chip" data-e="3">Precordiales altas</button></div><div class="ecg-scroll" id="errEcg"></div><p class="cmp-note" id="errNote"></p>`);errShow(0);$$('#errSeg button').forEach(b=>b.onclick=()=>{$$('#errSeg button').forEach(x=>x.classList.toggle('on',x===b));errShow(+b.dataset.e)})}}
+ function pick(k){$$('.eld').forEach(d=>d.classList.toggle('on',d.dataset.k===k));if(mode==='err')return;const p=EPOS[k]||EDER[k]||EMON[k];const txt=mode==='mon'?(EMON[k]||[])[2]:p?p[2]:{V7:'Línea axilar posterior izquierda, a la altura de V6.',V8:'Punta de la escápula izquierda (línea medioescapular), a la altura de V6.',V9:'Borde izquierdo de la columna (paravertebral), a la altura de V6.'}[k];
+  info(k!=='V'&&k[0]==='V'?k:{RA:'Brazo derecho',LA:'Brazo izquierdo',RL:'Pierna derecha',LL:'Pierna izquierda',V:'Electrodo del pecho'}[k]||k,`<p style="font-size:17px">${txt||''}</p><p class="muted small">Vuelve a tocar la pestaña para ver el resumen.</p>`)}
+ function errShow(e){const s=getSig('normal');let t=s,n='';
+  if(e===1){t={...s,I:s.I.map(v=>-v),II:s.III,III:s.II,aVR:s.aVL,aVL:s.aVR};n='<b>Brazo derecho e izquierdo invertidos:</b> DI queda negativa (P, QRS y T invertidos), aVR se vuelve positiva y DII se cambia por DIII. Las precordiales no cambian. Si V6 es positiva y DI negativa, sospecha esto antes que dextrocardia.'}
+  if(e===2){t={...s,I:s.III.map(v=>-v),II:s.II.map(v=>-v),III:s.I.map(v=>-v),aVR:s.aVF,aVF:s.aVR};n='<b>Brazo derecho con pierna izquierda:</b> DII se invierte por completo y aVR con aVF se intercambian: parece un ritmo de la unión o un infarto inferior que no existe.'}
+  if(e===3){const sh=a=>a.map((v,i)=>v*.78-(i%250>95&&i%250<115?.06:0));t={...s,V1:sh(s.V1),V2:sh(s.V2)};n='<b>V1 y V2 demasiado altas (segundo o tercer espacio):</b> aparecen rSr′ que simula bloqueo de rama derecha, ondas P negativas en V1 y pérdida de la R que simula un infarto anterior antiguo.'}
+  if(e===0)n='Trazo normal con los electrodos en su lugar: DI positiva, aVR negativa y R que crece de V1 a V6.';
+  $('#errEcg').innerHTML=ecg12SVG(t);animateIn($('#errEcg'));$('#errNote').innerHTML=n}
+ $$('#elMode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#elMode button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ $$('#elCol button').forEach(b=>b.onclick=()=>{col=b.dataset.c;$$('#elCol button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ draw()}
+
+/* ---------- Electrolitos en vivo ---------- */
+function rElectro(){return`<div class="sec-head"><p class="eyebrow">Fundamentos</p><h2>Electrolitos en vivo</h2><p class="lsub">Mueve el potasio o el calcio y mira cómo cambia el trazo en el momento.</p></div>
+ <div class="lcard"><div class="seg" id="ioSeg"><button class="on" data-i="k">Potasio</button><button data-i="ca">Calcio</button></div>
+ <div class="irow2"><input type="range" id="ioR" min="1.5" max="9.5" step="0.1" value="4.2"><div class="big-num" id="ioV">4.2</div></div>
+ <div class="strip-wrap" id="ioStrip"></div><div class="strip-wrap" id="ioStrip2"></div><div class="result" id="ioOut"></div></div>
+ <div class="lcard pearl"><h4>Lo urgente</h4><p style="margin:0">Hiperpotasemia con cambios en el electrocardiograma: gluconato de calcio intravenoso primero (protege el corazón), después insulina con glucosa y salbutamol (meten el potasio a la célula) y al final eliminarlo. El trazo no siempre se correlaciona con la cifra: un electrocardiograma normal no la descarta.</p></div>`;}
+function iElectro(){let ion='k';const D=id=>window.ECGM&&ECGM.DEFS.find(d=>d.id===id);let tm;
+ function upd(){const v=+$('#ioR').value;let def,p={},txt,cls;
+  if(ion==='k'){$('#ioV').innerHTML=v.toFixed(1)+'<small style="font-size:15px"> miliequivalentes por litro</small>';
+   if(v<3.5){def=D('hipok');p={k:Math.max(1.5,v)};cls=v<2.5?'bad':'warn';txt=`<b>Hipopotasemia${v<2.5?' grave':''}.</b> T aplanada, depresión del ST y onda U prominente (mírala en V2). La T y la U se funden y el QT parece largo. Riesgo de extrasístoles y torsade de pointes.`}
+   else if(v<=5.5){def=D('normal');p={rate:72};cls='ok';txt='<b>Potasio normal (3.5 a 5.5).</b> T asimétrica de altura normal, sin onda U visible.'}
+   else{def=D('hiperk');p={k:Math.min(9.5,v)};cls=v>=7?'bad':'warn';txt=v<6.5?'<b>Hiperpotasemia leve a moderada.</b> T altas, picudas, estrechas y simétricas («en tienda de campaña»).':v<8?'<b>Hiperpotasemia grave.</b> Además de la T picuda: P aplanada o ausente y PR largo.':'<b>Hiperpotasemia que amenaza la vida.</b> QRS ancho, bradicardia y tendencia al patrón sinusoidal, fibrilación ventricular o asistolia.'}}
+  else{$('#ioV').innerHTML=v.toFixed(1)+'<small style="font-size:15px"> miligramos por decilitro</small>';
+   if(v<8.5){def=D('hipoca');cls='warn';txt='<b>Hipocalcemia.</b> QT largo a expensas de un segmento ST largo y recto; la T conserva su forma.'}
+   else if(v<=10.5){def=D('normal');p={rate:72};cls='ok';txt='<b>Calcio normal (8.5 a 10.5).</b> QT normal.'}
+   else{def=D('hiperca');cls='warn';txt='<b>Hipercalcemia.</b> QT corto: la T parece salir justo al terminar el QRS. En casos graves, onda J de Osborn y bloqueos.'}}
+  if(!def||typeof Trazo==='undefined')return;$('#ioStrip').innerHTML=Trazo.tira(def,p,{dur:6,lead:1,seed:77});$('#ioStrip2').innerHTML=Trazo.tira(def,p,{dur:6,lead:7,seed:77});const o=$('#ioOut');o.className='result '+cls;o.innerHTML=txt}
+ const setIon=i=>{ion=i;const r=$('#ioR');if(i==='k'){r.min=1.5;r.max=9.5;r.value=4.2}else{r.min=6;r.max=14;r.value=9.5}$$('#ioSeg button').forEach(b=>b.classList.toggle('on',b.dataset.i===i));upd()};
+ $$('#ioSeg button').forEach(b=>b.onclick=()=>setIon(b.dataset.i));$('#ioR').oninput=()=>{clearTimeout(tm);tm=setTimeout(upd,40)};upd()}
 
 function rResumen(){const items=[['Ritmo','¿Sinusal? ¿Regular?'],['Frecuencia','300 entre cuadros grandes o QRS en 6 segundos × 10.'],['Eje','DI y aVF (y DII para desempatar).'],['P y PR','Crecimientos auriculares y bloqueos auriculoventriculares.'],['QRS','Anchura, V1 y V6, voltaje, ondas Q y progresión de R.'],['ST y T','Elevación, depresión, forma y territorio.'],['QT','Mídelo y corrígelo con la frecuencia.']];
  return`<div class="sec-head"><p class="eyebrow">Resumen</p><h2>La lectura en siete pasos</h2><p class="lsub">Hazlo siempre en el mismo orden, aunque el hallazgo principal salte a la vista: así no se te escapa lo segundo.</p></div>
@@ -510,13 +641,12 @@ function setHL(root,finds,focus=-1,cols=HCOL){
  $$('.hl',root).forEach(r=>{r.style.fill='transparent';r.style.stroke='transparent';});
  finds.forEach((f,i)=>{if(focus>=0&&i!==focus)return;const col=cols[i%cols.length];f.leads.forEach(l=>{const r=$(`.hl[data-lead="${l}"]`,root);if(r){r.style.fill=col+'26';r.style.stroke=col;}});});
 }
-function rCase(i){const c=CASES[i];const rev=S.review;return`
+function rCase(i){const c=CASES[i];const rev=S.review;const art=typeof CaseArt!=='undefined'?CaseArt.html({texto:c.vineta,vitals:c.signos}):'';return`
  <div class="sec-head"><p class="eyebrow">Caso ${i+1} de ${CASES.length}${rev?' · Repaso de casos fallados':''}</p><h2>${c.titulo}</h2></div>
- <div class="lcard"><div class="ecg-tools"><span class="muted small">12 derivaciones · 25 milímetros por segundo · 10 milímetros por milivoltio<span class="swipe"> · desliza para ver todo</span></span><button class="btn small" data-zoom="#ecgCase">Ampliar</button></div><div class="ecg-scroll" id="ecgCase"></div></div>
- <div class="case-grid">
-  <div class="lcard"><h4>Viñeta clínica</h4><p>${c.vineta}</p><div class="vitals">${c.signos.map(s=>`<span>${s}</span>`).join('')}</div></div>
-  <div class="lcard"><h4>¿Cuál es el diagnóstico electrocardiográfico más probable?</h4><div class="opts">${c.opciones.map((o,j)=>`<button class="opt" data-i="${j}"><span class="letter">${LETTERS[j]}</span><span class="otext">${o}</span><span class="vote" data-v="${j}" title="Sumar un voto (mantén Mayúsculas para restar)">0</span></button>`).join('')}</div>
-  <div class="actions"><button class="btn primary" id="revealBtn">Revelar respuesta</button><button class="btn" id="retryBtn" hidden>Reintentar</button><button class="btn expo-only" id="resetVotes">Reiniciar votos</button></div></div></div>
+ <div class="lcard ctx"><div class="ctx-grid">${art}<div><h4>Contexto del caso</h4><p class="ctx-tx">${c.vineta}</p><div class="vitals">${c.signos.map(s=>`<span>${s}</span>`).join('')}</div></div></div></div>
+ <div class="lcard"><div class="ecg-tools"><span class="muted small">Electrocardiograma de 12 derivaciones · 25 milímetros por segundo · 10 milímetros por milivoltio<span class="swipe"> · desliza para ver todo</span></span><button class="btn small" data-zoom="#ecgCase">Ampliar y medir</button></div><div class="ecg-scroll" id="ecgCase"></div></div>
+ <div class="lcard"><h4>¿Cuál es el diagnóstico electrocardiográfico más probable?</h4><div class="opts">${c.opciones.map((o,j)=>`<button class="opt" data-i="${j}"><span class="letter">${LETTERS[j]}</span><span class="otext">${o}</span><span class="vote" data-v="${j}" title="Sumar un voto (mantén Mayúsculas para restar)">0</span></button>`).join('')}</div>
+  <div class="actions"><button class="btn primary" id="revealBtn">Revelar respuesta</button><button class="btn" id="retryBtn" hidden>Reintentar</button><button class="btn expo-only" id="resetVotes">Reiniciar votos</button></div></div>
  <div class="explain" id="explain" hidden></div>`;}
 function explainHTML(c,sel){
  const st=sel==null?'neutral':sel===c.correcta?'ok':'bad';
@@ -550,12 +680,25 @@ function iCase(i){
 
 /* ---------- Ampliar trazos ---------- */
 function openZoom(sel){const src=document.querySelector(sel+' svg');if(!src)return;let z=document.getElementById('lzoom');
- if(!z){z=document.createElement('div');z.id='lzoom';z.className='lec lzoom';z.innerHTML='<div class="lzh"><strong>Trazo ampliado</strong><button class="btn small" id="lzClose">Cerrar</button></div><div class="lzb" id="lzBody"></div>';document.body.appendChild(z);document.getElementById('lzClose').onclick=()=>z.classList.remove('on')}
- const b=document.getElementById('lzBody');b.innerHTML='';b.appendChild(src.cloneNode(true));z.classList.add('on')}
+ if(!z){z=document.createElement('div');z.id='lzoom';z.className='lec lzoom';z.innerHTML='<div class="lzh"><strong>Trazo ampliado</strong><span style="flex:1"></span><button class="btn small" id="lzCal">Calibrador</button><button class="btn small" id="lzClose">Cerrar</button></div><div class="lzb" id="lzBody"></div><p class="lzcal-h" id="lzHelp" hidden>Arrastra las dos líneas azules sobre dos ondas R (o sobre el inicio y el final de lo que quieras medir).</p>';document.body.appendChild(z);
+  document.getElementById('lzClose').onclick=()=>{z.classList.remove('on');if(history.state&&history.state.lz)history.back()};
+  document.getElementById('lzCal').onclick=()=>Caliper.toggle(document.getElementById('lzBody'));
+  addEventListener('popstate',()=>{if(z.classList.contains('on'))z.classList.remove('on')})}
+ const b=document.getElementById('lzBody');b.innerHTML='';const w=document.createElement('div');w.className='cal-wrap';w.appendChild(src.cloneNode(true));b.appendChild(w);z.classList.add('on');Caliper.off();try{history.pushState({lz:1},'')}catch(e){}}
+/* Calibrador digital: dos líneas que se arrastran sobre el trazo y miden el tiempo y la frecuencia */
+const Caliper=(()=>{let on=false,host=null,a=.3,b=.42,box=null;
+ function render(){if(!host)return;const svg=host.querySelector('svg');if(!svg)return;const vb=svg.viewBox.baseVal,rw=svg.getBoundingClientRect().width,k=rw/vb.width;
+  if(!box){box=document.createElement('div');box.className='calp';box.innerHTML='<i class="c1"></i><i class="c2"></i><span class="cband"></span><b class="cout"></b>';host.appendChild(box);
+   ['c1','c2'].forEach(c=>{const l=box.querySelector('.'+c);l.onpointerdown=e=>{e.preventDefault();l.setPointerCapture(e.pointerId);const mv=ev=>{const r=svg.getBoundingClientRect();const f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));if(c==='c1')a=f;else b=f;render()};l.onpointermove=mv;l.onpointerup=()=>{l.onpointermove=null}}})}
+  const x1=Math.min(a,b)*rw,x2=Math.max(a,b)*rw;box.style.width=rw+'px';box.querySelector('.c1').style.left=a*rw+'px';box.querySelector('.c2').style.left=b*rw+'px';const bd=box.querySelector('.cband');bd.style.left=x1+'px';bd.style.width=(x2-x1)+'px';
+  const mm=(x2-x1)/k,ms=Math.round(mm*40),fc=ms>0?Math.round(60000/ms):0;const o=box.querySelector('.cout');o.style.left=((x1+x2)/2)+'px';o.innerHTML=`${ms} milisegundos · ${(mm).toFixed(1)} cuadritos${fc>=20&&fc<=350?` · ${fc} por minuto`:''}`}
+ function toggle(h){if(on){off();return}on=true;host=h.querySelector('.cal-wrap')||h;box=null;render();const hp=document.getElementById('lzHelp');if(hp)hp.hidden=false;const bt=document.getElementById('lzCal');if(bt)bt.classList.add('primary')}
+ function off(){on=false;if(box)box.remove();box=null;const hp=document.getElementById('lzHelp');if(hp)hp.hidden=true;const bt=document.getElementById('lzCal');if(bt)bt.classList.remove('primary')}
+ addEventListener('resize',()=>{if(on)render()});return{toggle,off}})();
 document.addEventListener('click',e=>{const z=e.target.closest&&e.target.closest('.lec [data-zoom]');if(z)openZoom(z.dataset.zoom)});
 
 /* ---------- Pantallas por sección ---------- */
-const FUND=[{id:'papel',t:'El papel',r:rPapel},{id:'derivaciones',t:'Las 12 derivaciones',r:rDeriv,i:iDeriv},{id:'ondas',t:'Ondas e intervalos',r:rOndas,i:iOndas}];
+const FUND=[{id:'papel',t:'El papel',r:rPapel},{id:'derivaciones',t:'Las 12 derivaciones',r:rDeriv,i:iDeriv},{id:'electrodos',t:'Colocación de electrodos',r:rElec,i:iElec},{id:'ondas',t:'Ondas e intervalos',r:rOndas,i:iOndas},{id:'electrolitos',t:'Electrolitos en vivo',r:rElectro,i:iElectro}];
 const PASOS=[...STEPS.map(st=>{const sc=stepScreen(st);return{id:'paso'+st.n,t:st.n+'. '+st.title,r:sc.render,i:sc.init}}),{id:'resumen',t:'Resumen',r:rResumen}];
 function rRes(){const s=score(),tot=CASES.length,pct=Math.round(s.ok/tot*100),C=2*Math.PI*80;
  return`<div class="sec-head"><p class="eyebrow">Casos de lectura</p><h2>Tu desempeño</h2><p class="lsub">${s.blank?`Te faltan ${s.blank} casos por revelar.`:'Completaste los diez casos.'}</p></div>
@@ -580,5 +723,5 @@ function mount(el,g,i,base,title){const list=GROUPS[g];i=Math.max(0,Math.min(lis
  s.i&&s.i();}
 document.addEventListener('keydown',e=>{if(!document.querySelector('.lec .opts'))return;if(e.target.closest&&e.target.closest('input,select,textarea'))return;
  if(e.key==='r'||e.key==='R'){const b=$('#revealBtn');if(b&&!b.hidden)b.click()}else if(/^[1-4]$/.test(e.key)){const o=$$('.opt')[+e.key-1];if(o)o.click()}});
-return{mount,score,failedIdx,CASES,FUND,PASOS,LECT,answers:()=>S.answers,CFG,getSig,stripSVG,ecg12SVG,synth};
+return{mount,score,failedIdx,CASES,FUND,PASOS,LECT,answers:()=>S.answers,CFG,getSig,stripSVG,ecg12SVG,synth,openZoom};
 })();

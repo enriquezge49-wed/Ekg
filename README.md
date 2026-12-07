@@ -1,6 +1,6 @@
 # EKG
 
-Versión 1.2: https://enriquezge49-wed.github.io/Ekg/
+Versión 1.3: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -34,6 +34,17 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
 
+## Versión 1.3
+
+- Inicio: al tocar Comenzar, las letras forman un corazón que late dos veces, un trazo de monitor cruza la pantalla y todo estalla en luz. El aviso de uso educativo aparece cada vez que se abre la app, con «No volver a mostrar».
+- Fundamentos: las 12 derivaciones con «Mostrar todas las caras», corazón con caras de colores, arterias e imagen en espejo; ondas e intervalos con cómo medir, alteraciones, perlas y tabla de valores normales; nuevas pestañas de Colocación de electrodos (torso interactivo, colores americanos y europeos, derechas y posteriores, monitor de 3 y 5, errores de colocación) y Electrolitos en vivo.
+- Calibrador digital al ampliar cualquier trazo.
+- Casos clínicos con el contexto ilustrado y animado arriba y el electrocardiograma abajo (casos de lectura, de guardia y examen tipo ENARM).
+- Atlas: regresar a la ficha desde el monitor sin salir de la pantalla completa y lectura guiada en 7 pasos. Comparador de ritmos.
+- Monitor: 12 derivaciones como electrocardiógrafo real (datos, mediciones, ejes e interpretación sin confirmar); botón Instructor visible y panel que se cierra con Volver, X, tocando fuera o con el botón atrás; panel «Código y equipo» con órdenes al equipo (circuito cerrado) y suspender maniobras.
+- Urgencia real: enfermera y familiar que presionan con voz, deterioro si no actúas, desenlace (estabilizado o fallecido) y modo tranquilo en Ajustes. Sonido de ambiente de hospital opcional.
+- Animaciones: «¡Todos fuera!», brazalete de presión, compresiones con indicador de calidad y cansancio, y procedimientos (jeringa, oxígeno, bolsa, intubación).
+
 ## Versión 1.2
 
 - Ícono nuevo (monitor con trazo y corazón) en icons/v2; el manifiesto tiene identificador fijo para que Android actualice el ícono de la app instalada.
@@ -60,4 +71,4 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Gráfica de evolución al terminar el escenario y hoja de código en PDF.
 - Ritmo del día con racha.
 
-Archivos: `app.js` (inicio y navegación), `monitor.js` y `ritmos.js` (monitor), `motor.js` (motor de trazos de GCHE2), `trazo.js` (trazos en papel), `leccion.js` (fundamentos, 7 pasos y casos de lectura), `fichas.js` y `casos-guardia.js` (contenido de GCHE2), `aprender.js` (atlas, casos, práctica, progreso y bibliografía).
+Archivos: `app.js` (inicio y navegación), `ilustra.js` (ilustración animada de los casos), `v13.css` (estilos de la versión 1.3), `monitor.js` y `ritmos.js` (monitor), `motor.js` (motor de trazos de GCHE2), `trazo.js` (trazos en papel), `leccion.js` (fundamentos, 7 pasos y casos de lectura), `fichas.js` y `casos-guardia.js` (contenido de GCHE2), `aprender.js` (atlas, casos, práctica, progreso y bibliografía).
