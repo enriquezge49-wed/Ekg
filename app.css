@@ -193,3 +193,26 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
   @page{margin:14mm}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Modo ahorro: sin fondo animado ni vidrio */
+.ahorro .aurora,.ahorro #net{display:none}
+.ahorro .glass,.ahorro .pill.ghost,.ahorro .sheet,.ahorro .bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.ahorro .glass{background:var(--solid)}
+.ahorro .card .glow{display:none}
+.ahorro .mwin,.ahorro .instr,.ahorro .mod-wrap,.ahorro .dfx-in{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.ahorro .mwin{background:#1b1e23}
+/* Recorrido guiado */
+.tour{position:fixed;inset:0;z-index:300;opacity:0;transition:opacity .3s}
+.tour.on{opacity:1}
+.tour-hole.none{outline:none}
+.tour-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 200vmax rgba(0,0,0,.62);transition:left .35s var(--spring),top .35s var(--spring),width .35s var(--spring),height .35s var(--spring),opacity .3s;pointer-events:none;outline:2px solid rgba(41,151,255,.9);outline-offset:2px}
+.tour-card{position:fixed;padding:18px 18px 14px;border-radius:22px;background:var(--solid);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.4);transition:left .35s var(--spring),top .35s var(--spring)}
+.tour-n{margin:0;font-size:12.5px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.04em}
+.tour-card h3{margin:4px 0 6px;font-size:20px;font-weight:600;letter-spacing:-.01em}
+.tour-t{margin:0 0 14px;font-size:15px;line-height:1.5;color:var(--ink2)}.tour-t b{color:var(--ink)}
+.tour-b{display:flex;align-items:center;gap:10px}
+.tour-skip{color:var(--ink2);font-size:15px;padding:8px 4px}
+.tour-dots{flex:1;display:flex;justify-content:center;gap:5px}.tour-dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.tour-dots i.on{background:var(--blue);width:16px;border-radius:4px}
+.tour-next{padding:10px 18px;font-size:15px}
+
+.mark.mark-img{width:30px;height:30px;padding:0;background:none;border-radius:8px;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,.18)}

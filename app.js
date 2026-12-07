@@ -9,11 +9,12 @@ const store={
   get(k,d){try{const v=localStorage.getItem('ekg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('ekg_'+k,JSON.stringify(v))}catch(e){}}
 };
-const VERSION='Versión 1.1';
+const VERSION='Versión 1.2';
 const AVISO='EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reemplaza la valoración de un médico, el juicio clínico ni los protocolos de tu hospital. Ante cualquier decisión sobre un paciente, consulta a un profesional de la salud.';
 const VISITANTE_PREVIO=(()=>{try{return localStorage.getItem('ekg_theme')!==null}catch(e){return false}})();
 /* Novedades: la primera es la versión actual. Se muestran en la pestañita de «Nueva actualización». */
 const NOVEDADES=[
+ ['Versión 1.2',['Ícono nuevo: un monitor con su trazo y el corazón. En Android se actualiza solo donde ya tengas instalada la app.','Multimedia del caso: la imagen muestra la escena en vivo (oxígeno, tubo, parches, compresiones, color de la piel), los hallazgos y el electrocardiograma de 12 derivaciones; el audio trae auscultación del corazón y los pulmones que sigue al paciente; el video anima la llegada del paciente con subtítulos y narración.','Dos escenarios nuevos de infarto con elevación del ST: anterior (con fibrilación ventricular como complicación) e inferior con extensión al ventrículo derecho (derivaciones derechas, volumen en lugar de nitratos y bloqueo completo).','Nuevos medicamentos: ticagrelor, clopidogrel y nitroglicerina.','Botón real de Compartir: manda el electrocardiograma de 12 derivaciones como imagen por mensaje o correo.','Recorrido guiado la primera vez que entras al monitor y a Aprender (puedes repetirlo desde Ayuda).','Monitor más cómodo en el celular vertical: los canales se quedan fijos arriba mientras usas los controles.','Modo ahorro para celulares sencillos: apaga el fondo animado y el efecto de vidrio. Se activa solo en equipos con poca memoria.','Mejoras de textos y de la columna del monitor.']],
  ['Versión 1.1',['La aplicación ahora se llama EKG, con una animación de entrada nueva: un corazón de partículas que late, el trazo lo atraviesa y forma el nombre. Las letras reaccionan cuando las tocas.','Regresan el efecto de vidrio, las auroras y la red de estrellas de fondo; se pausan solas mientras tocas o deslizas para que nada se trabe.','Medicamentos con la dosis sugerida por la guía y un campo para poner la cantidad que tú quieras. En modo realista el paciente responde según la dosis: sin efecto si es baja y con efectos adversos si es alta.','Desfibrilador animado: carga con sonido, marcas de sincronización sobre cada onda R, descarga con destello y artefacto en el trazo.','Bomba de infusión de tres canales con velocidad, dosis calculada, volumen administrado y alarmas.','Metrónomo de compresiones a 110 por minuto, aviso de cambio de compresor y cronómetro de adrenalina.','Vía aérea: oxígeno, bolsa-válvula-mascarilla, dispositivo supraglótico e intubación confirmada con capnografía (en modo realista puede quedar en el esófago).','Laboratorios dentro del escenario y causas reversibles con pistas del caso.','Tres escenarios pediátricos con dosis y energías por peso.','Al terminar un escenario: gráfica de la frecuencia, la presión y la saturación con tus decisiones, y hoja de código descargable en PDF.','Ritmo del día con racha en el inicio.','Aviso de uso educativo al abrir la aplicación por primera vez.']],
  ['Versión 1.0',['Aprender a leer completo: fundamentos, los 7 pasos, el atlas de los 36 ritmos, 10 casos de lectura y 20 casos de guardia.','Práctica con cinco modos: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.','Mi progreso: aciertos por grupo, racha, ritmos para repasar, puntajes de escenarios y respaldo en archivo.','Desde cada ficha del atlas puedes abrir el ritmo en el monitor.','Panel de instructor completo: línea de tiempo de eventos y cambio gradual de ritmo.']],
  ['Prototipo 2 · parte 2',['El paciente responde: descargas, cardioversión sincronizada, medicamentos, marcapasos y compresiones cambian el monitor.','Modo de libro (lo correcto funciona a la primera) o realista (con probabilidades), desde el panel de instructor.','Cada medicamento muestra su dosis de las guías 2025 de la Asociación Americana del Corazón.','Marcapasos transcutáneo con espigas y captura al llegar al umbral.','Compresiones visibles en el trazo y capnografía durante la reanimación.','Desfibrilador automático con avisos hablados.','Los 9 escenarios con presentación narrada, evolución y hoja de código con lista de cotejo, errores y puntaje.']],
@@ -46,6 +47,7 @@ const I={
  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
  back:'<path d="M15 18l-6-6 6-6"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/>',
  lungs:'<path d="M12 4v8M12 12c-1.5 0-3-1.2-4.5-1.2C5 10.8 4 14 4 17c0 2 1 3 2.5 3S10 19 11 17.5c.7-1 1-2.6 1-5.5zM12 12c1.5 0 3-1.2 4.5-1.2 2.5 0 3.5 3.2 3.5 6.2 0 2-1 3-2.5 3S14 19 13 17.5c-.7-1-1-2.6-1-5.5z"/>',
  syringe:'<path d="M18 2l4 4M16 4l4 4M19 5l-9.5 9.5M14 6l4 4M11 9l4 4M6.5 13.5l4 4L6 22l-4-4z"/>',
  flask:'<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>'
@@ -85,10 +87,10 @@ function vInicio(){
  <p class="lead rise" style="--i:2">Elige por dónde empezar.</p>
  <div class="mods">
   ${card('#aprender','#0071e3','book','Aprender a leer el electrocardiograma','Fundamentos, lectura en 7 pasos, atlas de 36 ritmos, casos clínicos y práctica.',3)}
-  ${card('#monitor','#00a1b3','monitor','Monitor','Monitor de signos vitales interactivo: 36 ritmos, desfibrilador, marcapasos, bomba de infusión, vía aérea y 12 escenarios.',4)}
+  ${card('#monitor','#00a1b3','monitor','Monitor','Monitor de signos vitales interactivo: 36 ritmos, desfibrilador, marcapasos, bomba de infusión, vía aérea y 14 escenarios.',4)}
  </div>
  ${rddHTML()}
- <div class="links rise" style="--i:6"><a class="pill ghost" href="#instructivo">${svgI('book',18)}Instructivo del monitor</a></div>
+ <div class="links rise" style="--i:6"><a class="pill ghost" href="#instructivo">${svgI('book',18)}Instructivo del monitor</a><button class="pill ghost" id="ahBtn" onclick="setAhorro(!getAhorro())">${ahTxt()}</button></div>
  <p class="credits rise" style="--i:7">Realizado por <b>Dr. Genaro Chicatti Enríquez</b><br>Colaborador: <b>Dr. Juvenal Rasgado Gurrion</b><br>${VERSION}</p>
  <p class="aviso rise" style="--i:8">${AVISO}</p>`;}
 
@@ -116,7 +118,8 @@ function rddWire(){const box=$('#rdd');if(!box)return;const d=rddData();
 function vAprender(){return`<a class="back rise" href="#inicio">${svgI('back',18)}Inicio</a>
  <h1 class="rise" style="--i:1">Aprender a leer</h1>
  <p class="lead rise" style="--i:2">De lo básico a lo práctico. Si empiezas de cero, sigue el orden de las tarjetas.</p>
- <div class="subs">${APRENDER.map((s,i)=>card('#aprender/'+s.id,s.c,s.ic,s.t,s.d,i+3,'sub')).join('')}</div>`;}
+ <div class="subs">${APRENDER.map((s,i)=>card('#aprender/'+s.id,s.c,s.ic,s.t,s.d,i+3,'sub')).join('')}</div>
+ <div class="links rise" style="--i:11"><button class="pill ghost" onclick="tour('aprender',TOUR_APR,true)">${svgI('help',18)}Ver el recorrido</button></div>`;}
 /* ---------- Instructivo del monitor ---------- */
 const PREP='<span class="badge"><i></i>En preparación</span>';
 const GUIA=[
@@ -132,9 +135,11 @@ const GUIA=[
  ['Laboratorios y causas reversibles','flask','#bf5af2',`<ul class="plan"><li>Botón <b>Laboratorios</b>: glucosa capilar, gasometría arterial, electrolitos, biometría hemática y troponina. Los resultados tardan unos segundos, como en la vida real, y quedan en la hoja de código.</li><li><b>Causas reversibles</b>: las 5 H y las 5 T. Toca cada una para ver la pista del caso y marca la que sospeches; en algunos escenarios suma puntos.</li></ul>`],
  ['Reanimación y hoja de código','clock','#ff375f',`<ul class="plan"><li><b>Reanimación</b> inicia un ciclo de compresiones de 2 minutos con <b>metrónomo a 110 por minuto</b>. Al terminar el ciclo te pide revisar el ritmo y cambiar de compresor.</li><li><b>Cronómetro de adrenalina:</b> cuenta el tiempo desde la última dosis y avisa a los 3 minutos (amarillo) y a los 5 (rojo).</li><li><b>Iniciar escenario</b> arranca el cronómetro del código.</li><li><b>Hoja de código:</b> cada ritmo, descarga, medicamento, laboratorio y ciclo queda anotado con su hora. Al terminar un escenario verás una gráfica de la frecuencia, la presión y la saturación con tus decisiones marcadas, y podrás <b>descargarla en PDF</b>.</li><li>Durante las compresiones el trazo se llena de artefacto y la capnografía marca el dióxido de carbono que generan; si aparece pulso, sube de golpe.</li><li>En un paciente sin pulso, una pausa de compresiones mayor de 10 segundos se marca como error.</li></ul>`],
  ['Alarmas y sonido','bolt','#ff9f0a',`<ul class="plan"><li>Amarillo: alarma media (frecuencia menor de 50 o mayor de 120, presión sistólica menor de 90, saturación menor de 90, apnea). Rojo: alarma alta (ritmos graves o sin pulso).</li><li>Las alarmas nunca dicen el nombre del ritmo, para no delatarlo.</li><li>Toca la <b>bocina</b> del trazo para el pitido de cada latido y el sonido de las alarmas. El tono del pitido baja cuando baja la saturación. En iPhone, quita el modo silencio.</li><li>Toca <b>Alarmas</b> para silenciarlas 2 minutos.</li><li>Los avisos hablados del desfibrilador y de los escenarios se apagan en <b>Ajustes</b>.</li></ul>`],
- ['Escenarios','cases','#8668ff',`<ul class="plan"><li>Toca <b>Iniciar escenario</b> y elige uno de los 12. Adultos: paro en fibrilación ventricular, asistolia, actividad eléctrica sin pulso, bradicardia inestable, taquicardia supraventricular estable e inestable, taquicardia ventricular con pulso, torsade de pointes e hiperpotasemia.</li><li>Pediátricos (con peso): niño en paro por fibrilación ventricular, lactante con taquicardia supraventricular y niño con bradicardia por hipoxia. Las dosis y las energías se calculan por kilogramo.</li><li>Empieza con la presentación del caso (con narración) y el cronómetro corre.</li><li>El paciente evoluciona según lo que hagas. Al terminar, la <b>hoja de código</b> muestra tu lista de cotejo, tus errores, la gráfica y un puntaje de 0 a 100.</li></ul>`],
+ ['Escenarios','cases','#8668ff',`<ul class="plan"><li>Toca <b>Iniciar escenario</b> y elige uno de los 14. Adultos: paro en fibrilación ventricular, asistolia, actividad eléctrica sin pulso, bradicardia inestable, taquicardia supraventricular estable e inestable, taquicardia ventricular con pulso, torsade de pointes, hiperpotasemia, infarto anterior e infarto inferior con extensión al ventrículo derecho.</li><li>Pediátricos (con peso): niño en paro por fibrilación ventricular, lactante con taquicardia supraventricular y niño con bradicardia por hipoxia. Las dosis y las energías se calculan por kilogramo.</li><li>Los infartos enseñan el código infarto: 12 derivaciones en menos de 10 minutos (aquí, 2), transmisión a hemodinamia, antiplaquetarios y heparina, y las complicaciones que pueden aparecer.</li><li>Empieza con la presentación del caso (con narración) y el cronómetro corre. El paciente evoluciona según lo que hagas. Al terminar, la <b>hoja de código</b> muestra tu lista de cotejo, tus errores, la gráfica y un puntaje de 0 a 100.</li></ul>`],
+ ['Multimedia del caso','monitor','#ff375f',`<ul class="plan"><li>En <b>Presentación del caso</b> están la imagen, el audio y el video.</li><li><b>Imagen:</b> la escena en vivo (cambia con el oxígeno, la bolsa, el tubo, los parches, las compresiones y el color de la piel), los hallazgos y el electrocardiograma de 12 derivaciones.</li><li><b>Audio:</b> auscultación sintetizada del corazón (primer y segundo ruido, y galopes cuando hay) y de los pulmones (murmullo, crepitantes o silencio), sincronizada con el paciente. Usa audífonos.</li><li><b>Video:</b> la llegada del paciente animada, con subtítulos y narración.</li><li>En 12 derivaciones también están las <b>derivaciones derechas</b> (V3R y V4R) y el botón <b>Compartir</b>, que manda la imagen del trazo.</li></ul>`],
  ['Panel de instructor','sliders2','#6e6e73',`<ul class="plan"><li>Mantén presionado el <b>reloj</b> 2 segundos.</li><li>Ahí eliges el ritmo, apagas o enciendes su nombre en pantalla, cambias los signos vitales y escoges el modo de respuesta del paciente: <b>de libro</b> o <b>realista</b>.</li><li><b>Línea de tiempo:</b> programa cambios de ritmo (por ejemplo, a los 2 minutos pasa a fibrilación ventricular) e inícialos cuando quieras.</li><li><b>Cambio gradual:</b> el trazo nuevo aparece poco a poco en 5 segundos.</li></ul>`],
- ['En el celular','phone','#0071e3',`<ul class="plan"><li>Úsalo en horizontal. Los controles de abajo se abren con el botón de <b>controles</b> de la barra superior.</li><li>Instala la aplicación desde el navegador para usarla sin internet.</li></ul>`]
+ ['Recorrido y modo ahorro','help','#5e5ce6',`<ul class="plan"><li>La primera vez que entras al monitor y a Aprender aparece un <b>recorrido guiado</b>. Puedes repetirlo desde <b>Ayuda</b> en el monitor o con <b>Ver el recorrido</b> en Aprender.</li><li><b>Modo ahorro:</b> apaga el fondo animado y el efecto de vidrio para que la app vaya fluida en celulares sencillos. Se activa solo en equipos con poca memoria; lo cambias en el inicio o en los ajustes del monitor.</li></ul>`],
+ ['En el celular','phone','#0071e3',`<ul class="plan"><li>En horizontal se ve más grande: los controles de abajo se abren con el botón de <b>controles</b> de la barra superior.</li><li>En vertical, los cuatro canales se quedan fijos arriba y bajas para usar los controles.</li><li>Instala la aplicación desde el navegador para usarla sin internet.</li></ul>`]
 ];
 I.sliders2='<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>';
 I.phone='<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>';
@@ -158,7 +163,7 @@ function route(){
  if(a==='aprender'&&b&&typeof APR!=='undefined'){if(APR.route(app,parts.slice(1))===false)app.innerHTML=vAprender();window.scrollTo(0,0);cardFx();return}
  app.innerHTML=a==='aprender'?vAprender():a==='instructivo'?vGuia():vInicio();
  window.scrollTo(0,0);
- cardFx();rddWire();
+ cardFx();rddWire();if(a==='aprender')setTimeout(()=>tour('aprender',TOUR_APR),500);
 }
 function cardFx(){$$('.card').forEach(c=>{const g=$('.glow',c);c.onpointermove=e=>{const r=c.getBoundingClientRect();g.style.left=(e.clientX-r.left)+'px';g.style.top=(e.clientY-r.top)+'px'}})}
 addEventListener('hashchange',route);
@@ -182,7 +187,7 @@ const ND=150,GS=28,GLW={};
 const glowDot=c=>{if(GLW[c])return GLW[c];const k=Math.min(2,devicePixelRatio||1),g0=document.createElement('canvas');g0.width=g0.height=GS*k;const g=g0.getContext('2d');g.scale(k,k);g.fillStyle=c;g.shadowColor=c;g.shadowBlur=10;g.beginPath();g.arc(GS/2,GS/2,2.6,0,6.3);g.fill();return GLW[c]=g0};
 function netLoop(){if(netRun||!netOn)return;netRun=true;nlast=performance.now();requestAnimationFrame(netFrame)}
 function netFrame(now){
- if(!netOn||document.body.classList.contains('mon-on')){netRun=false;nx.clearRect(0,0,nw,nh);return}
+ if(!netOn||AHORRO||document.body.classList.contains('mon-on')){netRun=false;nx.clearRect(0,0,nw,nh);return}
  const dt=Math.max(0,Math.min(.05,(now-nlast)/1000));nlast=now;
  if(document.hidden||scl){requestAnimationFrame(netFrame);return}
  const dark=root.classList.contains('dark'),lc=dark?'255,255,255':'0,113,227',la=dark?.16:.14;
@@ -204,7 +209,7 @@ const WEL=(()=>{
  const wel=$('#welcome'),cv=$('#pc'),cx=cv.getContext('2d'),wt=$('#wtext');
  let W=0,H=0,P=[],T0=0,last=0,running=false,burst=false,BT=0,done=false,ecg=[],peakI=450,fs=200,tw=300,shook=false;
  const MP={on:false,x:0,y:0},GLOW={l:'#2997ff',d:'#6cb8ff'},DRAW=1.0,T_TR=.9,PER=1.3;
- const NP=()=>innerWidth<640?560:900;
+ const NP=()=>AHORRO?(innerWidth<640?320:480):innerWidth<640?560:900;
  const CY=()=>H*(H>W*1.1?.33:.36);
  const size=()=>{const d=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
  const g=(u,m,s,a)=>a*Math.exp(-((u-m)**2)/(2*s*s));
@@ -280,16 +285,52 @@ const WEL=(()=>{
  function enter(){if(done)return;done=true;sessionStorage.setItem('ekg_w','1');
   P.forEach(p=>{const a=Math.atan2(p.y-CY(),p.x-W/2),v=500+Math.random()*900;p.out=true;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v});
   wel.classList.add('out');wt.classList.remove('on');route();hold('pantalla',900);
-  setTimeout(()=>{running=false;wel.hidden=true;netOn=true;netLoop();setTimeout(avisoCheck,250)},reduced?0:760)}
+  setTimeout(()=>{running=false;wel.hidden=true;netOn=!AHORRO;netLoop();setTimeout(avisoCheck,250)},reduced?0:760)}
  function show(){wel.style.transition='none';wel.hidden=false;wel.classList.remove('out','shake');wel.offsetHeight;wel.style.transition='';$('#wgreet').textContent=saludo();netOn=false;start()}
  function init(){$('#waviso').textContent=AVISO;$('#wgreet').textContent=saludo();$('#wgo').onclick=enter;
   addEventListener('keydown',e=>{if(e.key==='Enter'&&!wel.hidden&&!done)enter()});
   $('#logo').addEventListener('click',e=>{e.preventDefault();if(location.hash!=='#inicio')history.replaceState(null,'','#inicio');if(current!=='inicio')route();show()});
-  if(sessionStorage.getItem('ekg_w')){wel.hidden=true;route();netOn=true;netLoop();setTimeout(avisoCheck,600);return}
+  if(sessionStorage.getItem('ekg_w')){wel.hidden=true;route();netOn=!AHORRO;netLoop();setTimeout(avisoCheck,600);return}
   route();(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start)}
  return{init,show};
 })();
 document.addEventListener('DOMContentLoaded',WEL.init);
+
+/* ---------- Modo ahorro: sin fondo animado ni vidrio, para celulares sencillos ---------- */
+const AH_AUTO=!!((navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2));
+let AHORRO=store.get('ahorro',null);if(AHORRO==null)AHORRO=AH_AUTO;root.classList.toggle('ahorro',AHORRO);
+function setAhorro(v){AHORRO=!!v;store.set('ahorro',AHORRO);root.classList.toggle('ahorro',AHORRO);if(AHORRO){netOn=false}else if($('#welcome').hidden){netOn=true;netLoop()}const b=$('#ahBtn');if(b)b.innerHTML=ahTxt()}
+const ahTxt=()=>`${svgI('bolt',18)}Modo ahorro: ${AHORRO?'activado':'apagado'}`;
+window.setAhorro=setAhorro;window.getAhorro=()=>AHORRO;
+
+/* ---------- Recorrido guiado: resalta cada zona con una explicación breve ---------- */
+function startTour(key,steps){let i=0;const old=$('#tour');if(old)old.remove();const ov=document.createElement('div');ov.id='tour';ov.className='tour';
+ ov.innerHTML=`<div class="tour-hole"></div><div class="tour-card" role="dialog" aria-live="polite"><p class="tour-n"></p><h3></h3><p class="tour-t"></p><div class="tour-b"><button class="tour-skip">Saltar</button><span class="tour-dots"></span><button class="pill tour-next">Siguiente</button></div></div>`;
+ document.body.appendChild(ov);hold('hoja');const hole=$('.tour-hole',ov),cardEl=$('.tour-card',ov);
+ const vis=el=>{if(!el)return null;const r=el.getBoundingClientRect();return r.width>4&&r.height>4?r:null};
+ const show=()=>{const st=steps[i];let el=st.sel?document.querySelector(st.sel):null;if(el&&!vis(el)&&st.alt)el=document.querySelector(st.alt);
+  if(el&&vis(el)){try{el.scrollIntoView({block:'center',behavior:'instant'})}catch(e){el.scrollIntoView()}}
+  requestAnimationFrame(()=>{const r=vis(el),p=6,W=innerWidth,H=innerHeight;
+   hole.classList.toggle('none',!r);if(r)Object.assign(hole.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:r.height+2*p+'px'});else Object.assign(hole.style,{left:W/2+'px',top:H/2+'px',width:'0px',height:'0px'});
+   $('.tour-n',ov).textContent=`Paso ${i+1} de ${steps.length}`;$('h3',ov).textContent=st.t;$('.tour-t',ov).innerHTML=st.d;$('.tour-next',ov).textContent=i===steps.length-1?'Empezar':'Siguiente';
+   $('.tour-dots',ov).innerHTML=steps.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
+   const cw=Math.min(380,W-24);cardEl.style.width=cw+'px';const ch=cardEl.offsetHeight||190;let top,left;
+   if(!r){top=(H-ch)/2;left=(W-cw)/2}else{left=Math.max(12,Math.min(W-cw-12,r.left+r.width/2-cw/2));top=r.bottom+14+ch<H-8?r.bottom+14:r.top-14-ch>8?r.top-14-ch:Math.max(8,H-ch-12);
+    if(r.width>W*.6&&r.height>H*.45){top=Math.max(8,H-ch-12)}}
+   Object.assign(cardEl.style,{left:left+'px',top:top+'px'})})};
+ const end=()=>{store.set('tour_'+key,true);release('hoja',300);ov.classList.remove('on');setTimeout(()=>ov.remove(),300);removeEventListener('resize',show)};
+ $('.tour-next',ov).onclick=()=>{if(i<steps.length-1){i++;show()}else end()};$('.tour-skip',ov).onclick=end;
+ addEventListener('resize',show);requestAnimationFrame(()=>{ov.classList.add('on');show()})}
+function tour(key,steps,force){if(!force&&store.get('tour_'+key,false))return;if(!store.get('aviso',false)||!$('#welcome').hidden)return;startTour(key,steps)}
+window.tour=tour;
+const TOUR_APR=[
+ {t:'Aprender a leer',d:'Aquí está todo lo de teoría y práctica. Te enseño dónde está cada cosa en 30 segundos.'},
+ {sel:'.subs .card:nth-child(1)',t:'Fundamentos',d:'Si empiezas de cero, empieza aquí: el papel, las derivaciones y cada onda del latido.'},
+ {sel:'.subs .card:nth-child(2)',t:'Lectura en 7 pasos',d:'El método para leer cualquier electrocardiograma, con calculadoras de frecuencia, eje y QT.'},
+ {sel:'.subs .card:nth-child(3)',t:'Atlas de los 36 ritmos',d:'Una ficha por ritmo. Desde cada ficha puedes abrir el ritmo en el monitor.'},
+ {sel:'.subs .card:nth-child(4)',t:'Casos clínicos',d:'Casos de lectura con 12 derivaciones y casos de guardia con decisiones por etapas.'},
+ {sel:'.subs .card:nth-child(5)',t:'Práctica',d:'Práctica rápida, modo examen, contrarreloj y tarjetas de repaso.'},
+ {sel:'.subs .card:nth-child(6)',t:'Mi progreso',d:'Tus aciertos, tu racha y los ritmos que más fallas. Aquí también descargas el <b>respaldo</b> de tu avance.'}];
 
 /* ---------- Hojas: aviso de uso educativo y novedades ---------- */
 function sheet(html,onOk,dismiss=true){let w=$('#sheet');if(w)w.remove();w=document.createElement('div');w.id='sheet';w.className='sheet-wrap';

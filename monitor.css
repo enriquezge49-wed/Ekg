@@ -402,3 +402,70 @@ body.mon-on main{max-width:none;padding:0;margin:0}
 }
 @media(max-width:1180px) and (orientation:landscape){.duo .mb svg{display:none}.duo .mb{font-size:11.5px;padding:4px}}
 .duo .mb{font-size:12px;gap:4px;padding:4px 6px}.duo .mb svg{width:17px;height:17px}
+
+/* Versión 1.2: celular vertical más cómodo. Los canales quedan fijos arriba mientras usas los controles */
+@media(orientation:portrait) and (max-width:760px){
+  .mtop{gap:6px}
+  .mtop .mclock{min-height:46px;font-size:30px}
+  .mtop .mb{min-height:46px;padding:4px 2px}
+  .mmid{display:contents}
+  .chs{grid-template-rows:repeat(4,82px);position:sticky;top:-10px;z-index:4;background:#0b0c0e;padding:14px 0 6px;margin:-12px 0 0;box-shadow:0 12px 18px -6px rgba(0,0,0,.7);align-self:start}
+  .ch{grid-template-columns:minmax(0,1fr) 104px}
+  .val .num{font-size:30px}
+  .ch.pa .num{font-size:22px}
+  .mside{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible}
+  .mside>.pn{min-width:0}
+  .mside .pumpbox,.mside .box:nth-child(2){grid-column:1/-1}
+  .mside>.alarm{order:1}.mside>.cpr{order:2}.mside>.box:nth-child(2){order:3}.mside>.pumpbox{order:4}
+  .mbot>.pn{min-height:0}
+  .dfx{top:120px;position:fixed}
+}
+
+/* Multimedia del caso */
+.mmscene{aspect-ratio:9/5;background:#1a2438;position:relative}
+.mmchips{display:flex;flex-wrap:wrap;gap:6px}
+.mmchips span{padding:6px 11px;border-radius:980px;background:#22262d;border:1px solid #333944;font-size:13px}
+.mmcpr{animation:mmcpr .545s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes mmcpr{50%{transform:translateY(5px)}}
+.mmbag{animation:mmbag 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes mmbag{10%{transform:scale(.7,.85)}30%{transform:none}}
+.mmal{animation:al 1s steps(1) infinite}
+.mmaud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mmaud .mb{flex-direction:row;gap:8px;min-height:48px}
+.mmaud .mb.on{background:color-mix(in srgb,var(--c) 22%,#1b1e23);border-color:var(--c);color:#fff}
+.phono{width:100%;height:auto;margin:12px 0 6px;border-radius:12px;display:block;background:#0d1014}
+.aud-d{margin:6px 0;font-size:14.5px;line-height:1.45;color:#d6d6db}.aud-d b{color:#fff}
+@media(max-width:560px){.mmaud{grid-template-columns:1fr}}
+/* Video */
+.vcap{position:absolute;left:4%;right:4%;bottom:12%;margin:0;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.62);color:#fff;font-size:clamp(13px,2.2vw,17px);line-height:1.35;text-align:center;opacity:0}
+.vcap.on{animation:vcap 3.6s ease forwards}
+@keyframes vcap{0%{opacity:0;transform:translateY(6px)}10%,88%{opacity:1;transform:none}100%{opacity:0}}
+.vbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.12)}.vbar i{display:block;height:100%;width:0;background:#2f8bff}
+.vid .vmon .mmon{opacity:0}
+.vid.play .vmon .mmon{animation:vmon .6s 3.8s ease forwards}
+@keyframes vmon{to{opacity:1}}
+.vid.play .mmtr{stroke-dasharray:120;stroke-dashoffset:120;animation:vtr 1.6s 4.2s linear infinite}
+@keyframes vtr{to{stroke-dashoffset:0}}
+.vid.play .vstr{animation:vstr 3.4s cubic-bezier(.2,.8,.25,1) both}
+@keyframes vstr{from{transform:translateX(-380px)}to{transform:none}}
+.vid.play .vpar{animation:vfade .8s 3.6s ease forwards}
+@keyframes vfade{to{opacity:0}}
+.vid .vfall{transform-box:fill-box;transform-origin:50% 100%}
+.vid.play .vfall{animation:vfall 3s ease-in forwards}
+@keyframes vfall{0%,30%{transform:none}38%{transform:rotate(-6deg)}46%{transform:rotate(5deg)}100%{transform:translate(18px,0) rotate(88deg)}}
+.vid .vcode{opacity:0}
+.vid.play .vcode{animation:vcode 2.2s 1.8s steps(1) 1 forwards}
+@keyframes vcode{0%,20%,40%,60%{opacity:1}10%,30%,50%{opacity:0}100%{opacity:1}}
+.vid.play .vstaff{animation:vstaff 2.4s 2.4s cubic-bezier(.2,.8,.25,1) both}
+@keyframes vstaff{from{transform:translateX(140px)}to{transform:translateX(-90px)}}
+.vid.play .vnurse{animation:vnurse 2.2s .4s ease-out both}
+@keyframes vnurse{from{transform:translateX(130px)}to{transform:none}}
+.vid.play .valarm rect{animation:al 1s 2.6s steps(1) infinite}
+.vid.play .vmom{animation:vmom 3s ease-out both}
+@keyframes vmom{from{transform:translateX(-120px)}to{transform:translateX(20px)}}
+.vid.play .vbaby{animation:vfade .5s 3.2s forwards}
+.vid .vbaby2{opacity:0}
+.vid.play .vbaby2{animation:vin .6s 3.3s forwards}
+@keyframes vin{to{opacity:1}}
+
+.mmscene{max-width:760px;margin-inline:auto}

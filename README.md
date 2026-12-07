@@ -1,6 +1,6 @@
 # EKG
 
-Versión 1.1: https://enriquezge49-wed.github.io/Ekg/
+Versión 1.2: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,6 +33,18 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 1.2
+
+- Ícono nuevo (monitor con trazo y corazón) en icons/v2; el manifiesto tiene identificador fijo para que Android actualice el ícono de la app instalada.
+- Multimedia del caso: imagen con la escena en vivo y hallazgos, auscultación sintetizada del corazón y los pulmones, y video animado de la llegada del paciente con subtítulos y narración.
+- Escenarios de infarto con elevación del ST anterior e inferior con extensión al ventrículo derecho; derivaciones derechas; ticagrelor, clopidogrel y nitroglicerina.
+- Compartir el electrocardiograma de 12 derivaciones como imagen.
+- Recorrido guiado en el monitor y en Aprender.
+- Monitor en celular vertical con canales fijos arriba.
+- Modo ahorro (automático en equipos con poca memoria).
+- Al iniciar un escenario se apagan marcapasos, sincronización y compresiones del caso anterior.
+- Unidades escritas completas en las lecciones y en las dosis.
 
 ## Versión 1.1
 

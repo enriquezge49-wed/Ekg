@@ -134,7 +134,7 @@ const SIG={};
 function getSig(k){if(!SIG[k])SIG[k]=synth(CFG[k]());return SIG[k];}
 
 /* ============================================================
-   Dibujo de trazos (unidades en milímetros: 25 mm/s, 10 mm/mV)
+   Dibujo de trazos (unidades en milímetros: 25 milímetros por segundo, 10 milímetros por milivoltio)
    ============================================================ */
 function pathD(a,i0,i1,x0,y0){let d='';for(let i=i0;i<i1;i++){const x=x0+(i-i0)/FS*25,y=y0-a[i]*10;d+=(i===i0?'M':'L')+x.toFixed(2)+' '+y.toFixed(2);}return d;}
 function calPulse(y){return`<path class="cal" d="M2 ${y}H3V${y-10}H8V${y}H10"/>`;}
@@ -166,14 +166,14 @@ function animateIn(el){el.classList.remove('anim');void el.offsetWidth;el.classL
 const CASES=[
 {id:'fa',cfg:'fa',titulo:'Palpitaciones y disnea',
  vineta:'Mujer de 68 años con hipertensión arterial de 10 años de evolución. Acude por palpitaciones y disnea leve de 2 días. Niega dolor torácico. A la exploración tiene pulso irregular con déficit de pulso: la frecuencia en el ápex es mayor que la del pulso radial.',
- signos:['Presión arterial 130/80 mmHg','Frecuencia cardiaca 118 por minuto, irregular','Saturación de oxígeno 95 %','Temperatura 36.6 °C'],
+ signos:['Presión arterial 130/80 milímetros de mercurio','Frecuencia cardiaca 118 por minuto, irregular','Saturación de oxígeno 95 %','Temperatura 36.6 °C'],
  opciones:['Taquicardia sinusal con extrasístoles auriculares frecuentes','Fibrilación auricular con respuesta ventricular rápida','Flutter auricular con conducción variable','Taquicardia auricular multifocal'],
  correcta:1,diagnostico:'Fibrilación auricular con respuesta ventricular rápida',
  explicacion:'Ritmo irregularmente irregular, ausencia de ondas P y ondas fibrilatorias en la línea de base: es la tríada de la fibrilación auricular. Como la frecuencia ventricular supera 100 por minuto, se describe con respuesta ventricular rápida.',
  hallazgos:[
   {t:'Intervalos R–R irregularmente irregulares, sin ningún patrón que se repita',leads:['ritmo']},
   {t:'No hay ondas P; la línea de base ondula con ondas fibrilatorias finas, mejor vistas en V1',leads:['V1','II']},
-  {t:'QRS estrecho (menor de 0.12 s): la conducción a los ventrículos es normal',leads:['I','V5']},
+  {t:'QRS estrecho (menor de 0.12 segundos): la conducción a los ventrículos es normal',leads:['I','V5']},
   {t:'Frecuencia ventricular promedio cercana a 115 por minuto (cuenta los QRS en 6 segundos y multiplica por 10)',leads:['ritmo']}],
  porque:['La taquicardia sinusal es regular y cada QRS tiene delante una onda P positiva en DII. Aquí no hay ondas P y el ritmo es caótico.',null,'En el flutter se ven ondas F en "dientes de sierra" a unos 300 por minuto, más claras en DII, DIII y aVF. Aquí la línea de base es fina e irregular, sin un patrón organizado.','La taquicardia auricular multifocal también es irregular, pero sí tiene ondas P, de al menos tres morfologías distintas. Suele verse en la enfermedad pulmonar obstructiva crónica descompensada.'],
  conducta:['Valora la estabilidad: si hay hipotensión, choque, edema pulmonar o isquemia, realiza cardioversión eléctrica sincronizada.','Si está estable, controla la frecuencia con un betabloqueador (por ejemplo, metoprolol) o un calcioantagonista no dihidropiridínico (diltiazem o verapamilo), este último solo si no hay insuficiencia cardiaca con fracción de expulsión reducida.','Calcula el riesgo embólico con la escala CHA₂DS₂-VA (insuficiencia cardiaca, hipertensión, edad, diabetes, evento vascular cerebral previo, enfermedad vascular). Ella suma 2 puntos (hipertensión y edad de 65 a 74 años), por lo que se recomienda anticoagulación, de preferencia con un anticoagulante oral directo.','Si lleva más de 48 horas o no se sabe cuándo empezó, no la cardiovertas de forma electiva sin 3 semanas de anticoagulación o un ecocardiograma transesofágico que descarte trombo.'],
@@ -181,7 +181,7 @@ const CASES=[
 
 {id:'flutter',cfg:'flutter',titulo:'Palpitaciones regulares en un paciente con enfermedad pulmonar',
  vineta:'Hombre de 62 años con enfermedad pulmonar obstructiva crónica. Refiere palpitaciones regulares y fatiga desde hace 6 horas. Está consciente, orientado y sin dolor torácico.',
- signos:['Presión arterial 125/75 mmHg','Frecuencia cardiaca 150 por minuto, regular','Saturación de oxígeno 91 %','Frecuencia respiratoria 20 por minuto'],
+ signos:['Presión arterial 125/75 milímetros de mercurio','Frecuencia cardiaca 150 por minuto, regular','Saturación de oxígeno 91 %','Frecuencia respiratoria 20 por minuto'],
  opciones:['Taquicardia sinusal','Taquicardia por reentrada intranodal','Flutter auricular típico con conducción 2:1','Fibrilación auricular'],
  correcta:2,diagnostico:'Flutter auricular típico con conducción 2:1',
  explicacion:'Taquicardia regular de QRS estrecho a exactamente 150 por minuto con ondas F en "dientes de sierra" negativas en la cara inferior y positivas en V1. Las aurículas van a 300 por minuto y el nodo auriculoventricular deja pasar una de cada dos.',
@@ -196,7 +196,7 @@ const CASES=[
 
 {id:'tsv',cfg:'tsv',titulo:'Palpitaciones de inicio súbito',
  vineta:'Mujer de 28 años, sin antecedentes de importancia. Mientras subía escaleras inició de forma súbita con palpitaciones que siente "en el cuello". Ha tenido episodios parecidos que terminan de golpe. Niega dolor torácico y síncope.',
- signos:['Presión arterial 112/74 mmHg','Frecuencia cardiaca 182 por minuto, regular','Saturación de oxígeno 98 %','Llenado capilar normal'],
+ signos:['Presión arterial 112/74 milímetros de mercurio','Frecuencia cardiaca 182 por minuto, regular','Saturación de oxígeno 98 %','Llenado capilar normal'],
  opciones:['Taquicardia sinusal','Taquicardia por reentrada intranodal','Flutter auricular con conducción 2:1','Taquicardia ventricular'],
  correcta:1,diagnostico:'Taquicardia supraventricular por reentrada intranodal',
  explicacion:'Taquicardia regular de QRS estrecho a unos 180 por minuto, sin ondas P visibles antes del QRS. La P retrógrada se esconde al final del QRS y deja una pseudo-r′ en V1 y una pseudo-S en DII. En una mujer joven con inicio y fin súbitos, es el mecanismo más frecuente.',
@@ -205,13 +205,13 @@ const CASES=[
   {t:'No se distinguen ondas P antes de los QRS',leads:['II','aVF']},
   {t:'Pseudo-r′ en V1: es la onda P retrógrada pegada al final del QRS',leads:['V1']},
   {t:'Pseudo-S en DII, DIII y aVF por la misma P retrógrada (negativa en la cara inferior)',leads:['II','III','aVF']}],
- porque:['La taquicardia sinusal en reposo rara vez pasa de 150 por minuto en una persona joven sin estrés fisiológico, inicia y termina de forma gradual y tiene ondas P visibles.',null,'En el flutter 2:1 la frecuencia ventricular suele ser cercana a 150 y aparecen ondas F en dientes de sierra en la cara inferior.','La taquicardia ventricular tiene QRS ancho (0.12 s o más). Aquí el QRS es estrecho.'],
- conducta:['Si está estable, empieza con maniobras vagales; la más eficaz es la de Valsalva modificada (soplar con fuerza 15 segundos y luego acostar al paciente con las piernas elevadas).','Si no cede, adenosina 6 mg intravenosa en bolo rápido seguida de 20 mL de solución salina; si no responde, 12 mg. Avisa al paciente que sentirá un malestar breve.','Si está inestable, cardioversión eléctrica sincronizada.','Tratamiento definitivo: ablación con catéter de la vía lenta del nodo, con éxito mayor del 95 %.'],
+ porque:['La taquicardia sinusal en reposo rara vez pasa de 150 por minuto en una persona joven sin estrés fisiológico, inicia y termina de forma gradual y tiene ondas P visibles.',null,'En el flutter 2:1 la frecuencia ventricular suele ser cercana a 150 y aparecen ondas F en dientes de sierra en la cara inferior.','La taquicardia ventricular tiene QRS ancho (0.12 segundos o más). Aquí el QRS es estrecho.'],
+ conducta:['Si está estable, empieza con maniobras vagales; la más eficaz es la de Valsalva modificada (soplar con fuerza 15 segundos y luego acostar al paciente con las piernas elevadas).','Si no cede, adenosina 6 miligramos intravenosa en bolo rápido seguida de 20 mililitros de solución salina; si no responde, 12 miligramos. Avisa al paciente que sentirá un malestar breve.','Si está inestable, cardioversión eléctrica sincronizada.','Tratamiento definitivo: ablación con catéter de la vía lenta del nodo, con éxito mayor del 95 %.'],
  perla:'Las palpitaciones "en el cuello" (pulsaciones visibles en la yugular por contracción auricular contra la válvula tricúspide cerrada) orientan a reentrada intranodal.'},
 
 {id:'iam',cfg:'iamInf',titulo:'Dolor torácico opresivo',
  vineta:'Hombre de 58 años con diabetes tipo 2 y tabaquismo activo. Presenta dolor opresivo retroesternal de 1 hora de evolución, irradiado a la mandíbula, acompañado de diaforesis y náusea. Campos pulmonares limpios.',
- signos:['Presión arterial 100/60 mmHg','Frecuencia cardiaca 62 por minuto','Saturación de oxígeno 94 %','Ingurgitación yugular leve'],
+ signos:['Presión arterial 100/60 milímetros de mercurio','Frecuencia cardiaca 62 por minuto','Saturación de oxígeno 94 %','Ingurgitación yugular leve'],
  opciones:['Pericarditis aguda','Infarto agudo de miocardio con elevación del ST de cara inferior','Infarto agudo de miocardio con elevación del ST de cara anterior','Repolarización precoz'],
  correcta:1,diagnostico:'Infarto agudo de miocardio con elevación del ST de cara inferior',
  explicacion:'Elevación convexa del ST en DII, DIII y aVF con depresión en espejo en DI y aVL, en un paciente con dolor típico. La elevación es mayor en DIII que en DII, lo que apunta a oclusión de la coronaria derecha. La hipotensión con pulmones limpios e ingurgitación yugular obliga a pensar en extensión al ventrículo derecho.',
@@ -221,12 +221,12 @@ const CASES=[
   {t:'Depresión recíproca (en espejo) del ST en DI y aVL',leads:['I','aVL']},
   {t:'Ondas Q incipientes en DIII y aVF',leads:['III','aVF']}],
  porque:['La pericarditis da elevación difusa y cóncava en casi todas las derivaciones, sin imagen en espejo salvo en aVR y V1, y con depresión del PR. Aquí la elevación es territorial y con cambios recíprocos.',null,'El infarto anterior eleva el ST en V1 a V4. En este trazo las precordiales no tienen elevación.','La repolarización precoz aparece en jóvenes asintomáticos, con elevación cóncava discreta y muesca en el punto J, sobre todo en precordiales, y nunca da depresión recíproca.'],
- conducta:['Toma derivaciones derechas (V4R): una elevación de 1 mm o más confirma infarto del ventrículo derecho. En ese caso evita nitratos y morfina y, si hay hipotensión, administra solución cristaloide.','Ácido acetilsalicílico 150 a 300 mg masticado más un inhibidor P2Y12 (por ejemplo, clopidogrel 600 mg o ticagrelor 180 mg).','Reperfusión urgente: angioplastia primaria si puede hacerse en menos de 120 minutos desde el diagnóstico; si no, fibrinólisis dentro de los primeros 10 minutos tras el diagnóstico, si no hay contraindicaciones.','Vigila bradicardia y bloqueo auriculoventricular: la coronaria derecha irriga el nodo auriculoventricular en la mayoría de las personas.'],
+ conducta:['Toma derivaciones derechas (V4R): una elevación de 1 milímetro o más confirma infarto del ventrículo derecho. En ese caso evita nitratos y morfina y, si hay hipotensión, administra solución cristaloide.','Ácido acetilsalicílico 150 a 300 miligramos masticado más un inhibidor P2Y12 (por ejemplo, clopidogrel 600 miligramos o ticagrelor 180 miligramos).','Reperfusión urgente: angioplastia primaria si puede hacerse en menos de 120 minutos desde el diagnóstico; si no, fibrinólisis dentro de los primeros 10 minutos tras el diagnóstico, si no hay contraindicaciones.','Vigila bradicardia y bloqueo auriculoventricular: la coronaria derecha irriga el nodo auriculoventricular en la mayoría de las personas.'],
  perla:'Infarto inferior con hipotensión, ingurgitación yugular y pulmones limpios: piensa en el ventrículo derecho y no des nitratos.'},
 
 {id:'peri',cfg:'peri',titulo:'Dolor torácico que cambia con la postura',
  vineta:'Hombre de 24 años con un cuadro de vías respiratorias altas hace 10 días. Presenta dolor torácico punzante que empeora al inspirar y al acostarse, y mejora al sentarse inclinado hacia adelante. Se ausculta frote pericárdico.',
- signos:['Presión arterial 118/72 mmHg','Frecuencia cardiaca 104 por minuto','Temperatura 37.9 °C','Saturación de oxígeno 97 %'],
+ signos:['Presión arterial 118/72 milímetros de mercurio','Frecuencia cardiaca 104 por minuto','Temperatura 37.9 °C','Saturación de oxígeno 97 %'],
  opciones:['Infarto agudo de miocardio con elevación del ST anterolateral','Pericarditis aguda','Repolarización precoz','Tromboembolia pulmonar'],
  correcta:1,diagnostico:'Pericarditis aguda',
  explicacion:'Elevación del ST difusa, cóncava ("en silla de montar"), que no respeta un territorio coronario, con depresión del PR. En aVR todo va al revés: depresión del ST y elevación del PR. Junto con el dolor pleurítico postural y el frote, el diagnóstico es claro.',
@@ -236,56 +236,56 @@ const CASES=[
   {t:'aVR "al revés": depresión del ST y elevación del PR',leads:['aVR']},
   {t:'Taquicardia sinusal',leads:['ritmo']}],
  porque:['El infarto eleva el ST en un territorio coronario, con forma convexa, depresión recíproca en las derivaciones opuestas y, con el tiempo, ondas Q.',null,'La repolarización precoz es asintomática, no deprime el PR y la elevación del ST en V6 es pequeña comparada con la altura de la onda T.','La tromboembolia pulmonar suele dar taquicardia sinusal, patrón S1Q3T3, ondas T invertidas de V1 a V4 o bloqueo de rama derecha, no una elevación difusa del ST.'],
- conducta:['Ibuprofeno 600 mg cada 8 horas por 1 a 2 semanas, o ácido acetilsalicílico 750 a 1000 mg cada 8 horas, con protección gástrica.','Agrega colchicina 0.5 mg cada 12 horas (cada 24 horas si pesa menos de 70 kg) durante 3 meses para reducir recurrencias.','Solicita ecocardiograma para descartar derrame pericárdico y taponamiento.','Restringe el ejercicio intenso hasta que se resuelvan los síntomas y se normalicen los marcadores.','El diagnóstico requiere 2 de 4 criterios: dolor típico, frote, cambios electrocardiográficos característicos o derrame pericárdico nuevo.'],
+ conducta:['Ibuprofeno 600 miligramos cada 8 horas por 1 a 2 semanas, o ácido acetilsalicílico 750 a 1000 miligramos cada 8 horas, con protección gástrica.','Agrega colchicina 0.5 miligramos cada 12 horas (cada 24 horas si pesa menos de 70 kilogramos) durante 3 meses para reducir recurrencias.','Solicita ecocardiograma para descartar derrame pericárdico y taponamiento.','Restringe el ejercicio intenso hasta que se resuelvan los síntomas y se normalicen los marcadores.','El diagnóstico requiere 2 de 4 criterios: dolor típico, frote, cambios electrocardiográficos característicos o derrame pericárdico nuevo.'],
  perla:'Elevación difusa y cóncava del ST, PR deprimido y aVR al revés: pericarditis.'},
 
 {id:'hk',cfg:'hk',titulo:'Debilidad en un paciente en hemodiálisis',
  vineta:'Hombre de 55 años con enfermedad renal crónica en hemodiálisis. Faltó a sus dos últimas sesiones. Acude por debilidad generalizada y hormigueo en las extremidades.',
- signos:['Presión arterial 150/90 mmHg','Frecuencia cardiaca 72 por minuto','Saturación de oxígeno 96 %','Edema de miembros inferiores'],
+ signos:['Presión arterial 150/90 milímetros de mercurio','Frecuencia cardiaca 72 por minuto','Saturación de oxígeno 96 %','Edema de miembros inferiores'],
  opciones:['Infarto hiperagudo de cara anterior','Hiperpotasemia','Hipercalcemia','Hipopotasemia'],
  correcta:1,diagnostico:'Hiperpotasemia',
  explicacion:'Ondas T altas, picudas, estrechas y simétricas, con P aplanadas, PR prolongado y QRS discretamente ancho, en un paciente renal que no se dializó. Es la secuencia típica de la hiperpotasemia moderada a grave.',
  hallazgos:[
   {t:'Ondas T altas, picudas, de base estrecha y simétricas, sobre todo de V2 a V4',leads:['V2','V3','V4']},
-  {t:'Ondas P aplanadas y PR prolongado (alrededor de 0.22 s)',leads:['II','ritmo']},
+  {t:'Ondas P aplanadas y PR prolongado (alrededor de 0.22 segundos)',leads:['II','ritmo']},
   {t:'QRS discretamente ensanchado',leads:['V1','I']}],
  porque:['En el infarto hiperagudo las T también son altas, pero de base ancha y asimétricas, limitadas a un territorio y con dolor torácico; no aplanan la P ni ensanchan el QRS.',null,'La hipercalcemia acorta el intervalo QT; no produce T picudas.','La hipopotasemia hace lo contrario: T aplanadas, onda U prominente, depresión del ST e intervalo QT (U) prolongado.'],
- conducta:['Monitoreo cardiaco continuo y potasio sérico urgente (no esperes el resultado para tratar si el trazo es sugestivo).','Gluconato de calcio al 10 %, 10 mL intravenoso en 2 a 3 minutos; repite si persisten los cambios. Estabiliza la membrana, pero no baja el potasio.','Mete el potasio a la célula: insulina rápida 10 unidades intravenosa con 25 g de glucosa (50 mL de dextrosa al 50 %) y salbutamol nebulizado 10 a 20 mg.','Saca el potasio del cuerpo: en este paciente, hemodiálisis urgente. Bicarbonato solo si hay acidosis metabólica.'],
+ conducta:['Monitoreo cardiaco continuo y potasio sérico urgente (no esperes el resultado para tratar si el trazo es sugestivo).','Gluconato de calcio al 10 %, 10 mililitros intravenoso en 2 a 3 minutos; repite si persisten los cambios. Estabiliza la membrana, pero no baja el potasio.','Mete el potasio a la célula: insulina rápida 10 unidades intravenosa con 25 gramos de glucosa (50 mililitros de dextrosa al 50 %) y salbutamol nebulizado 10 a 20 miligramos.','Saca el potasio del cuerpo: en este paciente, hemodiálisis urgente. Bicarbonato solo si hay acidosis metabólica.'],
  perla:'Secuencia de la hiperpotasemia: T picuda, luego P aplanada y PR largo, después QRS ancho, onda sinusoidal y finalmente fibrilación ventricular o asistolia.'},
 
 {id:'bri',cfg:'bri',titulo:'Disnea de esfuerzo en un paciente hipertenso',
  vineta:'Hombre de 66 años, hipertenso de larga evolución con mal apego al tratamiento. Refiere disnea de medianos esfuerzos progresiva en los últimos 3 meses. Se le toma electrocardiograma en la consulta. No tiene dolor torácico.',
- signos:['Presión arterial 150/95 mmHg','Frecuencia cardiaca 78 por minuto','Saturación de oxígeno 96 %','Choque de punta desplazado'],
+ signos:['Presión arterial 150/95 milímetros de mercurio','Frecuencia cardiaca 78 por minuto','Saturación de oxígeno 96 %','Choque de punta desplazado'],
  opciones:['Bloqueo de rama derecha del haz de His','Bloqueo de rama izquierda del haz de His','Hipertrofia ventricular izquierda con patrón de sobrecarga','Infarto anterior extenso'],
  correcta:1,diagnostico:'Bloqueo completo de rama izquierda del haz de His',
- explicacion:'QRS ancho (alrededor de 0.15 s) con complejo QS profundo en V1, R ancha y mellada sin onda q septal en DI, aVL y V6, y ST-T en sentido opuesto al QRS. El impulso activa primero el ventrículo derecho y después, lentamente, el izquierdo.',
+ explicacion:'QRS ancho (alrededor de 0.15 segundos) con complejo QS profundo en V1, R ancha y mellada sin onda q septal en DI, aVL y V6, y ST-T en sentido opuesto al QRS. El impulso activa primero el ventrículo derecho y después, lentamente, el izquierdo.',
  hallazgos:[
-  {t:'QRS ancho, de unos 0.15 s',leads:['ritmo']},
+  {t:'QRS ancho, de unos 0.15 segundos',leads:['ritmo']},
   {t:'Complejo QS ancho y profundo en V1 a V3',leads:['V1','V2','V3']},
   {t:'R ancha y mellada, sin onda q septal, en DI, aVL y V6',leads:['I','aVL','V6']},
   {t:'ST-T discordante (en sentido opuesto al QRS): es un cambio secundario esperado',leads:['V1','V6','I']}],
- porque:['El bloqueo de rama derecha da rSR′ ("orejas de conejo") en V1 y S ancha en DI y V6. Aquí V1 es negativo y la lateral tiene R ancha.',null,'La hipertrofia ventricular izquierda aumenta el voltaje, pero el QRS mide menos de 0.12 s y conserva la q septal en DI y V6.','El infarto anterior da elevación primaria del ST con dolor y ondas Q en V1 a V4 con QRS de duración normal. Aquí no hay dolor y el patrón completo es de bloqueo de rama.'],
- conducta:['Busca cardiopatía estructural: ecocardiograma para valorar miocardiopatía, cardiopatía hipertensiva o valvulopatía aórtica.','Optimiza el control de la presión arterial.','Si un paciente con bloqueo de rama izquierda llega con dolor torácico, aplica los criterios de Sgarbossa: elevación del ST concordante de 1 mm o más, depresión del ST concordante de 1 mm o más en V1 a V3, o elevación discordante desproporcionada.','Un bloqueo de rama izquierda con dolor e inestabilidad hemodinámica se maneja como equivalente de infarto con elevación del ST.'],
+ porque:['El bloqueo de rama derecha da rSR′ ("orejas de conejo") en V1 y S ancha en DI y V6. Aquí V1 es negativo y la lateral tiene R ancha.',null,'La hipertrofia ventricular izquierda aumenta el voltaje, pero el QRS mide menos de 0.12 segundos y conserva la q septal en DI y V6.','El infarto anterior da elevación primaria del ST con dolor y ondas Q en V1 a V4 con QRS de duración normal. Aquí no hay dolor y el patrón completo es de bloqueo de rama.'],
+ conducta:['Busca cardiopatía estructural: ecocardiograma para valorar miocardiopatía, cardiopatía hipertensiva o valvulopatía aórtica.','Optimiza el control de la presión arterial.','Si un paciente con bloqueo de rama izquierda llega con dolor torácico, aplica los criterios de Sgarbossa: elevación del ST concordante de 1 milímetro o más, depresión del ST concordante de 1 milímetro o más en V1 a V3, o elevación discordante desproporcionada.','Un bloqueo de rama izquierda con dolor e inestabilidad hemodinámica se maneja como equivalente de infarto con elevación del ST.'],
  perla:'En el bloqueo de rama izquierda el ST-T va en sentido contrario al QRS. Lo anormal, y sospechoso de isquemia, es que vaya en el mismo sentido.'},
 
 {id:'mob2',cfg:'mobitz2',titulo:'Mareo y casi síncope',
  vineta:'Mujer de 74 años con mareo y dos episodios de casi síncope en la última semana. No toma betabloqueadores, calcioantagonistas ni digoxina.',
- signos:['Presión arterial 110/70 mmHg','Frecuencia cardiaca 56 por minuto','Saturación de oxígeno 96 %','Glucosa capilar 104 mg/dL'],
+ signos:['Presión arterial 110/70 milímetros de mercurio','Frecuencia cardiaca 56 por minuto','Saturación de oxígeno 96 %','Glucosa capilar 104 miligramos por decilitro'],
  opciones:['Bloqueo auriculoventricular de segundo grado Mobitz I (Wenckebach)','Bloqueo auriculoventricular de segundo grado Mobitz II','Bloqueo auriculoventricular completo','Bloqueo auriculoventricular de primer grado'],
  correcta:1,diagnostico:'Bloqueo auriculoventricular de segundo grado Mobitz II',
  explicacion:'Ondas P regulares; los latidos conducidos tienen PR constante y, de pronto, una P no conduce sin alargamiento previo del PR. El QRS ancho con morfología de bloqueo de rama derecha indica enfermedad del sistema de conducción por debajo del haz de His.',
  hallazgos:[
   {t:'Ondas P regulares a 75 por minuto',leads:['ritmo']},
-  {t:'PR constante (0.20 s) en todos los latidos conducidos',leads:['ritmo','II']},
+  {t:'PR constante (0.20 segundos) en todos los latidos conducidos',leads:['ritmo','II']},
   {t:'Una onda P no conducida de forma súbita: conducción 4:3',leads:['ritmo']},
   {t:'QRS ancho con morfología de bloqueo de rama derecha: lesión infrahisiana',leads:['V1','I','V6']}],
- porque:['En el Mobitz I el PR se alarga latido a latido hasta que una P no conduce, y el PR que sigue a la pausa es el más corto. Aquí el PR no cambia.',null,'En el bloqueo completo ninguna P conduce: P y QRS van cada uno a su ritmo y el PR varía sin patrón.','En el primer grado todas las P conducen, solo que con PR mayor de 0.20 s.'],
- conducta:['Tiene indicación de marcapasos definitivo aun sin síntomas, por el alto riesgo de progresar a bloqueo completo.','Si se vuelve inestable: atropina 1 mg intravenosa cada 3 a 5 minutos hasta 3 mg (suele ser poco eficaz en bloqueo infrahisiano), marcapasos transcutáneo e infusión de dopamina (5 a 20 microgramos/kg/min) o adrenalina (2 a 10 microgramos/min).','Descarta causas reversibles: isquemia, hiperpotasemia y fármacos.'],
+ porque:['En el Mobitz I el PR se alarga latido a latido hasta que una P no conduce, y el PR que sigue a la pausa es el más corto. Aquí el PR no cambia.',null,'En el bloqueo completo ninguna P conduce: P y QRS van cada uno a su ritmo y el PR varía sin patrón.','En el primer grado todas las P conducen, solo que con PR mayor de 0.20 segundos.'],
+ conducta:['Tiene indicación de marcapasos definitivo aun sin síntomas, por el alto riesgo de progresar a bloqueo completo.','Si se vuelve inestable: atropina 1 miligramo intravenosa cada 3 a 5 minutos hasta 3 miligramos (suele ser poco eficaz en bloqueo infrahisiano), marcapasos transcutáneo e infusión de dopamina (5 a 20 microgramos por kilogramo por minuto) o adrenalina (2 a 10 microgramos por minuto).','Descarta causas reversibles: isquemia, hiperpotasemia y fármacos.'],
  perla:'Mobitz II, sobre todo con QRS ancho, es una lesión por debajo del nodo: necesita marcapasos.'},
 
 {id:'bavc',cfg:'bavc',titulo:'Síncope en un adulto mayor',
  vineta:'Hombre de 80 años traído por síncope al levantarse de la cama. Refiere fatiga intensa desde hace varios días. Está pálido y con piel fría.',
- signos:['Presión arterial 88/56 mmHg','Frecuencia cardiaca 37 por minuto','Saturación de oxígeno 93 %','Llenado capilar de 4 segundos'],
+ signos:['Presión arterial 88/56 milímetros de mercurio','Frecuencia cardiaca 37 por minuto','Saturación de oxígeno 93 %','Llenado capilar de 4 segundos'],
  opciones:['Bradicardia sinusal','Bloqueo auriculoventricular de segundo grado Mobitz II con conducción 2:1','Bloqueo auriculoventricular completo (tercer grado)','Ritmo idioventricular acelerado'],
  correcta:2,diagnostico:'Bloqueo auriculoventricular completo (tercer grado) con escape ventricular',
  explicacion:'Las ondas P marchan regulares a unos 80 por minuto y los QRS, anchos, van por su lado a 37 por minuto. No hay relación entre ellos (disociación auriculoventricular): ninguna P conduce y el ventrículo late con un ritmo de escape. Con hipotensión y mala perfusión, está inestable.',
@@ -295,22 +295,22 @@ const CASES=[
   {t:'PR completamente variable: algunas P caen dentro del QRS o de la onda T',leads:['II','ritmo']},
   {t:'QRS ancho: el escape nace en el ventrículo',leads:['V1','I']}],
  porque:['En la bradicardia sinusal cada QRS va precedido de una P con PR constante.','En el Mobitz II 2:1 hay exactamente dos P por cada QRS y el PR de los latidos conducidos es siempre el mismo.',null,'El ritmo idioventricular acelerado tiene una frecuencia de 40 a 110 por minuto, suele aparecer tras la reperfusión de un infarto y no se acompaña de P regulares más rápidas que los QRS.'],
- conducta:['Está inestable: marcapasos transcutáneo inmediato.','Mientras se prepara: atropina 1 mg intravenosa (poco eficaz con escape ventricular) e infusión de dopamina o adrenalina.','Después, marcapasos transvenoso temporal y, si no hay causa reversible, marcapasos definitivo.','Busca causas reversibles: infarto inferior, hiperpotasemia, betabloqueadores, calcioantagonistas y digoxina.'],
+ conducta:['Está inestable: marcapasos transcutáneo inmediato.','Mientras se prepara: atropina 1 miligramo intravenosa (poco eficaz con escape ventricular) e infusión de dopamina o adrenalina.','Después, marcapasos transvenoso temporal y, si no hay causa reversible, marcapasos definitivo.','Busca causas reversibles: infarto inferior, hiperpotasemia, betabloqueadores, calcioantagonistas y digoxina.'],
  perla:'En el bloqueo completo "las P van por su lado y los QRS por el suyo": mide los P–P y los R–R por separado; ambos son regulares, pero no guardan relación.'},
 
 {id:'tv',cfg:'tv',titulo:'Taquicardia en un paciente con infarto previo',
  vineta:'Hombre de 63 años con infarto de miocardio anterior hace 3 años. Acude por palpitaciones y mareo de 40 minutos de evolución. Está consciente, sin dolor torácico y sin datos de edema pulmonar.',
- signos:['Presión arterial 104/68 mmHg','Frecuencia cardiaca 170 por minuto, regular','Saturación de oxígeno 95 %','Ondas a cañón intermitentes en el pulso yugular'],
+ signos:['Presión arterial 104/68 milímetros de mercurio','Frecuencia cardiaca 170 por minuto, regular','Saturación de oxígeno 95 %','Ondas a cañón intermitentes en el pulso yugular'],
  opciones:['Taquicardia supraventricular con conducción aberrante','Taquicardia ventricular monomórfica sostenida','Flutter auricular con bloqueo de rama','Fibrilación auricular preexcitada'],
  correcta:1,diagnostico:'Taquicardia ventricular monomórfica sostenida',
  explicacion:'Taquicardia regular de QRS muy ancho con eje extremo (QRS positivo en aVR) y relación R/S menor de 1 en V6. Las ondas a cañón en el pulso yugular delatan disociación auriculoventricular: las aurículas laten por su cuenta. En un paciente con cicatriz de infarto, toda taquicardia de complejo ancho es ventricular hasta demostrar lo contrario.',
  hallazgos:[
-  {t:'Taquicardia regular de QRS muy ancho (alrededor de 0.17 s) a 170 por minuto',leads:['ritmo']},
+  {t:'Taquicardia regular de QRS muy ancho (alrededor de 0.17 segundos) a 170 por minuto',leads:['ritmo']},
   {t:'Eje extremo: QRS negativo en DI y aVF y positivo en aVR',leads:['I','aVF','aVR']},
   {t:'R dominante en V1 y relación R/S menor de 1 en V6',leads:['V1','V6']},
   {t:'Sin ondas P que precedan a los QRS; las ondas a cañón en la yugular indican disociación auriculoventricular',leads:['ritmo','II']}],
  porque:['La aberrancia reproduce una morfología típica de bloqueo de rama, con eje habitualmente normal y sin disociación auriculoventricular. El antecedente de infarto inclina fuertemente hacia origen ventricular.',null,'El flutter con bloqueo de rama suele ir a 150 por minuto y deja ver ondas F en la cara inferior.','La fibrilación auricular preexcitada es irregular, con QRS de anchura cambiante de un latido a otro.'],
- conducta:['Está estable: amiodarona 150 mg intravenosa en 10 minutos (se puede repetir), seguida de infusión de 1 mg/min durante 6 horas; la procainamida es alternativa.','Si se vuelve inestable o no responde: cardioversión eléctrica sincronizada.','No uses verapamilo ni diltiazem en una taquicardia de complejo ancho: pueden causar colapso hemodinámico.','Después: estudio de cardiopatía isquémica y valoración de desfibrilador automático implantable.'],
+ conducta:['Está estable: amiodarona 150 miligramos intravenosa en 10 minutos (se puede repetir), seguida de infusión de 1 miligramo por minuto durante 6 horas; la procainamida es alternativa.','Si se vuelve inestable o no responde: cardioversión eléctrica sincronizada.','No uses verapamilo ni diltiazem en una taquicardia de complejo ancho: pueden causar colapso hemodinámico.','Después: estudio de cardiopatía isquémica y valoración de desfibrilador automático implantable.'],
  perla:'Taquicardia de complejo ancho en un paciente con infarto previo: es taquicardia ventricular hasta demostrar lo contrario, aunque esté estable.'}
 ];
 
@@ -326,12 +326,12 @@ const LETTERS='ABCD';
    Pantallas
    ============================================================ */
 const WAVES=[
- {id:'P',name:'Onda P',color:'#0a84ff',r:[0.22,0.335],que:'Despolarización de las aurículas.',normal:'Duración menor de 0.12 s y amplitud menor de 2.5 mm. Positiva en DI, DII y aVF; negativa en aVR.',busca:'Que exista, que sea igual en todos los latidos y que cada P vaya seguida de un QRS.'},
- {id:'PR',name:'Intervalo PR',color:'#5e5ce6',r:[0.22,0.38],interval:true,que:'Del inicio de la P al inicio del QRS: el tiempo que tarda el impulso en cruzar aurículas, nodo auriculoventricular y sistema de His-Purkinje.',normal:'0.12 a 0.20 s (de 3 a 5 cuadritos).',busca:'Largo: bloqueos auriculoventriculares. Corto con onda delta: preexcitación.'},
- {id:'QRS',name:'Complejo QRS',color:'#ff375f',r:[0.378,0.472],que:'Despolarización de los ventrículos.',normal:'Menor de 0.12 s (lo habitual es 0.08 a 0.10 s).',busca:'Anchura, morfología en V1 y V6, voltaje y ondas Q patológicas.'},
+ {id:'P',name:'Onda P',color:'#0a84ff',r:[0.22,0.335],que:'Despolarización de las aurículas.',normal:'Duración menor de 0.12 segundos y amplitud menor de 2.5 milímetros. Positiva en DI, DII y aVF; negativa en aVR.',busca:'Que exista, que sea igual en todos los latidos y que cada P vaya seguida de un QRS.'},
+ {id:'PR',name:'Intervalo PR',color:'#5e5ce6',r:[0.22,0.38],interval:true,que:'Del inicio de la P al inicio del QRS: el tiempo que tarda el impulso en cruzar aurículas, nodo auriculoventricular y sistema de His-Purkinje.',normal:'0.12 a 0.20 segundos (de 3 a 5 cuadritos).',busca:'Largo: bloqueos auriculoventriculares. Corto con onda delta: preexcitación.'},
+ {id:'QRS',name:'Complejo QRS',color:'#ff375f',r:[0.378,0.472],que:'Despolarización de los ventrículos.',normal:'Menor de 0.12 segundos (lo habitual es 0.08 a 0.10 segundos).',busca:'Anchura, morfología en V1 y V6, voltaje y ondas Q patológicas.'},
  {id:'ST',name:'Segmento ST',color:'#ff9f0a',r:[0.472,0.55],que:'Del punto J (final del QRS) al inicio de la onda T: los ventrículos están completamente despolarizados.',normal:'Isoeléctrico, a la misma altura que el segmento PR.',busca:'Elevación o depresión: lesión, isquemia o pericarditis.'},
  {id:'T',name:'Onda T',color:'#30b0c7',r:[0.55,0.758],que:'Repolarización de los ventrículos.',normal:'Asimétrica (sube lento y baja rápido) y en el mismo sentido que el QRS. Positiva en DI, DII y de V3 a V6; negativa en aVR.',busca:'T picuda, invertida o aplanada.'},
- {id:'QT',name:'Intervalo QT',color:'#bf5af2',r:[0.378,0.758],interval:true,que:'Del inicio del QRS al final de la T: toda la actividad eléctrica de los ventrículos.',normal:'QT corregido menor de 0.45 s en hombres y de 0.46 s en mujeres.',busca:'Prolongado: riesgo de torsade de pointes.'}
+ {id:'QT',name:'Intervalo QT',color:'#bf5af2',r:[0.378,0.758],interval:true,que:'Del inicio del QRS al final de la T: toda la actividad eléctrica de los ventrículos.',normal:'QT corregido menor de 0.45 segundos en hombres y de 0.46 segundos en mujeres.',busca:'Prolongado: riesgo de torsade de pointes.'}
 ];
 
 const STEPS=[
@@ -357,22 +357,22 @@ const STEPS=[
   <div class="normal-box"><strong>Normal:</strong> entre −30° y +90°.</div>`},
 {n:4,id:'ppr',title:'Onda P e intervalo PR',q:'¿Las aurículas son normales y el impulso pasa bien a los ventrículos?',
  body:`<div class="grid2">
-  <div class="lcard"><h4>Onda P</h4><ul class="clean"><li>Normal: menor de 0.12 s y menor de 2.5 mm en DII; en V1 puede ser bifásica.</li><li>Crecimiento auricular derecho: P de 2.5 mm o más en DII ("P pulmonar").</li><li>Crecimiento auricular izquierdo: P de 0.12 s o más y mellada en DII ("P mitral"), con componente negativo terminal en V1 de al menos 1 mm de profundidad y 0.04 s de duración.</li></ul></div>
-  <div class="lcard"><h4>Intervalo PR</h4><ul class="clean"><li>Normal: 0.12 a 0.20 s.</li><li>Largo y constante: bloqueo de primer grado.</li><li>Se alarga hasta que falla un QRS: Mobitz I (Wenckebach).</li><li>Constante, con P que de pronto no conducen: Mobitz II.</li><li>P y QRS sin relación: bloqueo completo.</li><li>Corto con onda delta: preexcitación (Wolff-Parkinson-White).</li></ul></div></div>
+  <div class="lcard"><h4>Onda P</h4><ul class="clean"><li>Normal: menor de 0.12 segundos y menor de 2.5 milímetros en DII; en V1 puede ser bifásica.</li><li>Crecimiento auricular derecho: P de 2.5 milímetros o más en DII ("P pulmonar").</li><li>Crecimiento auricular izquierdo: P de 0.12 segundos o más y mellada en DII ("P mitral"), con componente negativo terminal en V1 de al menos 1 milímetro de profundidad y 0.04 segundos de duración.</li></ul></div>
+  <div class="lcard"><h4>Intervalo PR</h4><ul class="clean"><li>Normal: 0.12 a 0.20 segundos.</li><li>Largo y constante: bloqueo de primer grado.</li><li>Se alarga hasta que falla un QRS: Mobitz I (Wenckebach).</li><li>Constante, con P que de pronto no conducen: Mobitz II.</li><li>P y QRS sin relación: bloqueo completo.</li><li>Corto con onda delta: preexcitación (Wolff-Parkinson-White).</li></ul></div></div>
   <div class="lcard"><h4>Compara los bloqueos auriculoventriculares en DII</h4><div id="cmpPR"></div></div>`},
 {n:5,id:'qrs',title:'Complejo QRS',q:'¿Qué tan ancho es, qué forma tiene en V1 y V6, qué voltaje y hay ondas Q?',
  body:`<div class="grid2">
-  <div class="lcard"><h4>Anchura y bloqueos de rama</h4><ul class="clean"><li>Normal: menor de 0.12 s. Si mide 0.12 s o más, piensa en bloqueo de rama, ritmo ventricular, marcapasos, hiperpotasemia o preexcitación.</li><li>Bloqueo de rama derecha: rSR′ en V1 ("orejas de conejo") y S ancha en DI y V6.</li><li>Bloqueo de rama izquierda: QS o rS ancho en V1 y R ancha mellada, sin q septal, en DI, aVL y V6.</li></ul></div>
-  <div class="lcard"><h4>Voltaje y ondas Q</h4><ul class="clean"><li>Hipertrofia ventricular izquierda (Sokolow-Lyon): S en V1 más R en V5 o V6 de 35 mm o más.</li><li>Cornell: R en aVL más S en V3 mayor de 28 mm en hombres o de 20 mm en mujeres.</li><li>Q patológica: 0.03 s o más y 1 mm o más de profundidad en dos derivaciones contiguas, o complejo QS.</li><li>Progresión de R: crece de V1 a V6 y la transición (R igual a S) está en V3 o V4.</li></ul></div></div>
+  <div class="lcard"><h4>Anchura y bloqueos de rama</h4><ul class="clean"><li>Normal: menor de 0.12 segundos. Si mide 0.12 segundos o más, piensa en bloqueo de rama, ritmo ventricular, marcapasos, hiperpotasemia o preexcitación.</li><li>Bloqueo de rama derecha: rSR′ en V1 ("orejas de conejo") y S ancha en DI y V6.</li><li>Bloqueo de rama izquierda: QS o rS ancho en V1 y R ancha mellada, sin q septal, en DI, aVL y V6.</li></ul></div>
+  <div class="lcard"><h4>Voltaje y ondas Q</h4><ul class="clean"><li>Hipertrofia ventricular izquierda (Sokolow-Lyon): S en V1 más R en V5 o V6 de 35 milímetros o más.</li><li>Cornell: R en aVL más S en V3 mayor de 28 milímetros en hombres o de 20 milímetros en mujeres.</li><li>Q patológica: 0.03 segundos o más y 1 milímetro o más de profundidad en dos derivaciones contiguas, o complejo QS.</li><li>Progresión de R: crece de V1 a V6 y la transición (R igual a S) está en V3 o V4.</li></ul></div></div>
   <div class="lcard"><h4>Mira siempre V1 y V6</h4><div id="cmpQRS"></div></div>`},
 {n:6,id:'stt',title:'Segmento ST y onda T',q:'¿Hay lesión, isquemia o un trastorno de la repolarización?',
  body:`<div class="grid2">
-  <div class="lcard"><h4>Elevación significativa del ST</h4><p class="muted small">Cuarta definición universal del infarto, medida en el punto J.</p><ul class="clean"><li>1 mm o más en dos derivaciones contiguas.</li><li>En V2 y V3: 2 mm o más en hombres de 40 años o más; 2.5 mm o más en hombres menores de 40; 1.5 mm o más en mujeres.</li><li>Depresión horizontal o descendente de 0.5 mm o más en dos contiguas: isquemia.</li></ul></div>
+  <div class="lcard"><h4>Elevación significativa del ST</h4><p class="muted small">Cuarta definición universal del infarto, medida en el punto J.</p><ul class="clean"><li>1 milímetro o más en dos derivaciones contiguas.</li><li>En V2 y V3: 2 milímetros o más en hombres de 40 años o más; 2.5 milímetros o más en hombres menores de 40; 1.5 milímetros o más en mujeres.</li><li>Depresión horizontal o descendente de 0.5 milímetros o más en dos contiguas: isquemia.</li></ul></div>
   <div class="lcard"><h4>Reconoce el patrón</h4><ul class="clean"><li>Convexa, en un territorio y con imagen en espejo: infarto.</li><li>Cóncava, difusa y con PR deprimido: pericarditis.</li><li>T picudas, estrechas y simétricas: hiperpotasemia.</li><li>ST-T opuesto al QRS en bloqueo de rama o hipertrofia: cambio secundario esperado.</li><li>T normal: positiva en DI, DII y de V3 a V6, negativa en aVR, variable en DIII, aVL y V1.</li></ul></div></div>
   <div class="lcard"><h4>Compara las formas del ST y la T</h4><div id="cmpST"></div></div>`},
 {n:7,id:'qt',title:'Intervalo QT',q:'¿La repolarización dura lo que debe para esta frecuencia?',
  body:`<div class="grid2">
-  <div class="lcard"><h4>Cómo medirlo</h4><ul class="clean"><li>Del inicio del QRS al final de la onda T, de preferencia en DII o V5.</li><li>Corrígelo según la frecuencia. Bazett: QT ÷ raíz cuadrada del R–R (en segundos). Fridericia es más exacta con frecuencias altas.</li><li>Regla rápida: con frecuencia entre 60 y 100, el QT es normal si mide menos de la mitad del R–R.</li></ul><div class="normal-box"><strong>Normal:</strong> QT corregido menor de 0.45 s en hombres y de 0.46 s en mujeres. Mayor de 0.50 s: alto riesgo de torsade de pointes.</div></div>
+  <div class="lcard"><h4>Cómo medirlo</h4><ul class="clean"><li>Del inicio del QRS al final de la onda T, de preferencia en DII o V5.</li><li>Corrígelo según la frecuencia. Bazett: QT ÷ raíz cuadrada del R–R (en segundos). Fridericia es más exacta con frecuencias altas.</li><li>Regla rápida: con frecuencia entre 60 y 100, el QT es normal si mide menos de la mitad del R–R.</li></ul><div class="normal-box"><strong>Normal:</strong> QT corregido menor de 0.45 segundos en hombres y de 0.46 segundos en mujeres. Mayor de 0.50 segundos: alto riesgo de torsade de pointes.</div></div>
   <div class="lcard"><h4>Calculadora de QT corregido</h4><div class="calc"><label>QT medido (milisegundos)<input type="number" id="qtIn" value="400" min="200" max="700"></label><label>Frecuencia cardiaca (por minuto)<input type="number" id="hrIn" value="75" min="30" max="220"></label><label>Sexo<select id="sexIn"><option value="h">Hombre</option><option value="m">Mujer</option></select></label></div><div class="result" id="qtOut"></div></div></div>
   <div class="grid2" style="margin-top:18px"><div class="lcard"><h4>QT largo: causas que debes buscar</h4><ul class="clean"><li>Hipopotasemia, hipomagnesemia e hipocalcemia.</li><li>Fármacos: macrólidos, quinolonas, haloperidol, ondansetrón, amiodarona, antidepresivos tricíclicos.</li><li>Síndrome de QT largo congénito.</li><li>Bradicardia intensa e isquemia.</li></ul></div><div class="lcard"><h4>QT corto</h4><ul class="clean"><li>Hipercalcemia.</li><li>Efecto de la digoxina.</li><li>Síndrome de QT corto congénito (raro).</li></ul></div></div>`}
 ];
@@ -430,13 +430,13 @@ const STEP_INIT={
    $$('button',ctl).forEach(b=>b.classList.toggle('on',st[b.dataset.l]===+b.dataset.v));}
   $$('button',ctl).forEach(b=>b.onclick=()=>{st[b.dataset.l]=+b.dataset.v;upd();});upd();},
  ppr(){comparator('#cmpPR',[
-  {label:'Primer grado',cfg:'bav1',note:'PR constante de 0.30 s (más de 5 cuadritos). Todas las P conducen.'},
-  {label:'Mobitz I',cfg:'mobitz1',note:'El PR se alarga latido a latido (0.16, 0.25, 0.30 s) hasta que una P no conduce. Después de la pausa, el ciclo se repite.'},
-  {label:'Mobitz II',cfg:'mobitz2',note:'PR constante de 0.20 s y, de pronto, una P no conducida. QRS ancho por bloqueo de rama asociado.'},
+  {label:'Primer grado',cfg:'bav1',note:'PR constante de 0.30 segundos (más de 5 cuadritos). Todas las P conducen.'},
+  {label:'Mobitz I',cfg:'mobitz1',note:'El PR se alarga latido a latido (0.16, 0.25, 0.30 segundos) hasta que una P no conduce. Después de la pausa, el ciclo se repite.'},
+  {label:'Mobitz II',cfg:'mobitz2',note:'PR constante de 0.20 segundos y, de pronto, una P no conducida. QRS ancho por bloqueo de rama asociado.'},
   {label:'Completo',cfg:'bavc',note:'P a 80 por minuto y QRS anchos a 37 por minuto, sin ninguna relación entre ellos.'}]);},
  qrs(){comparator('#cmpQRS',[
-  {label:'Normal',cfg:'normal',leads:['V1','V6'],dur:3,note:'V1: r pequeña y S profunda (rS). V6: q septal pequeña y R alta (qR). QRS menor de 0.12 s.'},
-  {label:'Bloqueo de rama derecha',cfg:'brd',leads:['V1','V6'],dur:3,note:'V1: rSR′ con T invertida. V6: R seguida de S ancha y empastada. QRS de 0.12 s o más.'},
+  {label:'Normal',cfg:'normal',leads:['V1','V6'],dur:3,note:'V1: r pequeña y S profunda (rS). V6: q septal pequeña y R alta (qR). QRS menor de 0.12 segundos.'},
+  {label:'Bloqueo de rama derecha',cfg:'brd',leads:['V1','V6'],dur:3,note:'V1: rSR′ con T invertida. V6: R seguida de S ancha y empastada. QRS de 0.12 segundos o más.'},
   {label:'Bloqueo de rama izquierda',cfg:'bri',leads:['V1','V6'],dur:3,note:'V1: QS ancho y profundo con ST elevado. V6: R ancha y mellada sin q septal, con ST-T opuesto.'}]);},
  stt(){comparator('#cmpST',[
   {label:'Normal (DII)',cfg:'normal',leads:['II'],dur:3,note:'ST isoeléctrico y T asimétrica en el mismo sentido que el QRS.'},
@@ -457,14 +457,14 @@ function rPapel(){
  const W=60,H=40;
  const svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;border-radius:14px"><rect width="${W}" height="${H}" class="paper"/><rect width="${W}" height="${H}" fill="url(#g5)"/>
   <rect x="10" y="10" width="1" height="1" fill="rgba(10,132,255,.55)"/><path d="M10 9.2H11M11.8 10V11" stroke="#0a84ff" stroke-width=".2"/>
-  <text x="10.5" y="8.6" font-size="1.6" text-anchor="middle" fill="#0a84ff" font-weight="600">0.04 s</text><text x="12.4" y="10.9" font-size="1.6" fill="#0a84ff" font-weight="600">0.1 mV</text>
-  <rect x="25" y="5" width="5" height="5" fill="rgba(255,55,95,.18)" stroke="#ff375f" stroke-width=".25"/><text x="27.5" y="4.2" font-size="1.6" text-anchor="middle" fill="#ff375f" font-weight="600">0.20 s</text><text x="30.7" y="8" font-size="1.6" fill="#ff375f" font-weight="600">0.5 mV</text>
-  <path d="M40 30H42V20H47V30H55" fill="none" stroke="var(--trace)" stroke-width=".35"/><path d="M48.5 20V30" stroke="#bf5af2" stroke-width=".25" stroke-dasharray=".6 .4"/><text x="49.2" y="25.6" font-size="1.6" fill="#bf5af2" font-weight="600">10 mm = 1 mV</text>
-  <path d="M5 35H30" stroke="#30b0c7" stroke-width=".3"/><path d="M5 34.2V35.8M30 34.2V35.8" stroke="#30b0c7" stroke-width=".3"/><text x="17.5" y="38.3" font-size="1.6" text-anchor="middle" fill="#30b0c7" font-weight="600">25 mm = 1 segundo</text></svg>`;
+  <text x="10.5" y="8.6" font-size="1.6" text-anchor="middle" fill="#0a84ff" font-weight="600">0.04 segundos</text><text x="12.4" y="10.9" font-size="1.6" fill="#0a84ff" font-weight="600">0.1 milivoltios</text>
+  <rect x="25" y="5" width="5" height="5" fill="rgba(255,55,95,.18)" stroke="#ff375f" stroke-width=".25"/><text x="27.5" y="4.2" font-size="1.6" text-anchor="middle" fill="#ff375f" font-weight="600">0.20 segundos</text><text x="30.7" y="8" font-size="1.6" fill="#ff375f" font-weight="600">0.5 milivoltios</text>
+  <path d="M40 30H42V20H47V30H55" fill="none" stroke="var(--trace)" stroke-width=".35"/><path d="M48.5 20V30" stroke="#bf5af2" stroke-width=".25" stroke-dasharray=".6 .4"/><text x="49.2" y="25.6" font-size="1.6" fill="#bf5af2" font-weight="600">10 milímetros = 1 milivoltio</text>
+  <path d="M5 35H30" stroke="#30b0c7" stroke-width=".3"/><path d="M5 34.2V35.8M30 34.2V35.8" stroke="#30b0c7" stroke-width=".3"/><text x="17.5" y="38.3" font-size="1.6" text-anchor="middle" fill="#30b0c7" font-weight="600">25 milímetros = 1 segundo</text></svg>`;
  return`<div class="sec-head"><p class="eyebrow">Fundamentos</p><h2>El papel del electrocardiograma</h2><p class="lsub">Antes de medir cualquier cosa, confirma la velocidad y la calibración.</p></div>
  <div class="grid2"><div class="lcard">${svg}</div>
- <div class="lcard"><h4>Lo que vale cada cuadro</h4><ul class="clean"><li><b>Cuadrito (1 mm):</b> 0.04 s de ancho y 0.1 mV de alto.</li><li><b>Cuadro grande (5 mm):</b> 0.20 s de ancho y 0.5 mV de alto.</li><li><b>5 cuadros grandes</b> equivalen a 1 segundo.</li><li><b>Velocidad estándar:</b> 25 mm/s.</li><li><b>Calibración estándar:</b> 10 mm = 1 mV (el pulso cuadrado al inicio de cada fila).</li></ul>
- <div class="warn-box">Si la calibración está a la mitad (5 mm = 1 mV), todos los voltajes se ven a la mitad y puedes pasar por alto una hipertrofia.</div>
+ <div class="lcard"><h4>Lo que vale cada cuadro</h4><ul class="clean"><li><b>Cuadrito (1 milímetro):</b> 0.04 segundos de ancho y 0.1 milivoltios de alto.</li><li><b>Cuadro grande (5 milímetros):</b> 0.20 segundos de ancho y 0.5 milivoltios de alto.</li><li><b>5 cuadros grandes</b> equivalen a 1 segundo.</li><li><b>Velocidad estándar:</b> 25 milímetros por segundo.</li><li><b>Calibración estándar:</b> 10 milímetros = 1 milivoltio (el pulso cuadrado al inicio de cada fila).</li></ul>
+ <div class="warn-box">Si la calibración está a la mitad (5 milímetros = 1 milivoltio), todos los voltajes se ven a la mitad y puedes pasar por alto una hipertrofia.</div>
  <p class="muted small" style="margin-top:12px">Unidades usadas en este documento: s (segundos), mm (milímetros), mV (milivoltios), mmHg (milímetros de mercurio), mg (miligramos), mL (mililitros).</p></div></div>`;}
 
 const TERR=[
