@@ -243,12 +243,12 @@ function wMed(n){const ds=DOSIS[n]||[['otro','Administrar','Dosis según indicac
   <div class="via"><span>Vía</span><select>${di.v.map(v=>`<option>${v}</option>`).join('')}</select><button class="mb sugb">Usar la sugerida</button></div>
   <p class="dlvl g">Dentro del rango recomendado</p>
   <button class="mb row give" data-l="${n} · ${ttl}">Administrar</button>`:`<button class="mb row give" data-l="${n} · ${d[1]}">${k==='iot'?'Abrir vía aérea':'Realizar'}</button>`}</div>`}).join(''),`<button class="mb" id="mBack">Volver a la lista</button>`);
- $$('.dose').forEach(box=>{const k=box.dataset.k,di=doseInfo(k),inp=$('input',box),lv=$('.dlvl',box);
-  const upd=()=>{if(!inp||!lv)return;const v=parseFloat(inp.value),l=isNaN(v)?null:doseLevel(di,v);lv.className='dlvl '+(l?LVL_TX[l][0]:'');lv.textContent=l?LVL_TX[l][1]:'Escribe la cantidad'};
-  if(inp){inp.oninput=upd;$$('[data-st]',box).forEach(b=>b.onclick=()=>{const v=Math.max(0,(parseFloat(inp.value)||0)+(+b.dataset.st)*di.st);inp.value=fmtD(v);upd()});$('.sugb',box).onclick=()=>{inp.value=fmtD(di.sug);upd()};upd()}
+ $$('.dose').forEach(box=>{const k=box.dataset.k,di=doseInfo(k),inp=$('input',box),lv=$('.dlvl',box),vs=$('.via select',box),dv=()=>porVia(di,vs&&vs.value);
+  const upd=()=>{if(!inp||!lv)return;const v=parseFloat(inp.value),l=isNaN(v)?null:doseLevel(dv(),v);lv.className='dlvl '+(l?LVL_TX[l][0]:'');lv.textContent=l?LVL_TX[l][1]:'Escribe la cantidad'};
+  if(inp){inp.oninput=upd;$$('[data-st]',box).forEach(b=>b.onclick=()=>{const v=Math.max(0,(parseFloat(inp.value)||0)+(+b.dataset.st)*di.st);inp.value=fmtD(v);upd()});$('.sugb',box).onclick=()=>{inp.value=fmtD(dv().sug);upd()};if(di.vx)vs.onchange=()=>{const q=dv();inp.value=fmtD(q.sug);$('.sug b',box).textContent=fmtD(q.sug)+' '+q.u;upd()};upd()}
   const g=$('.give',box);g.onclick=()=>{if(g.dataset.inf!=null){wPump(+g.dataset.inf);return}if(k==='iot'){wVA();return}
    if(!di){closeWin();onMed(k,g.dataset.l,undefined,undefined,{n});return}
-   const amt=parseFloat(inp.value);if(!(amt>0)){toast('Escribe la cantidad',1600);return}const via=$('select',box).value,lvl=doseLevel(di,amt);
+   const amt=parseFloat(inp.value);if(!(amt>0)){toast('Escribe la cantidad',1600);return}const via=vs.value,lvl=doseLevel(porVia(di,via),amt);
    closeWin();onMed(k,n+' '+fmtD(amt)+' '+di.u+' · '+via.toLowerCase(),amt,lvl,{n,u:di.u,via})}});
  $('#mBack').onclick=wMeds}
 function wLog(){const ch=S.trend.length>=3?`<p class="grp">Evolución</p>${chartSVG()}`:'';
@@ -350,7 +350,7 @@ const DOSIS={
  'Metoprolol':[['meto','2.5 a 5 miligramos','2.5 a 5 miligramos intravenoso en 2 minutos; puede repetirse hasta 15 miligramos.']],
  'Dopamina':[['dopa','Infusión','5 a 20 microgramos por kilogramo por minuto, ajustando según la respuesta (bradicardia con compromiso hemodinámico).']],
  'Adrenalina en infusión':[['adrInf','Infusión','2 a 10 microgramos por minuto en la bradicardia con compromiso hemodinámico; en el niño, 0.1 a 1 microgramo por kilogramo por minuto.']],
- 'Norepinefrina':[['norepi','Infusión','0.1 a 0.5 microgramos por kilogramo por minuto para la hipotensión después del retorno de la circulación. Meta: presión sistólica de 90 o más y presión media de 65 o más.']],
+ 'Norepinefrina':[['norepi','Infusión','Choque séptico: iniciar con 0.05 a 0.15 microgramos por kilogramo por minuto y subir según la presión. Después del retorno de la circulación: 0.1 a 0.5. Meta: presión media de 65 o más; en la sepsis con 65 años o más, la guía de 2026 sugiere de 60 a 65.']],
  'Amiodarona en infusión':[['amioInf','Infusión','1 miligramo por minuto por 6 horas y luego 0.5 miligramos por minuto por 18 horas, después del bolo de 150 miligramos.']],
  'Lidocaína en infusión':[['lidoInf','Infusión','1 a 4 miligramos por minuto después del bolo.']],
  'Digoxina':[['digox','0.25 a 0.5 miligramos','0.25 a 0.5 miligramos intravenoso para control de frecuencia; su efecto tarda horas.']],
@@ -369,7 +369,7 @@ const DOSIS={
  'Fibrinolítico':[['fibrino','Según peso','Dosis según peso y protocolo institucional. En el paro por tromboembolia pulmonar masiva sospechada o confirmada.']],
  'Salbutamol':[['salbu','10 a 20 miligramos','10 a 20 miligramos nebulizado (hiperpotasemia).']],
  'Hidrocortisona':[['hidro','Según indicación','Dosis según indicación (anafilaxia, insuficiencia suprarrenal).']],
- 'Naloxona':[['nalox','0.4 a 2 miligramos','0.4 a 2 miligramos intravenoso; repetir según respuesta. No retrases la reanimación por darla.']],
+ 'Naloxona':[['nalox','0.4 a 2 miligramos','0.4 a 2 miligramos intravenoso o intramuscular, o 2 a 4 miligramos intranasal; repetir cada 2 a 3 minutos según respuesta. La meta es que respire bien, no que despierte por completo. No retrases la ventilación ni la reanimación por darla.']],
  'Flumazenil':[['fluma','0.2 miligramos','0.2 miligramos intravenoso; repetir hasta 1 miligramo.']],
  'Solución Hartmann':[['liq','Bolo de 500 mililitros','Bolo de 500 a 1000 mililitros.']],
  'Solución salina al 0.9 %':[['liq','Bolo de 500 mililitros','Bolo de 500 a 1000 mililitros.']],
@@ -843,7 +843,7 @@ const DS={
  fibrino:{u:'miligramos',a:[50,50,100,150],v:['Intravenosa'],st:5},
  salbu:{u:'miligramos',a:[10,10,20,40],v:['Nebulizada'],st:2.5},
  hidro:{u:'miligramos',a:[100,100,200,500],p:[2,1,2,5],pmax:100,v:['Intravenosa'],st:25},
- nalox:{u:'miligramos',a:[.4,.4,2,10],p:[.1,.01,.1,.3],pmax:2,v:['Intravenosa','Intramuscular','Intranasal'],st:.1},
+ nalox:{u:'miligramos',a:[.4,.4,2,10],p:[.1,.01,.1,.3],pmax:2,v:['Intravenosa','Intramuscular','Intranasal'],vx:{Intranasal:[2,2,4,10]},st:.1},
  fluma:{u:'miligramos',a:[.2,.2,1,3],p:[.01,.01,.01,.05],pmax:.2,v:['Intravenosa'],st:.1},
  liq:{u:'mililitros',a:[500,250,1000,3000],p:[20,10,20,60],v:VIV,st:50}
 };
@@ -869,7 +869,9 @@ function doseInfo(k){const d=DS[k];if(!d)return null;const ped=!!(S.ped&&d.p),ar
  if(ped&&d.pmax){sug=Math.min(sug,d.pmax);lo=Math.min(lo,d.pmax*.9);hi=Math.min(hi,d.pmax*1.05);tox=Math.max(tox,d.pmax*2)}
  if(ped&&d.pmin){sug=Math.max(sug,d.pmin);lo=Math.max(lo,d.pmin*.9);hi=Math.max(hi,d.pmin*1.1)}
  const st=ped||d.ak?(sug<.1?.01:sug<1?.05:sug<10?.5:sug<100?5:10):d.st;
- return{sug:+fmtD(sug),lo,hi,tox,u:ped&&d.up||d.u,v:d.v,st,ped,base:arr[0],kg:mul!==1}}
+ return{sug:+fmtD(sug),lo,hi,tox,u:ped&&d.up||d.u,v:d.v,vx:ped?null:d.vx,st,ped,base:arr[0],kg:mul!==1}}
+/* Algunas dosis cambian según la vía: la naloxona intranasal es mayor que la intravenosa */
+const porVia=(di,via)=>{const q=di&&di.vx&&di.vx[via];return q?{...di,sug:q[0],lo:q[1],hi:q[2],tox:q[3]}:di};
 function doseLevel(di,amt){if(!di)return null;if(amt>di.tox)return'toxica';if(amt>di.hi*1.02)return'alta';if(amt<di.lo*.98)return'baja';return'ok'}
 const LVL_TX={ok:['g','Dentro del rango recomendado'],baja:['y','Menor a la recomendada'],alta:['y','Mayor a la recomendada'],toxica:['r','Dosis tóxica']};
 
@@ -918,7 +920,7 @@ function dfxOff(ms=0){timers.push(setTimeout(()=>{const d=document.getElementByI
 const PUMPD=[
  {k:'adrInf',n:'Adrenalina',prep:'1 miligramo en 250 mililitros (4 microgramos por mililitro)',c:4,bag:250,u:'microgramos por minuto',r:[2,10,20],pu:'microgramos por kilogramo por minuto',pr:[.1,1,2]},
  {k:'dopa',n:'Dopamina',prep:'400 miligramos en 250 mililitros (1600 microgramos por mililitro)',c:1600,bag:250,u:'microgramos por kilogramo por minuto',kg:1,r:[5,20,25]},
- {k:'norepi',n:'Norepinefrina',prep:'4 miligramos en 250 mililitros (16 microgramos por mililitro)',c:16,bag:250,u:'microgramos por kilogramo por minuto',kg:1,r:[.1,.5,1],pr:[.1,2,3]},
+ {k:'norepi',n:'Norepinefrina',prep:'4 miligramos en 250 mililitros (16 microgramos por mililitro)',c:16,bag:250,u:'microgramos por kilogramo por minuto',kg:1,r:[.05,.5,1],pr:[.05,2,3]},
  {k:'amioInf',n:'Amiodarona',prep:'900 miligramos en 500 mililitros (1.8 miligramos por mililitro)',c:1.8,bag:500,u:'miligramos por minuto',r:[.5,1,2]},
  {k:'proca',n:'Procainamida',prep:'1 gramo en 250 mililitros (4 miligramos por mililitro)',c:4,bag:250,u:'miligramos por minuto',r:[20,50,60]},
  {k:'lidoInf',n:'Lidocaína',prep:'1 gramo en 250 mililitros (4 miligramos por mililitro)',c:4,bag:250,u:'miligramos por minuto',r:[1,4,5]},
@@ -1463,22 +1465,22 @@ function clearFx(){const c=document.getElementById('mClear');if(c){c.classList.r
 /* Medicamentos y procedimientos nuevos */
 Object.assign(DOSIS,{
  'Adrenalina intramuscular':[['adrIM','Anafilaxia: 0.5 miligramos en el muslo','0.01 miligramos por kilogramo en la cara anterolateral del muslo, máximo 0.5 miligramos en el adulto. Repetir cada 5 a 15 minutos si no mejora. Es el primer medicamento de la anafilaxia.']],
- 'Furosemida':[['furo','20 a 40 miligramos','20 a 40 miligramos intravenoso; más si ya la tomaba en casa. Para la congestión del edema pulmonar, junto con vasodilatador y presión positiva.']],
- 'Nitroglicerina en infusión':[['nitroInf','Infusión','Iniciar con 10 microgramos por minuto y subir según la presión, hasta 200. Evitar con presión sistólica menor de 90 o infarto del ventrículo derecho.']],
- 'Cloruro de potasio en infusión':[['kcl','Infusión: nunca en bolo','10 a 20 miliequivalentes por hora con monitor continuo, de preferencia por vía central cuando la solución es concentrada. Corrige también el magnesio.']],
+ 'Furosemida':[['furo','40 miligramos','40 miligramos intravenoso si no tomaba diurético; si ya lo tomaba, el doble de su dosis oral diaria. Para la congestión del edema pulmonar, junto con vasodilatador y presión positiva.']],
+ 'Nitroglicerina en infusión':[['nitroInf','Infusión','Iniciar con 10 a 20 microgramos por minuto y subir según la presión, hasta 200. En la insuficiencia cardiaca aguda se considera con presión sistólica mayor de 110. Contraindicada con sistólica menor de 90 o infarto del ventrículo derecho.']],
+ 'Cloruro de potasio en infusión':[['kcl','Infusión: nunca en bolo','10 a 20 miliequivalentes por hora con monitor continuo, de preferencia por vía central cuando la solución es concentrada. Con potasio menor de 2 y cambios en el electrocardiograma o parálisis puede llegar a 40 por hora, con mucha cautela. Con potasio mayor de 2.5 no pases de 10 por hora. Corrige también el magnesio.']],
  'Concentrado eritrocitario':[['ce','2 unidades','2 unidades en la hemorragia grave con choque, junto con el control del sangrado. En el niño, 10 mililitros por kilogramo.']],
  'Antibiótico de amplio espectro':[['abx','Primera dosis según el foco','En el choque séptico, de inmediato y de preferencia en la primera hora, después de tomar cultivos si eso no lo retrasa.']],
- 'Descompresión con aguja':[['desc','Neumotórax a tensión','Aguja larga en el segundo espacio intercostal, línea medioclavicular, o en el quinto espacio, línea axilar media. Es clínico: no esperes la radiografía. Después, sonda pleural.']],
+ 'Descompresión con aguja':[['desc','Neumotórax a tensión','Aguja larga, de unos 7 centímetros, en el segundo espacio intercostal, línea medioclavicular, o en el quinto espacio, línea axilar media. En el lado izquierdo prefiere el segundo espacio, por el riesgo de lesionar el corazón. Es clínico: no esperes la radiografía. Después, sonda pleural.']],
  'Recalentamiento activo':[['recal','Hipotermia','Retirar la ropa mojada, aire caliente forzado y soluciones tibias. Con menos de 28 grados, inestabilidad o paro, considera soporte extracorpóreo. Mueve al paciente con suavidad.']]
 });
 Object.assign(DS,{
  adrIM:{u:'miligramos',a:[.5,.3,.5,1],p:[.01,.008,.012,.03],pmax:.3,v:['Intramuscular en el muslo'],st:.1},
- furo:{u:'miligramos',a:[40,20,80,250],p:[1,.5,1,4],pmax:40,v:['Intravenosa'],st:10},
+ furo:{u:'miligramos',a:[40,40,80,250],p:[1,.5,1,4],pmax:40,v:['Intravenosa'],st:10},
  ce:{u:'unidades',up:'mililitros',a:[2,1,4,10],p:[10,8,15,30],v:['Intravenosa'],st:1}
 });
 Object.assign(PED_TXT,{adrIM:'0.01 miligramos por kilogramo en el muslo, máximo 0.3 miligramos antes de la pubertad. Repetir cada 5 a 15 minutos.',furo:'1 miligramo por kilogramo.',ce:'10 mililitros por kilogramo.'});
 PUMPD.push({k:'nitroInf',n:'Nitroglicerina',prep:'50 miligramos en 250 mililitros (200 microgramos por mililitro)',c:200,bag:250,u:'microgramos por minuto',r:[10,200,400]},
- {k:'kcl',n:'Cloruro de potasio',prep:'40 miliequivalentes en 500 mililitros (0.08 miliequivalentes por mililitro)',c:.08,bag:500,u:'miliequivalentes por hora',h:1,r:[10,20,40]});
+ {k:'kcl',n:'Cloruro de potasio',prep:'40 miliequivalentes en 500 mililitros (0.08 miliequivalentes por mililitro)',c:.08,bag:500,u:'miliequivalentes por hora',h:1,r:[10,40,40]});
 Object.assign(INF,{nitroInf:10,kcl:11});
 {const g=n=>MEDS.find(x=>x[0]===n)[1];g('Infusiones (bomba)').push('Nitroglicerina en infusión','Cloruro de potasio en infusión');g('Otros').unshift('Adrenalina intramuscular','Furosemida','Concentrado eritrocitario','Antibiótico de amplio espectro')}
 
@@ -1535,7 +1537,7 @@ const ESC17=[
    alTerminar('Saturación de 92 % o más y sistólica menor de 170 al terminar',15,()=>(S.v.sat||0)>=92&&(S.v.pas||0)<170)],
   fin:()=>!!(S.sc&&S.sc.ok)},
  {id:'sepsis',t:'Choque séptico',d:'Antibiótico temprano, cristaloides y norepinefrina para una presión media de 65.',
-  pac:'Hombre de 66 años con diabetes. Fiebre, escalofríos y ardor al orinar de 3 días; hoy está confuso y con la piel marmórea. Temperatura de 39.3 grados. Presión de 76 sobre 40, saturación de 92 %.',
+  pac:'Hombre de 56 años con diabetes. Fiebre, escalofríos y ardor al orinar de 3 días; hoy está confuso y con la piel marmórea. Temperatura de 39.3 grados. Presión de 76 sobre 40, saturación de 92 %.',
   causa:['acidosis','hipovolemia'],pistas:{acidosis:'Lactato alto por mala perfusión: mejora al tratar la infección y la presión.',hipovolemia:'Vasodilatación y fuga capilar: necesita cristaloides y después vasopresor.',tep:'Fiebre con foco urinario; ultrasonido sin dilatación del ventrículo derecho.'},
   labs:{gaso:{ph:7.28,pco2:29,po2:74,hco3:14,lac:5.2},bh:{leu:21.4,hb:12.9,pl:128},gluc:{g:246}},
   x:{ini:vit(126,76,40,92,28,28,39.3),bien:vit(96,112,64,96,36,20,38.2),mal:vit(146,46,22,78,20,34,39.8),tm:330,tb:100,paro:'Actividad eléctrica sin pulso',
@@ -1572,7 +1574,7 @@ const ESC17=[
   items:[['Electrocardiograma de 12 derivaciones',10,()=>!!first('doce')],
    ['Electrolitos séricos',15,()=>S.ev.some(e=>e.k==='labreq'&&e.k2==='elec')],
    ['Identificar la causa: hipopotasemia',10,()=>causaOk()],
-   ['Cloruro de potasio en infusión a 10 a 20 miliequivalentes por hora',30,()=>medT(['kcl'])!=null],
+   ['Cloruro de potasio en infusión a 10 a 20 miliequivalentes por hora (hasta 40 con vigilancia estrecha)',30,()=>medT(['kcl'])!=null],
    ['Sulfato de magnesio',15,()=>medT(['mg'],1)!=null],
    ['Sin insulina, salbutamol ni bicarbonato: bajan más el potasio',10,()=>medT(['insul','salbu','bicar'],1)==null],
    ['Evitar la arritmia ventricular',10,()=>S.sc.paroAt==null]],
@@ -1628,13 +1630,13 @@ const ESC17=[
    ['Sin atropina ni marcapasos antes de recalentar',10,()=>{const r=medT(['recal'],1),a=medT(['atrop'],1),p=first('pace_on');return(a==null||(r!=null&&a>=r))&&(!p||(r!=null&&p.t>=r))}],
    alTerminar('Temperatura de 32 grados o más al terminar',20,()=>(S.v.temp||0)>=32)],
   fin:()=>!!(S.sc&&S.sc.ok)},
- {id:'p_ahog',ped:true,peso:16,t:'Niña en paro por ahogamiento',d:'Pediátrico, 16 kilogramos: el paro es por hipoxia, la ventilación es parte del tratamiento.',
+ {id:'p_ahog',ped:true,peso:16,t:'Niña en paro por ahogamiento',d:'Pediátrico, 16 kilogramos: el paro es por hipoxia. Puedes empezar por las ventilaciones, sin retrasar las compresiones.',
   pac:'Niña de 4 años y 16 kilogramos rescatada de una alberca. No responde, no respira y no tiene pulso. Su papá le dio respiraciones en el camino.',
   causa:['hipoxia'],pistas:{hipoxia:'Inmersión en la alberca: el paro es por falta de oxígeno. Sin ventilación no regresa el pulso.',hipotermia:'Temperatura de 34.6 grados.',potasio:'Electrolitos normales.'},
   labs:{gaso:()=>ventila()?{ph:7.18,pco2:48,po2:84,lac:7.1}:{ph:6.98,pco2:82,po2:34,lac:9.4},gluc:{g:168}},
   x:{ini:vit(118,84,48,86,52,20,34.6),bien:vit(122,96,58,97,40,24,35.4),mal:vit(60,50,28,60,70,4,34.4),tm:150,tb:50,paro:'Asistolia',cura:()=>ventila()?1:0},
   start(){S.sc.ext={n:'Taquicardia sinusal',def:D_('taqui_sinusal'),p:{rate:122},v:{...this.x.ini},pulso:.85};S.sc.x=1;S.sc.paroAt=0;goTo('Asistolia',null,null,true)},
-  items:[['Iniciar compresiones en los primeros 10 segundos',15,()=>{const e=first('cpr');return e&&e.t<=10}],
+  items:[['Iniciar en los primeros 10 segundos, con ventilaciones o con compresiones, y comprimir antes de 30 segundos',15,()=>{const c=first('cpr'),v=first('vent');return!!c&&c.t<=30&&(c.t<=10||!!v&&v.t<=10)}],
    ['Ventilar con oxígeno en el primer minuto',30,()=>{const e=first('vent');return e&&e.t<=65}],
    ['Adrenalina 0.01 miligramos por kilogramo (0.16 miligramos) en los primeros 5 minutos',20,()=>{const t=medT(['adr1']);return t!=null&&t<=300}],
    ['No desfibrilar la asistolia',10,()=>!first('shock')],
@@ -1702,6 +1704,7 @@ function v17Med(key,n,pl,flash){const E=casoConX(),id=S.sc&&!S.sc.done&&S.sc.id;
  case'furo':if((S.v.pas||120)<90&&!pl){peor(.3,'Furosemida con hipotensión: baja más la presión');if(!E)bp(-15);return true}if(id!=='eap'&&!E)bp(-5);if(id==='hipok')peor(.3,'La furosemida hace perder más potasio');return true;
  case'ce':if(id!=='hipov'&&!pl)ev('aviso',{m:'Transfusión sin hemorragia ni anemia que la justifique'});if(!E)bp(6);return true;
  case'abx':if(id!=='sepsis')ev('aviso',{m:'Antibiótico sin foco infeccioso evidente'});return true}
+ if(pl&&id==='hipot'&&(key==='adr1'||key==='amio300')&&(S.v.temp||36)<30)ev('aviso',{m:'Con menos de 30 grados puede diferirse la '+(key==='adr1'?'adrenalina':'amiodarona')+' hasta recalentar'});
  if(!E||pl)return false;
  if(id==='hipok'&&['insul','salbu','bicar'].includes(key)){peor(.4,'Mete más potasio a la célula: empeora la hipopotasemia');return true}
  if(id==='eap'&&key==='liq'){peor(.35,'Más volumen en el edema pulmonar empeora la congestión');return true}
@@ -1719,7 +1722,8 @@ function v17Med(key,n,pl,flash){const E=casoConX(),id=S.sc&&!S.sc.done&&S.sc.id;
  case'calcio':case'calcioCl':case'bicar':case'insul':case'salbu':case'nalox':case'gluc':case'gluc50':return true}
  return false}
 function inf17(k){const id=S.sc&&!S.sc.done&&S.sc.id;
- if(k==='nitroInf'){const rv=S.extra&&S.extra.def.id==='iam_inf';if(rv||(S.v.pas||120)<90&&!pulseless()){err('Nitroglicerina contraindicada: '+(rv?'infarto del ventrículo derecho, depende de la precarga':'presión sistólica menor de 90'));bp(-25);peor(.3)}}
+ if(k==='nitroInf'){const rv=S.extra&&S.extra.def.id==='iam_inf';if(rv||(S.v.pas||120)<90&&!pulseless()){err('Nitroglicerina contraindicada: '+(rv?'infarto del ventrículo derecho, depende de la precarga':'presión sistólica menor de 90'));bp(-25);peor(.3)}
+  else if((S.v.pas||120)<=110&&!pulseless())ev('aviso',{m:'Nitroglicerina con presión sistólica de 110 o menos: riesgo de hipotensión'})}
  if(k==='kcl'&&(id==='hk'||(S.extra&&S.extra.def.id==='hiperk'))){err('Potasio en un paciente con hiperpotasemia');S.kReal=Math.min(9.4,(S.kReal||7)+.6)}
  else if(k==='kcl'&&id!=='hipok')ev('aviso',{m:'Cloruro de potasio sin hipopotasemia documentada'})}
 
