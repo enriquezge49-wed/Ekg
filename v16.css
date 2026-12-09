@@ -1,0 +1,149 @@
+/* EKG · versión 1.6 */
+.hero16 .hero-txt h1 .nom16{white-space:nowrap}
+.nom-ask{display:inline-flex;align-items:center;gap:7px;margin-top:14px;min-height:40px;padding:8px 16px;border-radius:980px;color:var(--blue);font:inherit;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--blue) 9%,transparent);transition:transform .25s var(--spring)}
+.nom-ask:active{transform:scale(.96)}
+.v16-in{width:100%;min-height:48px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--solid) 92%,transparent);color:var(--ink);font:inherit;font-size:17px;margin-top:12px}
+.v16-in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent)}
+.v16-buscar{position:relative;margin-top:6px}.v16-buscar>svg{position:absolute;left:14px;top:26px;color:var(--ink2)}.v16-buscar .v16-in{padding-left:42px}
+
+/* Dos paneles: clima y frase del día */
+.duo16{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:clamp(12px,1.6vw,18px);align-items:stretch;min-height:clamp(250px,24vw,330px)}
+.duo-sep{display:block;width:1px;background:linear-gradient(transparent,color-mix(in srgb,var(--ink2) 45%,transparent) 20%,color-mix(in srgb,var(--ink2) 45%,transparent) 80%,transparent)}
+@media(max-width:560px){.duo16{grid-template-columns:1fr;grid-template-rows:auto auto auto}.duo-sep{width:auto;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink2) 45%,transparent) 20%,color-mix(in srgb,var(--ink2) 45%,transparent) 80%,transparent)}.wx,.fr16{min-height:220px}}
+
+/* Clima */
+.wx{position:relative;overflow:hidden;border-radius:28px;padding:22px 22px 18px;color:#fff;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;isolation:isolate;
+ box-shadow:0 20px 50px rgba(10,30,90,.22),inset 0 0 0 1px rgba(255,255,255,.14);transition:transform .35s var(--spring),background .8s;display:flex}
+.wx:active{transform:scale(.98)}
+.wx-tx{position:relative;z-index:2;display:flex;flex-direction:column;min-width:0;width:100%}
+.wx-lug{display:flex;align-items:center;gap:6px;margin:0;font-size:clamp(15px,1.4vw,18px);font-weight:600;letter-spacing:-.01em;text-shadow:0 1px 3px rgba(0,30,80,.35),0 0 14px rgba(0,30,80,.25)}
+.wx-c,.wx-mm,.wx-pie{text-shadow:0 1px 3px rgba(0,30,80,.28)}
+.wx-lug span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wx-lug svg{flex:none;opacity:.9}
+.wx-t{margin:2px 0 0;font-size:clamp(60px,7vw,96px);font-weight:200;line-height:1;letter-spacing:-.04em;text-shadow:0 2px 14px rgba(0,0,0,.12)}
+.wx-t0{opacity:.6}
+.wx-c{margin:6px 0 0;font-size:clamp(15px,1.35vw,17px);font-weight:500;opacity:.95}
+.wx-mm{margin:4px 0 0;font-size:clamp(15px,1.35vw,17px);font-weight:500}
+.wx-pie{margin:auto 0 0;padding-top:12px;font-size:12.5px;opacity:.72}
+.wx-acc{align-self:flex-start;margin-top:12px;padding:8px 14px;border-radius:980px;background:rgba(255,255,255,.22);font-size:14px;font-weight:600;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.wx.busy .wx-t{animation:wxBusy 1.2s ease-in-out infinite}
+@keyframes wxBusy{50%{opacity:.45}}
+.wx-capas{position:absolute;inset:0;z-index:1;pointer-events:none}
+.wx-capas i{position:absolute;display:block}
+/* cielos */
+.wx.sky-clear.dia{background:linear-gradient(180deg,#2a74d6 0%,#4c95e6 55%,#7cb6f0 100%)}
+.wx.sky-clear.noche{background:linear-gradient(180deg,#071330 0%,#13285a 60%,#22397a 100%)}
+.wx.sky-partly.dia{background:linear-gradient(180deg,#3279cf 0%,#5f9bdc 60%,#98bfe8 100%)}
+.wx.sky-partly.noche{background:linear-gradient(180deg,#0d1b3d 0%,#1f3263 100%)}
+.wx.sky-cloudy.dia{background:linear-gradient(180deg,#5d7896 0%,#7f97b1 60%,#a6b6c8 100%)}
+.wx.sky-cloudy.noche{background:linear-gradient(180deg,#1a2436 0%,#2f3c52 100%)}
+.wx.sky-fog.dia{background:linear-gradient(180deg,#7a8794 0%,#a3aeb9 100%)}
+.wx.sky-fog.noche{background:linear-gradient(180deg,#262d36 0%,#424b56 100%)}
+.wx.sky-rain.dia{background:linear-gradient(180deg,#45596f 0%,#647a91 60%,#8396aa 100%)}
+.wx.sky-rain.noche{background:linear-gradient(180deg,#121a26 0%,#28364a 100%)}
+.wx.sky-snow.dia{background:linear-gradient(180deg,#6f87a3 0%,#9fb3c9 100%)}
+.wx.sky-snow.noche{background:linear-gradient(180deg,#1d2638 0%,#3a4860 100%)}
+.wx.sky-storm{background:linear-gradient(180deg,#1e2530 0%,#384354 100%)}
+/* sol, luna y estrellas */
+.wx-sol{right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,244,200,.95) 0 18%,rgba(255,225,140,.55) 30%,rgba(255,210,120,0) 68%);animation:wxSol 6s ease-in-out infinite}
+@keyframes wxSol{50%{transform:scale(1.12);opacity:.85}}
+.wx-luna{right:26px;top:22px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 36% 36%,#fffdf2,#e9e6d4 60%,#cfcbb5);box-shadow:0 0 30px 8px rgba(255,250,220,.25);animation:wxLuna 8s ease-in-out infinite}
+@keyframes wxLuna{50%{box-shadow:0 0 40px 14px rgba(255,250,220,.32)}}
+.wx-estrellas{inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 30% 60%,#fff,transparent),radial-gradient(1.2px 1.2px at 52% 18%,#fff,transparent),radial-gradient(1px 1px at 66% 44%,#fff,transparent),radial-gradient(1.5px 1.5px at 84% 72%,#fff,transparent),radial-gradient(1px 1px at 22% 86%,#fff,transparent),radial-gradient(1.2px 1.2px at 44% 78%,#fff,transparent);animation:wxTw 3.4s ease-in-out infinite}
+.wx-estrellas.e2{background-image:radial-gradient(1.2px 1.2px at 8% 52%,#fff,transparent),radial-gradient(1px 1px at 38% 34%,#fff,transparent),radial-gradient(1.4px 1.4px at 58% 64%,#fff,transparent),radial-gradient(1px 1px at 76% 26%,#fff,transparent),radial-gradient(1.1px 1.1px at 92% 48%,#fff,transparent);animation-delay:-1.7s}
+@keyframes wxTw{0%,100%{opacity:.9}50%{opacity:.3}}
+/* nubes */
+.wx-nube{width:170px;height:56px;border-radius:60px;background:rgba(255,255,255,.42);filter:blur(2px);top:58%;left:-30px;animation:wxNube 26s linear infinite}
+.wx-nube::before,.wx-nube::after{content:"";position:absolute;border-radius:50%;background:inherit}
+.wx-nube::before{width:80px;height:80px;left:26px;top:-38px}.wx-nube::after{width:60px;height:60px;left:86px;top:-26px}
+.wx-nube.n2{top:78%;left:40%;transform:scale(.8);opacity:.7;animation-duration:34s;animation-delay:-12s}
+.wx-nube.n3{top:40%;left:58%;transform:scale(1.1);opacity:.55;animation-duration:40s;animation-delay:-22s}
+.noche .wx-nube{background:rgba(160,175,205,.32)}
+.sky-cloudy .wx-nube,.sky-rain .wx-nube,.sky-storm .wx-nube,.sky-snow .wx-nube{background:rgba(235,240,248,.42)}
+.noche.sky-cloudy .wx-nube,.noche.sky-rain .wx-nube,.sky-storm .wx-nube{background:rgba(120,135,160,.4)}
+@keyframes wxNube{from{translate:-40% 0}to{translate:130% 0}}
+.wx-niebla{left:-10%;right:-10%;height:46px;top:45%;border-radius:40px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);filter:blur(6px);animation:wxNiebla 14s ease-in-out infinite alternate}
+.wx-niebla.f2{top:70%;animation-duration:19s;opacity:.7}
+@keyframes wxNiebla{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.wx-lluvia{inset:-20px 0 0;background-image:linear-gradient(105deg,transparent 46%,rgba(220,235,255,.55) 49%,transparent 52%);background-size:22px 46px;animation:wxLl .55s linear infinite;opacity:.75}
+.wx-lluvia.l2{background-size:31px 62px;animation-duration:.8s;opacity:.45}
+@keyframes wxLl{from{background-position:0 0}to{background-position:-10px 46px}}
+.wx-nieve{inset:0;background-image:radial-gradient(2.2px 2.2px at 10% 20%,#fff,transparent),radial-gradient(1.8px 1.8px at 40% 50%,#fff,transparent),radial-gradient(2.4px 2.4px at 70% 30%,#fff,transparent),radial-gradient(1.6px 1.6px at 85% 70%,#fff,transparent),radial-gradient(2px 2px at 25% 80%,#fff,transparent);background-size:140px 140px;animation:wxNv 6s linear infinite}
+.wx-nieve.s2{background-size:90px 90px;animation-duration:9s;opacity:.7}
+@keyframes wxNv{from{background-position:0 0}to{background-position:20px 140px}}
+.wx-rayo{inset:0;background:rgba(255,255,255,.0);animation:wxRayo 7s infinite}
+@keyframes wxRayo{0%,90%,94%,100%{background:rgba(255,255,255,0)}91%,93%{background:rgba(255,255,255,.35)}}
+
+/* Frase del día */
+.fr16{position:relative;overflow:hidden;border-radius:28px;padding:22px 22px 16px;display:flex;flex-direction:column;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--solid) 92%,transparent),color-mix(in srgb,var(--solid) 70%,transparent));-webkit-backdrop-filter:saturate(170%) blur(18px);backdrop-filter:saturate(170%) blur(18px);
+ box-shadow:0 20px 50px rgba(10,30,90,.10),inset 0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent);transition:transform .35s var(--spring)}
+.fr16:active{transform:scale(.98)}
+.fr16::before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--blue) 16%,transparent),transparent 70%);pointer-events:none}
+.fr16-eb{display:flex;align-items:center;gap:7px;margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.fr16-eb svg{fill:#ff375f;animation:fr16Lat 1.1s ease-in-out infinite}
+@keyframes fr16Lat{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.22)}28%{transform:scale(1.08)}}
+.fr16 blockquote{margin:auto 0;padding:14px 0 6px;font-size:clamp(21px,2.3vw,30px);line-height:1.2;font-weight:600;letter-spacing:-.02em;color:var(--ink);text-wrap:balance;transition:opacity .23s,transform .23s,filter .23s}
+.fr16 blockquote.out{opacity:0;transform:translateY(8px);filter:blur(4px)}
+.fr16-ecg{display:block;width:100%;height:30px;margin-top:4px}
+.fr16-ecg path{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;vector-effect:non-scaling-stroke}
+.fr16-ecg path.draw{animation:fr16Draw 1.4s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes fr16Draw{to{stroke-dashoffset:0}}
+.fr16-pie{display:flex;justify-content:space-between;gap:10px;margin:8px 0 0;font-size:12.5px;color:var(--ink2)}
+
+/* Ritmo del día a todo lo ancho */
+.rdd-row.rdd16{grid-template-columns:1fr}
+
+/* Tarjeta de Aprender: solo la onda */
+.onda16 path{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.onda16 .o16-base{stroke:color-mix(in srgb,#0071e3 16%,transparent)}
+.onda16 .o16-l{stroke-dasharray:.34 .66;animation:o16 2.4s linear infinite;filter:drop-shadow(0 0 5px rgba(0,113,227,.45))}
+@keyframes o16{from{stroke-dashoffset:.34}to{stroke-dashoffset:-.66}}
+.onda16 .o16-d{fill:#fff;stroke:#0071e3;stroke-width:2.4;filter:drop-shadow(0 0 6px rgba(0,113,227,.8))}
+
+/* Aprender: corazón anatómico */
+.apr16{align-items:center}
+.anat{margin:0;flex:none;width:clamp(210px,30vw,340px);position:relative;border-radius:28px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;
+ background:radial-gradient(90% 80% at 50% 40%,#16295a,#070f26 75%);box-shadow:0 22px 50px rgba(8,20,60,.28),inset 0 0 0 1px rgba(140,180,255,.14);transition:transform .35s var(--spring)}
+.anat:active{transform:scale(.985)}
+.anat-svg{display:block;width:100%;height:auto}
+.anat figcaption{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:12px;font-weight:600;color:rgba(220,232,255,.75);letter-spacing:.01em;pointer-events:none}
+.an-cor{transform-origin:215px 260px;animation:anLat var(--hT,1s) infinite}
+@keyframes anLat{0%,32%{transform:scale(1)}40%{transform:scale(.968)}52%{transform:scale(.985)}70%,100%{transform:scale(1)}}
+.an-vasos{transform-origin:220px 120px;animation:anVas var(--hT,1s) infinite}
+@keyframes anVas{0%,34%{transform:scale(1)}44%{transform:scale(1.012)}70%,100%{transform:scale(1)}}
+.an-ad{animation:anAd var(--hT,1s) infinite}
+@keyframes anAd{0%,4%{filter:none}10%{filter:brightness(1.18)}22%,100%{filter:none}}
+.an-vd{animation:anVd var(--hT,1s) infinite}
+@keyframes anVd{0%,30%{filter:none}38%{filter:brightness(1.16)}55%,100%{filter:none}}
+.cs path{stroke:#ffd36b;stroke-width:2.6;opacity:.35}
+.cs-at,.cs-hv,.cs-rr,.cs-pk{stroke-dasharray:1;stroke-dashoffset:1}
+.cs path.cs-at{animation:csAt var(--hT,1s) linear infinite}
+.cs path.cs-hv{animation:csHv var(--hT,1s) linear infinite}
+.cs path.cs-rr{animation:csRr var(--hT,1s) linear infinite}
+.cs path.cs-pk{stroke-width:1.8;animation:csPk var(--hT,1s) linear infinite}
+@keyframes csAt{0%{stroke-dashoffset:1;opacity:1}14%{stroke-dashoffset:0;opacity:1}40%{stroke-dashoffset:0;opacity:.35}100%{stroke-dashoffset:0;opacity:.35}}
+@keyframes csHv{0%,16%{stroke-dashoffset:1;opacity:1}26%{stroke-dashoffset:0;opacity:1}50%,100%{stroke-dashoffset:0;opacity:.35}}
+@keyframes csRr{0%,25%{stroke-dashoffset:1;opacity:1}33%{stroke-dashoffset:0;opacity:1}56%,100%{stroke-dashoffset:0;opacity:.35}}
+@keyframes csPk{0%,31%{stroke-dashoffset:1;opacity:1}38%{stroke-dashoffset:0;opacity:1}60%,100%{stroke-dashoffset:0;opacity:.35}}
+.cs-sa,.cs-av{fill:#ffe39a;stroke:none}
+.cs-sa{animation:csSa var(--hT,1s) infinite;transform-box:fill-box;transform-origin:center}
+@keyframes csSa{0%{transform:scale(1.8);opacity:1}10%{transform:scale(1);opacity:.85}100%{transform:scale(1);opacity:.55}}
+.cs-av{animation:csAv var(--hT,1s) infinite;transform-box:fill-box;transform-origin:center}
+@keyframes csAv{0%,12%{transform:scale(1);opacity:.55}16%,24%{transform:scale(1.6);opacity:1}34%,100%{transform:scale(1);opacity:.55}}
+.an-lab{opacity:0;transition:opacity .35s;pointer-events:none}
+.anat.lab .an-lab{opacity:1}
+.an-lab path{stroke:rgba(230,240,255,.55);stroke-width:1;fill:none}
+.an-lab circle{fill:#fff}
+.an-lab text{fill:#eef4ff;paint-order:stroke;stroke:#08122c;stroke-width:3px}
+.an-lab2 text{fill:#b9c9ee;font-weight:500}
+.anat.lab .an-cor{opacity:.92}
+@media(max-width:600px){.anat{width:46vw;max-width:220px;border-radius:22px}.anat figcaption{font-size:10.5px;bottom:6px}}
+
+/* Pantallas de lección: el dibujo a la derecha y el texto a la izquierda */
+.lec .grid2>.lcard.fig-izq{order:2}
+
+/* Modo ahorro y movimiento reducido */
+.ahorro .wx-capas i,.ahorro .fr16-eb svg,.ahorro .onda16 *,.ahorro .an-cor,.ahorro .an-vasos,.ahorro .an-ad,.ahorro .an-vd,.ahorro .cs *{animation:none!important}
+.ahorro .cs path{stroke-dashoffset:0;opacity:.85}.ahorro .onda16 .o16-l{stroke-dasharray:none}.ahorro .onda16 .o16-d{display:none}
+@media(prefers-reduced-motion:reduce){.wx-capas i,.fr16-eb svg,.onda16 *,.an-cor,.an-vasos,.an-ad,.an-vd,.cs *{animation:none!important}.cs path{stroke-dashoffset:0;opacity:.85}.onda16 .o16-l{stroke-dasharray:none}.onda16 .o16-d{display:none}}

@@ -495,7 +495,7 @@ function rPapel(){
   <path d="M40 30H42V20H47V30H55" fill="none" stroke="var(--trace)" stroke-width=".35"/><path d="M48.5 20V30" stroke="#bf5af2" stroke-width=".25" stroke-dasharray=".6 .4"/><text x="49.2" y="25.6" font-size="1.6" fill="#bf5af2" font-weight="600">10 milímetros = 1 milivoltio</text>
   <path d="M5 35H30" stroke="#30b0c7" stroke-width=".3"/><path d="M5 34.2V35.8M30 34.2V35.8" stroke="#30b0c7" stroke-width=".3"/><text x="17.5" y="38.3" font-size="1.6" text-anchor="middle" fill="#30b0c7" font-weight="600">25 milímetros = 1 segundo</text></svg>`;
  return`<div class="sec-head"><p class="eyebrow">Fundamentos</p><h2>El papel del electrocardiograma</h2><p class="lsub">Antes de medir cualquier cosa, confirma la velocidad y la calibración.</p></div>
- <div class="grid2"><div class="lcard">${svg}</div>
+ <div class="grid2"><div class="lcard fig-izq">${svg}</div>
  <div class="lcard"><h4>Lo que vale cada cuadro</h4><ul class="clean"><li><b>Cuadrito (1 milímetro):</b> 0.04 segundos de ancho y 0.1 milivoltios de alto.</li><li><b>Cuadro grande (5 milímetros):</b> 0.20 segundos de ancho y 0.5 milivoltios de alto.</li><li><b>5 cuadros grandes</b> equivalen a 1 segundo.</li><li><b>Velocidad estándar:</b> 25 milímetros por segundo.</li><li><b>Calibración estándar:</b> 10 milímetros = 1 milivoltio (el pulso cuadrado al inicio de cada fila).</li></ul>
  <div class="warn-box">Si la calibración está a la mitad (5 milímetros = 1 milivoltio), todos los voltajes se ven a la mitad y puedes pasar por alto una hipertrofia.</div>
  <p class="muted small" style="margin-top:12px">Unidades usadas en este documento: s (segundos), mm (milímetros), mV (milivoltios), mmHg (milímetros de mercurio), mg (miligramos), mL (mililitros).</p></div></div>`;}
