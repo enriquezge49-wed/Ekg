@@ -34,6 +34,17 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
 
+## Versión 1.7
+
+- Órdenes al equipo en un panel junto al trazo (abajo en el celular vertical), por grupos: código, vía aérea, descarga, fármacos y estudios. Muestra la dosis, lo que está en curso y lo que ya está activo.
+- Medicamentos y procedimientos con tiempo: la enfermera avisa al empezar y al terminar, desde el panel o desde los botones de siempre. Se apaga en Ajustes.
+- Evolución: la enfermera dice si el paciente mejora, sigue igual o empeora. Los casos nuevos tienen una gravedad que baja con el tratamiento correcto y sube sin él.
+- Caso aleatorio: diagnóstico oculto, 20 minutos, edad y signos variables, sin repetir casos hasta agotarlos. Si se acaba el tiempo, el paciente fallece; al final muestra el diagnóstico y lo que faltó.
+- 12 casos nuevos (30 en total): choque anafiláctico, neumotórax a tensión, edema agudo pulmonar hipertensivo, choque séptico, opioides, hipopotasemia grave, Mobitz II con síncope, fibrilación auricular inestable, choque hemorrágico, hipotermia grave, niña en paro por ahogamiento y lactante con choque por diarrea.
+- Bloqueos auriculoventriculares variables en el monitor (`RVAR` en `ritmos.js`); el atlas y la práctica conservan sus trazos fijos.
+- Medicamentos y procedimientos nuevos: adrenalina intramuscular, furosemida, nitroglicerina y cloruro de potasio en infusión, concentrado eritrocitario, antibiótico, descompresión con aguja, recalentamiento y presión positiva no invasiva.
+- Corrección: cardioversión con al menos 200 joules en la fibrilación auricular preexcitada.
+
 ## Versión 1.6
 
 - Inicio: panel del clima (Open-Meteo y BigDataCloud; ubicación del dispositivo o ciudad elegida) y frase del día; ritmo del día a todo lo ancho; nombre del estudiante en el saludo.
@@ -98,4 +109,4 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Gráfica de evolución al terminar el escenario y hoja de código en PDF.
 - Ritmo del día con racha.
 
-Archivos: `app.js` (inicio y navegación), `ilustra.js` (ilustración animada de los casos), `v13.css` (estilos de la versión 1.3), `monitor.js` y `ritmos.js` (monitor), `motor.js` (motor de trazos de GCHE2), `trazo.js` (trazos en papel), `leccion.js` (fundamentos, 7 pasos y casos de lectura), `fichas.js` y `casos-guardia.js` (contenido de GCHE2), `aprender.js` (atlas, casos, práctica, progreso y bibliografía), `v14-datos.js` (trazos nuevos, marcapasos definitivo y casos de lectura nuevos), `v14-guardia.js` (casos de guardia nuevos), `v14.js` y `v14.css` (secciones de la versión 1.4), `v15.js` y `v15.css` (logo, ilustraciones y frases de la versión 1.5), `v16.js` y `v16.css` (inicio y Aprender), `v16-libro.js` (motor de lectura y referencias), `v16-fundamentos.js`, `v16-pasos.js`, `v16-atlas.js` y `v16-otros.js` (lecturas), `v16-compas.js` (compás), `v16-casos.js` (casos de la semana), `v16-extra.js` y `v16-extra.css` (repaso, favoritos, notas, semana, reto y buscador), `sw.js` (funcionamiento sin internet).
+Archivos: `app.js` (inicio y navegación), `ilustra.js` (ilustración animada de los casos), `v13.css` (estilos de la versión 1.3), `monitor.js` y `ritmos.js` (monitor), `motor.js` (motor de trazos de GCHE2), `trazo.js` (trazos en papel), `leccion.js` (fundamentos, 7 pasos y casos de lectura), `fichas.js` y `casos-guardia.js` (contenido de GCHE2), `aprender.js` (atlas, casos, práctica, progreso y bibliografía), `v14-datos.js` (trazos nuevos, marcapasos definitivo y casos de lectura nuevos), `v14-guardia.js` (casos de guardia nuevos), `v14.js` y `v14.css` (secciones de la versión 1.4), `v15.js` y `v15.css` (logo, ilustraciones y frases de la versión 1.5), `v16.js` y `v16.css` (inicio y Aprender), `v16-libro.js` (motor de lectura y referencias), `v16-fundamentos.js`, `v16-pasos.js`, `v16-atlas.js` y `v16-otros.js` (lecturas), `v16-compas.js` (compás), `v16-casos.js` (casos de la semana), `v16-extra.js` y `v16-extra.css` (repaso, favoritos, notas, semana, reto y buscador), `v17.css` (panel de órdenes y caso aleatorio; su código está en `monitor.js`), `sw.js` (funcionamiento sin internet).

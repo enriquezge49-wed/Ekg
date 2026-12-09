@@ -110,7 +110,7 @@ function inicio(){
  <div class="duo16">${climaHTML()}<i class="duo-sep" aria-hidden="true"></i>${fraseHTML()}</div></div>
  <div class="mods">
   ${card('#aprender','#0071e3','book','Aprender a leer el electrocardiograma','Fundamentos, lectura en 7 pasos, atlas de 36 ritmos, casos clínicos y práctica.',4,'mod',ondaArt)}
-  ${card('#monitor','#00a1b3','monitor','Monitor','Monitor de signos vitales interactivo: 36 ritmos, desfibrilador, marcapasos, bomba de infusión, vía aérea y 18 escenarios.',5,'mod',A?A.cardArt.monitor:'')}
+  ${card('#monitor','#00a1b3','monitor','Monitor','Monitor de signos vitales interactivo: 36 ritmos, desfibrilador, marcapasos, bomba de infusión, vía aérea, 30 escenarios y casos al azar con 20 minutos.',5,'mod',A?A.cardArt.monitor:'')}
  </div>
  <div class="rdd-row rdd16">${rddHTML()}</div>
  <div class="links rise" style="--i:7"><a class="pill ghost" href="#instructivo">${svgI('book',18)}Instructivo del monitor</a><button class="pill ghost" onclick="V16.editarNombre()">${svgI('user',18)}${n?esc(n):'Mi nombre'}</button><button class="pill ghost" id="ahBtn" onclick="setAhorro(!getAhorro())">${ahTxt()}</button></div>

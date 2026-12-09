@@ -65,3 +65,27 @@ return{
  'Ritmo agónico sin pulso':{def:agonico,p:{},v:S(18,null,null,null,6,0,35.8),pulso:0,letal:true}
 };
 })();
+
+/* Versión 1.7: en el monitor los bloqueos auriculoventriculares no se repiten igual. Cambian el latido que no conduce, la proporción,
+   la frecuencia y el origen del escape, sin perder el criterio de cada uno. El atlas y la práctica usan los trazos fijos de arriba.
+   «cond» es la parte de las ondas P que conduce: sirve para pasar de frecuencia ventricular a auricular. */
+const RVAR=(()=>{
+const E=window.ECGM,D=id=>E.DEFS.find(d=>d.id===id),{sinus,dissoc}=E;
+const az=(a,b)=>a+Math.random()*(b-a),uno=(g,a)=>a[Math.floor(g.rng()*a.length)],S=(fc,pas,pad,sat,co2,fr,temp)=>({fc:Math.round(fc),pas:Math.round(pas),pad:Math.round(pad),sat,co2,fr,temp});
+// Mobitz I: el PR se alarga latido a latido, cada vez menos, hasta que una P no conduce; el grupo mide de 3 a 6 ondas P
+const wenck={...D('wenck'),rhythm:g=>{let k=0,n=uno(g,[3,4,5,6]),c=0;return sinus(g,{rate:()=>g.p.rate,
+  pattern:()=>{if(k===n-1){k=0;const a=n;do{n=uno(g,[3,4,5,6])}while(n===a&&g.rng()<.7);return'drop'}c=k++;return'n'},pr:()=>g.p.pr0+g.p.inc*(1-Math.pow(.45,c))})}};
+// Mobitz II: PR fijo; la P que no conduce llega sin aviso después de 2 a 5 latidos
+const mob2={...D('mobitz2'),rhythm:g=>{let k=0,n=uno(g,[2,3,4,5]);return sinus(g,{rate:()=>g.p.rate,pr:()=>g.p.prc,vk:g.p.vk,
+  pattern:()=>{if(k===n){k=0;const a=n;do{n=uno(g,[2,3,4,5])}while(n===a&&g.rng()<.7);return'drop'}k++;return'n'}})}};
+// Alto grado: dos o tres P seguidas sin conducir; a veces conducen dos latidos
+const alto={id:'alto_grado',params:[],rhythm:g=>{let q=[];return sinus(g,{rate:()=>g.p.rate,pr:()=>g.p.prc,vk:g.p.vk,
+  pattern:()=>{if(!q.length){q=g.rng()<.22?['n','n']:['n'];const m=g.rng()<.68?2:3;for(let i=0;i<m;i++)q.push('drop')}return q.shift()}})}};
+return{
+ 'Bloqueo auriculoventricular de segundo grado Mobitz I (Wenckebach)':()=>{const rate=az(70,92);return{def:wenck,cond:.777,p:{rate,pr0:az(.17,.22),inc:az(.12,.17)},v:S(rate*.777,az(110,122),az(68,76),97,38,14,36.6)}},
+ 'Bloqueo auriculoventricular de segundo grado Mobitz II':()=>{const rate=az(66,90);return{def:mob2,cond:.777,p:{rate,prc:az(.15,.21),vk:Math.random()<.75?'rbbb':'n'},v:S(rate*.777,az(98,112),az(60,70),96,38,14,36.5)}},
+ 'Bloqueo auriculoventricular de alto grado':()=>{const rate=az(82,102);return{def:alto,cond:.347,p:{rate,prc:az(.16,.22),vk:Math.random()<.7?'rbbb':'n'},v:S(rate*.347,az(80,92),az(48,58),94,36,16,36.3)}},
+ 'Bloqueo auriculoventricular de tercer grado (completo)':pv=>{const n=pv&&pv.esc?pv.esc==='n':Math.random()<.45,vr=Math.round(n?az(42,54):az(28,38));
+  return{def:D('bav3'),p:{rate:az(68,100),vr,esc:n?'n':Math.random()<.5?'pvc':'pvc2'},v:S(vr,n?az(94,104):az(80,92),n?az(58,66):az(48,58),n?95:93,36,18,36.2)}}
+};
+})();
