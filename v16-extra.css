@@ -239,3 +239,73 @@
 @media(max-width:700px){.pg-head.h1.apr16{display:flex;flex-direction:column;align-items:stretch;gap:0}.pg-head.h1.apr16 .pg-txt{display:block}.apr16 .bq-campo{width:100%;margin-top:18px}.apr16 .anat{align-self:center;margin-top:22px}}
 .rt .res-list .st,.sc .res-list .st{white-space:nowrap;flex:none}
 .lec .lb-tm{cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* =====================================================================
+   Acomodo del monitor: ningún texto cortado ni encimado en celular, tableta y computadora
+   ===================================================================== */
+.mon .duo{display:flex}
+.mon .duo .mb{flex:1 1 auto;min-width:min-content}
+.mon .rot button{flex:none}
+.mon .mclock{overflow:hidden}
+.mon .tr small{letter-spacing:-.01em;font-size:11px}
+.mon .mbot .prog{gap:5px}.mon .mbot .prog .mb{min-height:36px;padding:4px 6px}
+@media(max-width:1440px){.mon .mside .duo .mb svg{display:none}}
+@media(max-width:1180px){
+ .mon .mclock{font-size:clamp(22px,2.5vw,29px);letter-spacing:0}
+ .mon .tr small{font-size:10.5px}
+ .mon .tr b{font-size:27px}
+}
+/* Tableta en vertical: el tablero inferior pasa a dos filas */
+@media(orientation:portrait) and (min-width:761px){
+ .mon .mbot{grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(0,auto);height:auto}
+ .mon .mbot>.pn{grid-column:span 3}
+ .mon .mbot>.pn:nth-child(1){grid-column:span 4;order:5}
+ .mon .mbot>.pn:nth-child(6){grid-column:span 4;order:6}
+ .mon .mbot>.pn:nth-child(7){grid-column:span 4;order:7}
+ .mon .mbot .mb{min-height:38px}
+ .mon .hide-list{grid-template-columns:1fr 1fr}
+ .mon .hide-list .mb:last-child{grid-column:1/-1}
+ .mon .step .mb{min-height:34px}
+ .mon .pace .big{font-size:30px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .mon .mclock{font-size:20px;gap:6px;padding:0 5px}
+ .mon .mmid{grid-template-columns:minmax(0,1fr) 152px}
+ .mon .mside .duo{gap:4px}
+ .mon .mside .duo .mb{font-size:10.5px;padding:3px 4px}
+}
+@media(orientation:portrait) and (max-width:760px){
+ .mon .chs{margin-top:0;padding-top:6px}
+ .mon .mtop .mb{line-height:1.1;gap:3px;min-height:54px;font-size:10px}
+ .mon .mtop .mb svg{width:20px;height:20px}
+ .mon .ch.ecg .wv .tag{white-space:normal;max-width:108px;line-height:1.2}
+ .mon .mclock{font-size:28px}
+ .mon .duo .mb{font-size:11.5px}
+}
+@media(max-width:1100px) and (orientation:landscape){
+ .mon .step{grid-template-columns:32px 1fr 32px;gap:1px;font-size:10px;letter-spacing:-.02em}
+ .mon .tr small{font-size:9.5px;letter-spacing:-.02em}
+ .mon .tr b{font-size:24px}
+}
+@media(max-width:1100px) and (orientation:landscape) and (min-height:561px){
+ .mon .mbot{grid-template-columns:1.05fr 1.05fr .85fr 1.15fr 1.15fr 1.1fr .95fr;height:212px;gap:6px}
+ .mon .mbot>.pn{padding:7px;gap:5px}
+ .mon .hide-list{gap:4px}.mon .hide-list .mb{font-size:10.5px;padding:2px 4px;line-height:1.1}
+ .mon .mbot h4{font-size:11.5px;margin:0}
+ .mon .mbot .defi .mb.row{min-height:32px}
+}
+.mon .energy .j{white-space:nowrap}
+@media(max-width:1440px){.mon .tr b{font-size:30px}}
+@media(max-width:1100px) and (orientation:landscape){.mon .tr b{font-size:24px}.mon .energy .j{font-size:34px}}
+@media(max-height:560px) and (orientation:landscape){
+ .mon .mtop{grid-template-columns:repeat(2,40px) 126px repeat(9,minmax(0,1fr))}
+ .mon .mclock{font-size:18px}.mon .mclock .itag{flex:none}
+}
+
+/* Selectores de las lecciones: en celular pasan a otra fila en lugar de encimarse */
+.lec .seg button{flex:none}
+@media(max-width:700px){.lec .seg{display:flex;flex-wrap:wrap}.lec .seg button{flex:1 0 auto;max-width:100%}}
+.upd{white-space:nowrap}.upd i{flex:none}
+.lead+.lec.fn,.pg-head+.lec.fn{margin-top:16px}
+/* En celular la pestañita va abajo, para no tapar el botón de regresar */
+@media(max-width:700px){.upd{top:auto;bottom:calc(20px + env(safe-area-inset-bottom))}}

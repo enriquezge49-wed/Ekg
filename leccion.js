@@ -295,7 +295,7 @@ const CASES=[
   {t:'QRS regulares a 37 por minuto, independientes de las P (disociación auriculoventricular)',leads:['ritmo']},
   {t:'PR completamente variable: algunas P caen dentro del QRS o de la onda T',leads:['II','ritmo']},
   {t:'QRS ancho: el escape nace en el ventrículo',leads:['V1','I']}],
- porque:['En la bradicardia sinusal cada QRS va precedido de una P con PR constante.','En el Mobitz II 2:1 hay exactamente dos P por cada QRS y el PR de los latidos conducidos es siempre el mismo.',null,'El ritmo idioventricular acelerado tiene una frecuencia de 40 a 110 por minuto, suele aparecer tras la reperfusión de un infarto y no se acompaña de P regulares más rápidas que los QRS.'],
+ porque:['En la bradicardia sinusal cada QRS va precedido de una P con PR constante.','En el Mobitz II 2:1 hay exactamente dos P por cada QRS y el PR de los latidos conducidos es siempre el mismo.',null,'El ritmo idioventricular acelerado tiene una frecuencia de 50 a 110 por minuto, suele aparecer tras la reperfusión de un infarto y no se acompaña de P regulares más rápidas que los QRS.'],
  conducta:['Está inestable: marcapasos transcutáneo inmediato.','Mientras se prepara: atropina 1 miligramo intravenosa (poco eficaz con escape ventricular) e infusión de dopamina o adrenalina.','Después, marcapasos transvenoso temporal y, si no hay causa reversible, marcapasos definitivo.','Busca causas reversibles: infarto inferior, hiperpotasemia, betabloqueadores, calcioantagonistas y digoxina.'],
  perla:'En el bloqueo completo "las P van por su lado y los QRS por el suyo": mide los P–P y los R–R por separado; ambos son regulares, pero no guardan relación.'},
 

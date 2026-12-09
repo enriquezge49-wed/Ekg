@@ -10,6 +10,7 @@ const REF={
  EMB:["De Backer J, et al. 2025 ESC Guidelines for the management of cardiovascular disease and pregnancy. European Heart Journal. 2025;46:4462-4568.","10.1093/eurheartj/ehaf193"],
  PACES:["Shah MJ, et al. 2021 PACES expert consensus statement on the indications and management of cardiovascular implantable electronic devices in pediatric patients. Cardiology in the Young. 2021;31:1738-1769.","10.1017/S1047951121003413"],
  ATA:["Orloff LA, et al. American Thyroid Association Statement on Postoperative Hypoparathyroidism: Diagnosis, Prevention, and Management in Adults. Thyroid. 2018;28:830-841.","10.1089/thy.2017.0309"],
+ HCA:["Turner J, et al. Society for Endocrinology Emergency Guidance: Emergency management of acute hypocalcaemia in adult patients. Endocrine Connections. 2016;5:G7-G8.","10.1530/EC-16-0056"],
  AVR:["Harhash AA, et al. aVR ST Segment Elevation: Acute STEMI or Not? Incidence of an Acute Coronary Occlusion. The American Journal of Medicine. 2019;132:622-630.","10.1016/j.amjmed.2018.12.021"],
  BCC:["Saxena A, et al. Prevention and treatment in utero of autoimmune-associated congenital heart block. Cardiology in Review. 2014;22:263-267.","10.1097/CRD.0000000000000026"],
  MAT:["Schwartz M, et al. Recognition and treatment of multifocal atrial tachycardia: a critical review. The Journal of Emergency Medicine. 1994;12:353-360.","10.1016/0736-4679(94)90278-x"],
