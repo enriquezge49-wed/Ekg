@@ -80,7 +80,7 @@ function markup(){const v=S.v;return`
  </div>
  <div class="mmid">
   <div class="chs">
-   ${chan('ecg','ecg',`Frecuencia<br>cardiaca`,`<span id="nFC">${v.fc}</span>`,`<button class="leadb" id="mSnd" aria-label="Sonido" title="Sonido">${S.sound?'🔊':'🔇'}</button><button class="leadb" id="mLead" title="Cambiar derivación">DII</button><svg class="heart" id="mHeart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3 1.7-1.8 3.1-3 5.3-3 3.7 0 5.8 3.9 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>`,`<span id="rName"></span><em>SINC</em><button class="reveal" id="mReveal" hidden>Revelar</button>`)}
+   ${chan('ecg','ecg',`Frecuencia<br>cardiaca`,`<span id="nFC">${v.fc}</span>`,`<button class="leadb" id="mSnd" aria-label="Sonido" title="Sonido">${S.sound?'🔊':'🔇'}</button><button class="leadb" id="mLead" title="Cambiar derivación">DII</button><button class="leadb cmpb" id="mCmp" aria-label="Compás para medir" title="Compás: pausa el monitor y mide">${svgI('compas',16)}</button><svg class="heart" id="mHeart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3 1.7-1.8 3.1-3 5.3-3 3.7 0 5.8 3.9 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>`,`<span id="rName"></span><em>SINC</em><button class="reveal" id="mReveal" hidden>Revelar</button>`)}
    ${chan('pa','pa',`Presión<br>arterial`,`<span id="nPA">---</span><small id="nPAM"></small>`,'','Presión arterial')}
    ${chan('sat','sat',`Saturación<br>de oxígeno`,`<span id="nSat">${v.sat}</span>`,'','Pletismografía')}
    ${chan('co2','co2',`Dióxido de<br>carbono (mmHg)`,`<span id="nCO2">${v.co2}</span>`,'','Capnografía')}
@@ -1229,7 +1229,8 @@ function wire(){
  on('mSet',wSet);on('mHelp',wHelp);on('mLog',wLog);on('mFull',toggleFull);
  on('mPrev',()=>{S.mystery=false;setRhythm(S.rhythm-1)});on('mNext',()=>{S.mystery=false;setRhythm(S.rhythm+1)});
  on('mManual',()=>{$('#mManual').classList.toggle('on');toast($('#mManual').classList.contains('on')?'Modo manual: tú cambias el ritmo con el teclado de ritmos':'Modo manual apagado')});
- on('mPause',()=>{S.paused=!S.paused;const b=$('#mPause');b.innerHTML=ic(S.paused?'play':'pause')+`<span>${S.paused?'Continuar':'Pausar'}</span>`;b.classList.toggle('g',!S.paused);b.classList.toggle('b',S.paused)});
+ on('mCmp',()=>{if(typeof Compas!=='undefined')Compas.monitorAbre()});
+ on('mPause',()=>{if(S.paused&&typeof Compas!=='undefined'&&Compas.enMonitor()){Compas.monitorCierra();return}S.paused=!S.paused;pauseUI()});
  on('mReset',()=>{if(!confirm('¿Reiniciar el monitor? Se borra la hoja de código.'))return;const keep={showDx:S.showDx,mode:S.mode,back:S.back,backL:S.backL},host=el;unmount();Object.assign(S=fresh(),keep);document.body.classList.add('mon-on');mountInto(host);toast('Monitor reiniciado')});
  on('m12',w12);on('mMeds',wMeds);on('mCase',wCase);on('mPres',wCase);on('mVA',wVA);on('mLab',wLab);on('mPump',()=>wPump());
  ['mImg','mAud','mVid'].forEach(id=>on(id,()=>wMedia(id.slice(1).toLowerCase())));
@@ -1291,7 +1292,8 @@ function mountInto(target){el=target;newRings();if(!S.gen){startGen(S.t-WIN);S.n
  addEventListener('resize',sizeCanvases);addEventListener('keydown',onKey);document.addEventListener('visibilitychange',onVis);
  addEventListener('popstate',onPop);if(S.amb)ambStart();codeUI();if(S.cpr)cprFx(true);
  S.last=0;raf=requestAnimationFrame(frame);}
-function mount(target){S=S||fresh();mountInto(target);setTimeout(()=>{if(el&&document.body.classList.contains('mon-on')&&window.tour)tour('monitor',MON_TOUR)},900)}
+let pendSc=null;function abrirEscenario(id){pendSc=id;if(location.hash==='#monitor')return;location.hash='#monitor'}
+function mount(target){S=S||fresh();mountInto(target);if(pendSc){const i=ESC.findIndex(e=>e.id===pendSc);pendSc=null;if(i>=0)setTimeout(()=>startScen(i),450)}setTimeout(()=>{if(el&&document.body.classList.contains('mon-on')&&window.tour)tour('monitor',MON_TOUR)},900)}
 function unmount(){stopMedia();ambStop();removeEventListener('popstate',onPop);HP=false;if(S){S.back=null;S.backL=''}cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];readyTone(false);stopCharge();if(S){S.charging=false;S.charged=false;S.firing=false;S.analyzing=false}ro&&ro.disconnect();removeEventListener('resize',sizeCanvases);removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVis);raf=0;if(el)el.innerHTML='';document.body.classList.remove('mon-on')}
 function preset(i,o){S=S||fresh();S.extra=null;S.capture=false;S.rhythm=i;S.mystery=false;S.gen=null;S.oldGen=null;S.back=o&&o.back||null;S.backL=o&&o.label||''}
 
@@ -1451,5 +1453,11 @@ function order(k){const r=t=>staff('eq',t),cl=id=>{const e=document.getElementBy
  else if(k==='labs'){wLab();r('Muestras listas para el laboratorio. Dígame cuáles pido.')}
  else if(k==='comp'){closeWin();S.cprS=S.code;r('Cambio de compresor listo.')}}
 function presetExtra(x,o){S=S||fresh();preset(S.rhythm||0,o);S.extra={...x,p:{...(x.p||{})},v:{...x.v}};S.v={...x.v}}
-return{mount,unmount,preset,presetExtra};
+function pauseUI(){const b=$('#mPause');if(!b)return;b.innerHTML=ic(S.paused?'play':'pause')+`<span>${S.paused?'Continuar':'Pausar'}</span>`;b.classList.toggle('g',!S.paused);b.classList.toggle('b',S.paused)}
+/* Para el compás: pausa todo (devuelve si de verdad lo pausó) y da las medidas de la curva del electrocardiograma */
+function pausa(on){if(!S||S.paused===on)return false;S.paused=on;if(on)stopSpeak();pauseUI();return true}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
+function medidas(){const o=cvs.find(x=>x&&x.k==='ecg');if(!o||S.hid.ecg){toast('Muestra primero la curva del electrocardiograma',2200);return null}return{canvas:document.getElementById('cv_ecg'),w:o.w,h:o.h,seg:WIN}}
+const escenarios=()=>ESC.map(e=>({id:e.id,t:e.t,d:e.d}));
+return{mount,unmount,preset,presetExtra,pausa,medidas,escenarios,abrirEscenario};
 })();

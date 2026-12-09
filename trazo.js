@@ -7,6 +7,7 @@ const cache=new Map();
 function sig(def,p,seed,dur){const key=def.id+JSON.stringify(p||{})+seed+dur;if(cache.has(key))return cache.get(key);
  const g=new ECGM.Gen(def,{...(p||{})},seed||4242),N=Math.round(dur*FS),L=Array.from({length:12},()=>new Float32Array(N)),b=new Float32Array(12);
  for(let i=0;i<N;i++){g.value(i/FS+0.4,b);for(let j=0;j<12;j++)L[j][i]=b[j]}
+ if(def.xf)def.xf(L);
  if(cache.size>80)cache.clear();cache.set(key,L);return L}
 const path=(a,i0,i1,x0,y0)=>{let d='';for(let i=i0;i<i1;i++)d+=(i===i0?'M':'L')+(x0+(i-i0)/10).toFixed(2)+' '+(y0-Math.max(-14,Math.min(14,a[i]*10))).toFixed(2);return d};
 const cal=y=>`<path class="cal" d="M2 ${y}H3V${y-10}H8V${y}H10"/>`;

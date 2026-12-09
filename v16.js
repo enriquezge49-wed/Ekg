@@ -218,7 +218,8 @@ const TOUR_TX={
  practica:'Práctica rápida, modo examen, contrarreloj, guardia nocturna, tarjetas de repaso y examen tipo ENARM (Examen Nacional de Aspirantes a Residencias Médicas).',
  progreso:'Tus aciertos por grupo, tu racha y tus escenarios. Aquí también descargas el respaldo de tu avance.',
  comparar:'Dos ritmos que se confunden, uno sobre el otro, con sus diferencias lado a lado.',
- errores:'Los ritmos y casos que fallas regresan aquí hasta que los domines.',
+ errores:'Lo que fallas regresa en días espaciados, justo antes de que se te olvide.',
+ favoritos:'Marca con estrella cualquier tema y escribe tus propias notas. Aquí los encuentras todos.',
  algoritmos:'Paro, bradicardia y taquicardias paso a paso, con cronómetro y enlazados al monitor.',
  bolsillo:'Valores y criterios para consultar rápido en la guardia, aun sin internet.',
  variantes:'Lo que parece anormal y no lo es: corazón de atleta, repolarización precoz y el electrocardiograma del niño.',
@@ -226,13 +227,15 @@ const TOUR_TX={
  biblio:'Las fuentes médicas de la aplicación y los créditos.'};
 function tourSteps(){const s=[{t:'Aprender a leer',d:'Aquí está toda la teoría y la práctica. Te enseño dónde está cada cosa.'},
  {sel:'#anat',t:'El corazón',d:'Mira cómo viaja el impulso eléctrico por el sistema de conducción. Tócalo para ver el nombre de cada parte.'}];
+ s.push({sel:'#bqCampo',t:'Buscador',d:'Encuentra cualquier ritmo, tema, caso o dosis. También entiende siglas.'},{sel:'#sem16',t:'Esta semana',d:'Un caso clínico y un reto nuevos cada lunes.'});
  APRENDER.forEach((a,i)=>s.push({sel:`.subs .card:nth-child(${i+1})`,t:a.t,d:TOUR_TX[a.id]||a.d}));
  s.push({sel:'#tourBtn',t:'Cuando quieras',d:'Repite este recorrido desde aquí.'});return s}
 store.set('tour_aprender',true);
 vAprender=function(){setTimeout(()=>{wireAnat();cardFx();setTimeout(()=>tour('aprender16',tourSteps()),500)},0);
  return`<a class="back rise" href="#inicio">${svgI('back',18)}Inicio</a>
  <div class="pg-head h1 apr16"><div class="pg-txt"><h1 class="rise" style="--i:1">Aprender a leer</h1>
- <p class="lead rise" style="--i:2">De lo básico a lo práctico. Si empiezas de cero, sigue el orden de las tarjetas.</p></div>${anatHTML()}</div>
+ <p class="lead rise" style="--i:2">De lo básico a lo práctico. Si empiezas de cero, sigue el orden de las tarjetas.</p>${EX.campoHTML()}</div>${anatHTML()}</div>
+ ${EX.semanaHTML()}
  <div class="subs">${APRENDER.map((s,i)=>card('#aprender/'+s.id,s.c,s.ic,s.t,s.d,i+3,'sub')).join('')}</div>
  <div class="links rise" style="--i:11"><button class="pill ghost" id="tourBtn" onclick="tour('aprender16',V16.tourSteps(),true)">${svgI('help',18)}Ver el recorrido</button></div>`};
 

@@ -5,6 +5,15 @@
 'use strict';
 const LIBRO=(()=>{
 const REF={
+ CHA:["Nunes MCP, et al. Chagas Cardiomyopathy: An Update of Current Clinical Knowledge and Management: A Scientific Statement From the American Heart Association. Circulation. 2018;138:e169-e209.","10.1161/CIR.0000000000000599"],
+ VAL:["Praz F, et al. 2025 ESC/EACTS Guidelines for the management of valvular heart disease. European Heart Journal. 2025;46:4635-4736.","10.1093/eurheartj/ehaf194"],
+ EMB:["De Backer J, et al. 2025 ESC Guidelines for the management of cardiovascular disease and pregnancy. European Heart Journal. 2025;46:4462-4568.","10.1093/eurheartj/ehaf193"],
+ PACES:["Shah MJ, et al. 2021 PACES expert consensus statement on the indications and management of cardiovascular implantable electronic devices in pediatric patients. Cardiology in the Young. 2021;31:1738-1769.","10.1017/S1047951121003413"],
+ ATA:["Orloff LA, et al. American Thyroid Association Statement on Postoperative Hypoparathyroidism: Diagnosis, Prevention, and Management in Adults. Thyroid. 2018;28:830-841.","10.1089/thy.2017.0309"],
+ AVR:["Harhash AA, et al. aVR ST Segment Elevation: Acute STEMI or Not? Incidence of an Acute Coronary Occlusion. The American Journal of Medicine. 2019;132:622-630.","10.1016/j.amjmed.2018.12.021"],
+ BCC:["Saxena A, et al. Prevention and treatment in utero of autoimmune-associated congenital heart block. Cardiology in Review. 2014;22:263-267.","10.1097/CRD.0000000000000026"],
+ MAT:["Schwartz M, et al. Recognition and treatment of multifocal atrial tachycardia: a critical review. The Journal of Emergency Medicine. 1994;12:353-360.","10.1016/0736-4679(94)90278-x"],
+ RIVA:["Cueva-Parra Á, et al. Ritmo idioventricular acelerado antes de la reperfusión, ¿qué significa? Reporte de un caso. Archivos Peruanos de Cardiología y Cirugía Cardiovascular. 2021;2(1).","10.47487/apcyccv.v2i1.92"],
  GOL:["Goldberger AL, Goldberger ZD, Shvilkin A. Goldberger’s Clinical Electrocardiography: A Simplified Approach. 10.ª edición. Elsevier; 2023.",""],
  UDMI:["Mills NL, et al. Fifth Universal Definition of Myocardial Infarction (2026). European Heart Journal. 2026;47:5911-5958.","10.1093/eurheartj/ehag101"],
  KLI:["Kligfield P, et al. Recommendations for the standardization and interpretation of the electrocardiogram: part I: The electrocardiogram and its technology. Circulation. 2007;115:1306-1324.","10.1161/CIRCULATIONAHA.106.180200"],
@@ -66,7 +75,7 @@ const refHTML=k=>{const r=REF[k];return r?`${r[0]}${r[1]?` <a href="https://doi.
 /* ---------- Texto → HTML ---------- */
 function texto(s,refs){
  const cita=k=>{if(!REF[k])return'';let n=refs.indexOf(k);if(n<0){refs.push(k);n=refs.length-1}return`<button class="lb-ct" data-ref="${k}" aria-label="Ver la referencia ${n+1}">${n+1}</button>`};
- const inl=x=>x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\{([^{}>]+)>([^{}]+)\}/g,(m,t,a)=>`<button class="lb-tm${/^(ir|r):/.test(a)?' va':''}" data-ac="${a.replace(/"/g,'&quot;')}">${t}</button>`).replace(/((?:\^[A-Z]+)+)/g,m=>`<sup>${m.slice(1).split('^').map(cita).join('')}</sup>`);
+ const inl=x=>x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\{([^{}>]+)>([^{}]+)\}/g,(m,t,a)=>`<span role="button" tabindex="0" class="lb-tm${/^(ir|r):/.test(a)?' va':''}" data-ac="${a.replace(/"/g,'&quot;')}">${t}</span>`).replace(/((?:\^[A-Z]+)+)/g,m=>`<sup>${m.slice(1).split('^').map(cita).join('')}</sup>`);
  return s.trim().split(/\n\s*\n/).map(b=>{const l=b.split('\n').map(x=>x.trim()).filter(Boolean);
   const out=[];let ul=[];const cierra=()=>{if(ul.length){out.push(`<ul class="clean">${ul.map(x=>`<li>${inl(x)}</li>`).join('')}</ul>`);ul=[]}};let p=[];const cp=()=>{if(p.length){out.push(`<p>${inl(p.join(' '))}</p>`);p=[]}};
   l.forEach(x=>{if(x.startsWith('- ')){cp();ul.push(x.slice(2))}else if(x.startsWith('! ')){cp();cierra();out.push(`<div class="lb-ojo">${inl(x.slice(2))}</div>`)}else{cierra();p.push(x)}});cp();cierra();return out.join('')}).join('')}
@@ -101,6 +110,7 @@ function viaja(el,foco){if(!el)return;regreso=scrollY;const f=foco||el;
  p.onclick=()=>{p.classList.remove('on');window.scrollTo({top:regreso,behavior:'smooth'})};requestAnimationFrame(()=>p.classList.add('on'));clearTimeout(pillT);pillT=setTimeout(()=>p.classList.remove('on'),20000)}
 const quita=()=>{const p=$('#lbVolver');if(p)p.classList.remove('on')};
 addEventListener('hashchange',quita);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('lb-tm')){e.preventDefault();e.target.click()}});
 
 /* ---------- Acciones de los términos ---------- */
 const clic=el=>{if(el&&!el.classList.contains('on'))el.click();return el};
@@ -133,12 +143,12 @@ function accion(a){const k=a.indexOf(':'),n=k<0?a:a.slice(0,k),v=k<0?'':a.slice(
 
 /* ---------- Marcas sobre los trazos del atlas: el motor dice dónde empieza cada onda ---------- */
 let tr=null;                                    // trazo en pantalla {def,p,seed,box,seg}
-const trazo=o=>{tr=o};
+const trazo=o=>{tr=o},TR=()=>tr;
 const NL=['I','II','III','aVR','aVL','aVF','V1','V2','V3','V4','V5','V6'];
 const COL={P:'#0a84ff',QRS:'#ff375f',T:'#30b0c7',PR:'#5e5ce6',RR:'#ff9f0a',ST:'#ff9f0a',linea:'#bf5af2',espiga:'#30d158',Pr:'#0a84ff',QT:'#bf5af2',pausa:'#ff9f0a'};
 const NOM={P:'Onda P',QRS:'Complejo QRS',T:'Onda T',PR:'Intervalo PR',RR:'Intervalo R–R',ST:'Segmento ST',linea:'Línea de base entre los QRS',espiga:'Espícula del marcapasos',Pr:'Onda P retrógrada',QT:'Intervalo QT',pausa:'Pausa'};
 function vista(v){const b=$(`${tr.seg} button[data-v="${v}"]`);if(b&&!b.classList.contains('on'))b.click()}
-function tiempos(tipo){const g=new ECGM.Gen(tr.def,{...(tr.p||{})},tr.seed||4242);g.ensure(11);const A=g.A,V=g.Vn,R=[];
+function tiempos(tipo,tr=TR()){const g=new ECGM.Gen(tr.def,{...(tr.p||{})},tr.seed||4242);g.ensure(11);const A=g.A,V=g.Vn,R=[];
  const pw=e=>{const a=Math.min(...e.m.map(c=>c.t-2.4*c.s)),b=Math.max(...e.m.map(c=>c.t+2.4*c.s));return[e.t+a/1000,e.t+b/1000]};
  const mo=e=>e.m||g.morph(e.k),qd=e=>e.t+(mo(e).qrsDur||90)/1000;
  const tw=e=>{const m=mo(e),rr=Math.min(2,Math.max(.28,e.rr||.8)),qt=Math.max(m.qrsDur+120,m.qtc*Math.sqrt(rr)*1000),tp=qt-2.3*m.tw.s2;return[e.t+(tp-2*m.tw.s1)/1000,e.t+(tp+2*m.tw.s2)/1000]};
@@ -211,7 +221,7 @@ function comparar(el){const a=$('#cA'),b=$('#cB');if(!a)return;const pinta=()=>{
 const BOLREL={'Valores normales':['#aprender/fundamentos/3','Ondas e intervalos'],'Frecuencia':['#aprender/pasos/1','Frecuencia'],'Eje con DI y aVF':['#aprender/pasos/2','Eje eléctrico'],'Crecimientos':['#aprender/pasos/4','Complejo QRS'],'Bloqueos de rama y fasciculares':['#aprender/pasos/4','Complejo QRS'],'Infarto con elevación del ST':['#aprender/pasos/5','Segmento ST y onda T'],'Equivalentes de oclusión':['#aprender/pasos/5','Segmento ST y onda T'],'Electrolitos':['#aprender/fundamentos/4','Electrolitos en vivo'],'Otros patrones que no se olvidan':['#aprender/pasos/5','Segmento ST y onda T'],'Dosis del soporte vital avanzado (adulto)':['#aprender/algoritmos','Algoritmos de urgencia']};
 function bolsillo(el){const L=$('#bList',el);if(!L)return;const pinta=()=>{$$('h4',L).forEach(h=>{const t=h.textContent.trim().replace(/\s*\d+$/,''),b=BOLREL[t];const c=h.closest('details,.lcard');if(b&&c&&!$('.lb-bol',c))c.insertAdjacentHTML('beforeend',`<p class="lb-bol"><a href="${b[0]}">Leerlo completo: ${b[1]} ›</a></p>`)})};pinta();new MutationObserver(pinta).observe(L,{childList:true})}
 /* Bibliografía general: todas las fuentes citadas */
-const GRUPOS=[['Libro de base y técnica del registro','GOL KLI MASON BAT ART'],['Ondas, conducción, hipertrofia y repolarización','SUR RAU HAN BAY PEG MAC DREW'],['Isquemia e infarto','UDMI SCAA SCAE WAG SGA SMI MEY WIN WEL ASL'],['Arritmias y conducción','FAA FAE TSV TSVA TV BRADI BRUG VER BASEL WCT REV PROC'],['Marcapasos','MP FIS CSP'],['Electrolitos','HK POT DUR'],['Pericardio y tromboembolia pulmonar','PERI TEPA TEPE'],['Deportistas y niños','ATL DRZ RIJ DIC'],['Reanimación','ALS ESP PALS']];
+const GRUPOS=[['Casos de la semana','CHA VAL EMB PACES ATA AVR BCC MAT RIVA'],['Libro de base y técnica del registro','GOL KLI MASON BAT ART'],['Ondas, conducción, hipertrofia y repolarización','SUR RAU HAN BAY PEG MAC DREW'],['Isquemia e infarto','UDMI SCAA SCAE WAG SGA SMI MEY WIN WEL ASL'],['Arritmias y conducción','FAA FAE TSV TSVA TV BRADI BRUG VER BASEL WCT REV PROC'],['Marcapasos','MP FIS CSP'],['Electrolitos','HK POT DUR'],['Pericardio y tromboembolia pulmonar','PERI TEPA TEPE'],['Deportistas y niños','ATL DRZ RIJ DIC'],['Reanimación','ALS ESP PALS']];
 function biblio(el){const o=$('ol.refs',el);if(!o)return;o.outerHTML=GRUPOS.map(([t,l])=>`<p class="eyebrow" style="margin-top:18px">${t}</p><ul class="refs" style="padding-left:20px">${l.split(' ').map(k=>`<li>${refHTML(k)}</li>`).join('')}</ul>`).join('')}
-return{add,CAP,REF,PAR,html,wire,accion,refHTML,texto}})();
+return{add,CAP,REF,PAR,html,wire,accion,refHTML,texto,tiempos}})();
 window.LIBRO=LIBRO;

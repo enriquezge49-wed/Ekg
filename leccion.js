@@ -647,7 +647,7 @@ function setHL(root,finds,focus=-1,cols=HCOL){
 function rCase(i){const c=CASES[i];const rev=S.review;const art=typeof CaseArt!=='undefined'?CaseArt.html({texto:c.vineta,vitals:c.signos}):'';return`
  <div class="sec-head"><p class="eyebrow">Caso ${i+1} de ${CASES.length}${rev?' · Repaso de casos fallados':''}</p><h2>${c.titulo}</h2></div>
  <div class="lcard ctx"><div class="ctx-grid">${art}<div><h4>Contexto del caso</h4><p class="ctx-tx">${c.vineta}</p><div class="vitals">${c.signos.map(s=>`<span>${s}</span>`).join('')}</div></div></div></div>
- <div class="lcard"><div class="ecg-tools"><span class="muted small">Electrocardiograma de 12 derivaciones · 25 milímetros por segundo · 10 milímetros por milivoltio<span class="swipe"> · desliza para ver todo</span></span><button class="btn small" data-zoom="#ecgCase">Ampliar y medir</button></div><div class="ecg-scroll" id="ecgCase"></div></div>
+ <div class="lcard"><div class="ecg-tools"><span class="muted small">Electrocardiograma de 12 derivaciones · 25 milímetros por segundo · 10 milímetros por milivoltio<span class="swipe"> · desliza para ver todo</span></span><button class="btn small" data-zoom="#ecgCase">Ampliar</button></div><div class="ecg-scroll" id="ecgCase"></div></div>
  <div class="lcard"><h4>¿Cuál es el diagnóstico electrocardiográfico más probable?</h4><div class="opts">${c.opciones.map((o,j)=>`<button class="opt" data-i="${j}"><span class="letter">${LETTERS[j]}</span><span class="otext">${o}</span><span class="vote" data-v="${j}" title="Sumar un voto (mantén Mayúsculas para restar)">0</span></button>`).join('')}</div>
   <div class="actions"><button class="btn primary" id="revealBtn">Revelar respuesta</button><button class="btn" id="retryBtn" hidden>Reintentar</button><button class="btn expo-only" id="resetVotes">Reiniciar votos</button></div></div>
  <div class="explain" id="explain" hidden></div>`;}
@@ -683,21 +683,11 @@ function iCase(i){
 
 /* ---------- Ampliar trazos ---------- */
 function openZoom(sel){const src=document.querySelector(sel+' svg');if(!src)return;let z=document.getElementById('lzoom');
- if(!z){z=document.createElement('div');z.id='lzoom';z.className='lec lzoom';z.innerHTML='<div class="lzh"><strong>Trazo ampliado</strong><span style="flex:1"></span><button class="btn small" id="lzCal">Calibrador</button><button class="btn small" id="lzClose">Cerrar</button></div><div class="lzb" id="lzBody"></div><p class="lzcal-h" id="lzHelp" hidden>Arrastra las dos líneas azules sobre dos ondas R (o sobre el inicio y el final de lo que quieras medir).</p>';document.body.appendChild(z);
-  document.getElementById('lzClose').onclick=()=>{z.classList.remove('on');if(history.state&&history.state.lz)history.back()};
-  document.getElementById('lzCal').onclick=()=>Caliper.toggle(document.getElementById('lzBody'));
-  addEventListener('popstate',()=>{if(z.classList.contains('on'))z.classList.remove('on')})}
- const b=document.getElementById('lzBody');b.innerHTML='';const w=document.createElement('div');w.className='cal-wrap';w.appendChild(src.cloneNode(true));b.appendChild(w);z.classList.add('on');Caliper.off();try{history.pushState({lz:1},'')}catch(e){}}
-/* Calibrador digital: dos líneas que se arrastran sobre el trazo y miden el tiempo y la frecuencia */
-const Caliper=(()=>{let on=false,host=null,a=.3,b=.42,box=null;
- function render(){if(!host)return;const svg=host.querySelector('svg');if(!svg)return;const vb=svg.viewBox.baseVal,rw=svg.getBoundingClientRect().width,k=rw/vb.width;
-  if(!box){box=document.createElement('div');box.className='calp';box.innerHTML='<i class="c1"></i><i class="c2"></i><span class="cband"></span><b class="cout"></b>';host.appendChild(box);
-   ['c1','c2'].forEach(c=>{const l=box.querySelector('.'+c);l.onpointerdown=e=>{e.preventDefault();l.setPointerCapture(e.pointerId);const mv=ev=>{const r=svg.getBoundingClientRect();const f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));if(c==='c1')a=f;else b=f;render()};l.onpointermove=mv;l.onpointerup=()=>{l.onpointermove=null}}})}
-  const x1=Math.min(a,b)*rw,x2=Math.max(a,b)*rw;box.style.width=rw+'px';box.querySelector('.c1').style.left=a*rw+'px';box.querySelector('.c2').style.left=b*rw+'px';const bd=box.querySelector('.cband');bd.style.left=x1+'px';bd.style.width=(x2-x1)+'px';
-  const mm=(x2-x1)/k,ms=Math.round(mm*40),fc=ms>0?Math.round(60000/ms):0;const o=box.querySelector('.cout');o.style.left=((x1+x2)/2)+'px';o.innerHTML=`${ms} milisegundos · ${(mm).toFixed(1)} cuadritos${fc>=20&&fc<=350?` · ${fc} por minuto`:''}`}
- function toggle(h){if(on){off();return}on=true;host=h.querySelector('.cal-wrap')||h;box=null;render();const hp=document.getElementById('lzHelp');if(hp)hp.hidden=false;const bt=document.getElementById('lzCal');if(bt)bt.classList.add('primary')}
- function off(){on=false;if(box)box.remove();box=null;const hp=document.getElementById('lzHelp');if(hp)hp.hidden=true;const bt=document.getElementById('lzCal');if(bt)bt.classList.remove('primary')}
- addEventListener('resize',()=>{if(on)render()});return{toggle,off}})();
+ if(!z){z=document.createElement('div');z.id='lzoom';z.className='lec lzoom';z.innerHTML='<div class="lzh"><strong>Trazo ampliado</strong><span style="flex:1"></span><button class="btn small" id="lzCal">Compás</button><button class="btn small" id="lzClose">Cerrar</button></div><div class="lzb" id="lzBody"></div>';document.body.appendChild(z);
+  document.getElementById('lzClose').onclick=()=>{Compas.cerrar();z.classList.remove('on');if(history.state&&history.state.lz)history.back()};
+  document.getElementById('lzCal').onclick=e=>{const b=document.getElementById('lzBody'),a=Compas.activo();if(a&&a.box===b)Compas.cerrar();else Compas.abrir(b,{btn:e.currentTarget})};
+  addEventListener('popstate',()=>{if(z.classList.contains('on')){Compas.cerrar();z.classList.remove('on')}})}
+ const b=document.getElementById('lzBody');b.innerHTML='';const w=document.createElement('div');w.className='cal-wrap';const cl=src.cloneNode(true);cl.querySelectorAll('.cp').forEach(x=>x.remove());w.appendChild(cl);b.appendChild(w);z.classList.add('on');Compas.cerrar();try{history.pushState({lz:1},'')}catch(e){}}
 document.addEventListener('click',e=>{const z=e.target.closest&&e.target.closest('.lec [data-zoom]');if(z)openZoom(z.dataset.zoom)});
 
 /* ---------- Pantallas por sección ---------- */

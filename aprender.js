@@ -66,7 +66,7 @@ function vFicha(el,i){const r=RITMOS_PLANO[i];if(!r){vAtlas(el);return}const f=f
  const sec=(t,h)=>h?`<div class="lcard"><h4>${t}</h4>${h}</div>`:'';const ul=a=>a&&a.length?`<ul class="clean">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
  el.innerHTML=`<div class="lec">${back('#aprender/atlas','Atlas')}
  <div class="sec-head"><p class="eyebrow">${r.g} · ${i+1} de 36</p><h2>${r.n}</h2>${f.def?`<p class="lsub">${f.def}</p>`:''}</div>
- <div class="lcard"><div class="ecg-tools"><div class="seg" id="fseg"><button class="on" data-v="tira">Tira de ritmo</button><button data-v="doce">12 derivaciones</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-zoom="#ftr">Ampliar y medir</button><button class="btn small primary" id="fMon">Verlo en el monitor</button></div></div><div class="ecg-scroll" id="ftr"></div>${f.nota?`<p class="cmp-note">${f.nota}</p>`:''}</div>
+ <div class="lcard"><div class="ecg-tools"><div class="seg" id="fseg"><button class="on" data-v="tira">Tira de ritmo</button><button data-v="doce">12 derivaciones</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-zoom="#ftr">Ampliar</button><button class="btn small primary" id="fMon">Verlo en el monitor</button></div></div><div class="ecg-scroll" id="ftr"></div>${f.nota?`<p class="cmp-note">${f.nota}</p>`:''}</div>
  <details class="lcard g7wrap"><summary><h4 style="display:inline">Léelo tú paso a paso</h4><span class="muted small"> · lectura guiada en 7 pasos antes de ver los criterios</span></summary><div id="fGuia"></div></details>
  <div class="grid2">${sec('Criterios electrocardiográficos',ul(f.crit))}${sec('Causas',f.causas?`<p>${f.causas}</p>`:'')}${sec('Fisiopatología',f.fis?`<p>${f.fis}</p>`:'')}${sec('Cuadro clínico',f.cli?`<p>${f.cli}</p>`:'')}${sec('Epidemiología',f.epi?`<p>${f.epi}</p>`:'')}${sec('Estudios',f.est?`<p>${f.est}</p>`:'')}</div>
  ${sec('Conducta inicial',f.conducta?`<p>${f.conducta}</p>`:'')}
@@ -104,7 +104,7 @@ function vGuardia(el,i){const c=GC[i];if(!c){vGuardiaLista(el);return}const d=DE
  el.innerHTML=`<div class="lec">${back('#aprender/casos/guardia','Casos de guardia')}
  <div class="sec-head"><p class="eyebrow">Caso de guardia ${i+1} de ${GC.length}</p><h2>${c.t}</h2></div>
  <div class="lcard ctx"><div class="ctx-grid">${typeof CaseArt!=='undefined'?CaseArt.html({texto:c.edad+'. '+c.motivo+' '+c.ef,fc:Math.round(c.sv.fc),pa:Math.round(c.sv.pas)+'/'+Math.round(c.sv.pad),sat:Math.round(c.sv.sat)}):''}<div><h4>Expediente</h4><p><b>${c.edad}.</b> ${c.motivo}</p><p><b>Antecedentes:</b> ${c.ant}</p><p><b>Exploración:</b> ${c.ef}</p><p><b>Laboratorio:</b> ${c.lab}</p><div id="gv">${vit()}</div></div></div></div>
- <div class="lcard"><div class="ecg-tools"><span class="muted small">Electrocardiograma de 12 derivaciones · 25 milímetros por segundo</span><button class="btn small" data-zoom="#gtr">Ampliar y medir</button></div><div class="ecg-scroll" id="gtr">${d?Trazo.doce(d,c.par||{}):''}</div></div>
+ <div class="lcard"><div class="ecg-tools"><span class="muted small">Electrocardiograma de 12 derivaciones · 25 milímetros por segundo</span><button class="btn small" data-zoom="#gtr">Ampliar</button></div><div class="ecg-scroll" id="gtr">${d?Trazo.doce(d,c.par||{}):''}</div></div>
  <div id="gst"></div></div>`;
  const step=()=>{const box=$('#gst');if(k>=c.et.length){Stats.guardia(i,pts);box.innerHTML=`<div class="dx ${pts>=4?'ok':pts>=3?'neutral':'bad'}"><span class="ltag">Caso terminado</span><h3>${pts} de ${c.et.length} decisiones correctas</h3><p style="margin:0">${pts>=4?'El paciente evoluciona bien.':'Repasa las etapas en las que fallaste y vuelve a intentarlo.'}</p></div><div class="actions"><button class="btn" id="gRe">Repetir el caso</button>${i<GC.length-1?`<a class="btn primary" href="#aprender/casos/guardia/${i+1}">Siguiente caso ›</a>`:''}</div>`;$('#gRe').onclick=()=>vGuardia(el,i);return}
   const[q,cor,ops]=c.et[k];const L='ABCD';
@@ -123,7 +123,7 @@ function vPractica(el){const m=Stats.get().m||{};
  el.innerHTML=`${back('#aprender','Aprender a leer')}${head('','Práctica','Entrena el ojo con los 36 ritmos. Cada respuesta cuenta para tu progreso.')}
  <div class="subs">${MODOS.map(([id,t,d,ic,c],i)=>`<a class="card glass sub rise" style="--c:${c};--i:${i+3}" href="#aprender/practica/${id}"><span class="glow"></span><span class="ic">${svgI(ic,24)}</span><span class="go">${svgI('arrow',18)}</span><h3>${t}</h3><p>${d}${m[id]?` Mejor: ${m[id].best} %.`:''}</p></a>`).join('')}</div>`;cardFx()}
 function pregunta(excl){let i;do{i=Math.floor(Math.random()*RITMOS_PLANO.length)}while(excl&&excl.includes(i));const r=RITMOS_PLANO[i];
- const mismos=shuffle(RITMOS_PLANO.filter(x=>x.g===r.g&&x.n!==r.n)).slice(0,2),otros=shuffle(RITMOS_PLANO.filter(x=>x.n!==r.n&&!mismos.includes(x)));
+ const mismos=shuffle(RITMOS_PLANO.filter(x=>x.g===r.g&&x.n!==r.n&&distinto(x.n,r.n))).slice(0,2),otros=shuffle(RITMOS_PLANO.filter(x=>x.n!==r.n&&distinto(x.n,r.n)&&!mismos.includes(x)));
  const ops=shuffle([r,...mismos,...otros].slice(0,4));return{i,r,ops,seed:Math.floor(Math.random()*9000)+1}}
 function vModo(el,modo){if(modo==='tarjetas')return vTarjetas(el);if(modo==='enarm')return vEnarm(el);const M=MODOS.find(x=>x[0]===modo);if(!M){vPractica(el);return}
  const tot=modo==='rapida'?10:modo==='examen'?20:modo==='guardia'?12:999;let n=0,ok=0,vidas=3,hist=[],q=null,tLeft=modo==='contrarreloj'?180:0,timer=null,qT=0,usados=[];
@@ -172,7 +172,7 @@ function vEnarm(el){const Q=bancoEnarm(),R=[];let i=0,t=90,tm=null;
   <div class="actions"><button class="btn primary" id="eAg">Otro examen</button><a class="btn" href="#aprender/practica">Otros modos</a></div>`;$('#eAg').onclick=()=>vEnarm(el)};
  const show=()=>{if(i>=Q.length){fin();return}const q=Q[i];t=90;bar();
   $('#ez').innerHTML=`<div class="lcard ctx"><div class="ctx-grid">${typeof CaseArt!=='undefined'?CaseArt.html({texto:q.ctx,vitals:q.vit}):''}<div><h4>Caso clínico</h4><p class="ctx-tx">${q.ctx}</p><div class="vitals">${q.vit.map(v=>`<span>${v}</span>`).join('')}</div></div></div></div>
-  <div class="lcard"><div class="ecg-tools"><span class="muted small">Electrocardiograma de 12 derivaciones</span><button class="btn small" data-zoom="#eEcg">Ampliar y medir</button></div><div class="ecg-scroll" id="eEcg">${q.ecg()}</div></div>
+  <div class="lcard"><div class="ecg-tools"><span class="muted small">Electrocardiograma de 12 derivaciones</span><button class="btn small" data-zoom="#eEcg">Ampliar</button></div><div class="ecg-scroll" id="eEcg">${q.ecg()}</div></div>
   <div class="lcard"><h4>${q.q}</h4><div class="opts">${q.ops.map((o,j)=>`<button class="opt" data-j="${j}"><span class="letter">${'ABCD'[j]}</span><span class="otext">${o}</span></button>`).join('')}</div></div>`;
   $$('#ez .opt').forEach(b=>b.onclick=()=>ans(+b.dataset.j));window.scrollTo({top:0,behavior:'smooth'})};
  const ans=j=>{if(R[i])return;R[i]={sel:j,ok:j===Q[i].ok};$$('#ez .opt').forEach((b,k)=>b.classList.add(k===j?'sel':'dim'));setTimeout(()=>{i++;show()},450)};
@@ -213,7 +213,7 @@ function vProgreso(el){const o=Stats.get(),r=o.r||{};let n=0,k=0;Object.values(r
  $('#bkOut').onclick=()=>{const all={};for(let i=0;i<localStorage.length;i++){const k2=localStorage.key(i);if(k2.startsWith('ekg_'))all[k2]=localStorage.getItem(k2)}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'EKG',fecha:new Date().toISOString(),datos:all},null,1)],{type:'application/json'}));a.download='respaldo-ekg-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('Respaldo descargado')};
  $('#bkIn').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(!j.datos)throw 0;Object.entries(j.datos).forEach(([k2,v])=>{if(k2.startsWith('ekg_'))localStorage.setItem(k2,v)});toast('Respaldo restaurado');setTimeout(()=>location.reload(),900)}catch(e){toast('Ese archivo no es un respaldo válido')}};rd.readAsText(f)};
- $('#bkDel').onclick=()=>{if(!confirm('¿Borrar todo tu progreso de este dispositivo? No se puede deshacer.'))return;['ekg_stats','ekg_cajas','ekg_lec_answers','ekg_rdd'].forEach(k2=>localStorage.removeItem(k2));toast('Progreso borrado');vProgreso(el)}}
+ $('#bkDel').onclick=()=>{if(!confirm('¿Borrar todo tu progreso de este dispositivo? No se puede deshacer. Tus favoritos y tus notas se conservan.'))return;['ekg_stats','ekg_cajas','ekg_lec_answers','ekg_rdd','ekg_errores','ekg_repaso','ekg_semana','ekg_libro'].forEach(k2=>localStorage.removeItem(k2));toast('Progreso borrado');vProgreso(el)}}
 
 /* ---------- Bibliografía y créditos ---------- */
 function vBiblio(el){const refs=[

@@ -16,8 +16,8 @@ const SINT=[
  ['incons',/inconsciente|no responde|sin pulso|pierde el estado de alerta|paro/,'Sin respuesta','#8e8e93'],
  ['edema',/edema|piernas hinchadas/,'Edema','#7f8cff']];
 function parse(o){const t=low(o.texto);
- const sx=/\b(mujer|femenin|niña|señora|paciente de sexo femenino)/.test(t)?'f':'m';
- const m=t.match(/(\d+)\s*(años|meses)/),edad=m?(m[2]==='meses'?+m[1]/12:+m[1]):45;
+ const sx=/\b(mujer|femenin|niña|nacida|señora|paciente de sexo femenino)/.test(t)?'f':'m';
+ const m=t.match(/(\d+)\s*(años|meses)/),edad=/reci[eé]n nacid/.test(t)?.05:m?(m[2]==='meses'?+m[1]/12:+m[1]):45;
  const lugar=o.lugar||(/consulta|consultorio|control|chequeo|valoraci[oó]n preoperatoria/.test(t)?'Consultorio':/posoperatorio|hospitaliz|pase de visita|\bpiso\b|internad/.test(t)?'Hospitalización':/domicilio|en su casa|en casa/.test(t)?'Domicilio':/ambulancia|prehospitalari/.test(t)?'Ambulancia':'Urgencias');
  const neg=(re)=>{const g=new RegExp(re.source,'g');let m,any=false;while((m=g.exec(t))){const pre=t.slice(Math.max(0,m.index-26),m.index);if(!/(niega|sin|no presenta|no tiene|no hay|ni)\s+([a-záéíóúñ]+\s+){0,4}$/.test(pre))any=true;if(!m[0].length)g.lastIndex++}return any};
  const s=SINT.filter(x=>neg(x[1]));

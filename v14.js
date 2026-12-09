@@ -33,34 +33,10 @@ const NUEVAS=[
 /* ---------- Registro de errores: cada fallo suma 2; cada acierto resta 1; en 0 queda dominado ---------- */
 const EK='ekg_errores';
 const eGet=()=>{try{return JSON.parse(localStorage.getItem(EK))||{r:{},ok:0}}catch(e){return{r:{},ok:0}}};
-const ePut=o=>{try{localStorage.setItem(EK,JSON.stringify(o))}catch(e){}};
-{const orig=Stats.ritmo;Stats.ritmo=(n,ok)=>{orig(n,ok);const o=eGet();if(!ok)o.r[n]=Math.min(6,(o.r[n]||0)+2);else if(o.r[n]){o.r[n]--;if(o.r[n]<=0){delete o.r[n];o.ok=(o.ok||0)+1;try{toast('Dominaste: '+n)}catch(e){}}}ePut(o)}}
-
-function vErrores(el){const o=eGet(),lista=Object.entries(o.r).sort((a,b)=>b[1]-a[1]),lec=(LEC.failedIdx&&LEC.failedIdx())||[],st=Stats.get().g||{},GC=window.ECGC||[];
- const guar=Object.entries(st).filter(([,p])=>p<4).map(([i,p])=>[+i,p]).filter(([i])=>GC[i]);
- el.innerHTML=`${back('#aprender','Aprender a leer')}${head('Repaso de mis errores','Cada ritmo que fallas en cualquier práctica entra aquí. Sale cuando lo aciertas las veces necesarias.')}
- <div class="lec" style="margin-top:22px">
- <div class="grid3"><div class="lcard stat"><div class="big-num">${lista.length}</div><div class="muted small">Ritmos por dominar</div></div><div class="lcard stat"><div class="big-num">${o.ok||0}</div><div class="muted small">Ritmos que ya dominaste</div></div><div class="lcard stat"><div class="big-num">${lec.length+guar.length}</div><div class="muted small">Casos por repetir</div></div></div>
- ${lista.length?`<div class="lcard"><h4>Ritmos por dominar</h4><div class="chips">${lista.map(([n,c])=>`<a class="chip" href="#aprender/atlas/${idx(n)}">${n} <b style="opacity:.6">· ${c}</b></a>`).join('')}</div><div class="actions"><button class="btn primary" id="erGo">Empezar el repaso</button></div></div>`
-  :`<div class="lcard" style="text-align:center">${typeof Arte!=='undefined'?Arte.fig('vacio','mini'):''}<h4>Sin ritmos pendientes</h4><p class="muted">Practica en <a href="#aprender/practica" style="color:var(--accent)">Práctica</a> o en el ritmo del día; lo que falles aparecerá aquí.</p></div>`}
- <div id="erQz"></div>
- ${lec.length||guar.length?`<div class="lcard"><h4>Casos que te salieron mal</h4><ul class="res-list">${lec.map(i=>`<li data-href="#aprender/casos/lectura/${i}"><span>Caso de lectura ${i+1}: ${esc(LEC.CASES[i].titulo)}</span><span class="st bad">Fallado</span></li>`).join('')}${guar.map(([i,p])=>`<li data-href="#aprender/casos/guardia/${i}"><span>Caso de guardia ${i+1}: ${esc(GC[i].t)}</span><span class="st bad">${p} de 5</span></li>`).join('')}</ul></div>`:''}
- </div>`;
- $$('.res-list li',el).forEach(li=>li.onclick=()=>location.hash=li.dataset.href);
- const go=$('#erGo');if(go)go.onclick=()=>{go.closest('.lcard').hidden=true;quiz()};
- function quiz(){const box=$('#erQz');let n=0;
-  const next=()=>{const r=eGet(),l=Object.entries(r.r);if(!l.length){box.innerHTML=`${typeof Arte!=='undefined'?Arte.fig('vacio','mini'):''}<div class="dx ok"><span class="ltag">Repaso terminado</span><h3>Ya no tienes ritmos pendientes</h3><p style="margin:0">Dominaste todo lo que habías fallado.</p></div><div class="actions"><a class="btn primary" href="#aprender/progreso">Ver mis medallas</a></div>`;return}
-   const bag=l.flatMap(([nm,c])=>Array(c).fill(nm)),nm=bag[Math.floor(Math.random()*bag.length)],r0=RITMOS_PLANO.find(x=>x.n===nm);if(!r0){delete r.r[nm];ePut(r);next();return}
-   const mismos=shuffle(RITMOS_PLANO.filter(x=>x.g===r0.g&&x.n!==nm)).slice(0,2),otros=shuffle(RITMOS_PLANO.filter(x=>x.n!==nm&&!mismos.includes(x)));const ops=shuffle([r0,...mismos,...otros].slice(0,4)),d=RDEF[nm],seed=Math.floor(Math.random()*9000)+1;
-   box.innerHTML=`<div class="lcard"><p class="eyebrow">Repaso ${++n} · quedan ${l.length} ritmo${l.length===1?'':'s'}</p><div class="ecg-scroll strip-wrap">${Trazo.tira(d.def,d.p,{dur:8,seed})}</div><h4 style="margin-top:12px">¿Qué ritmo es?</h4><div class="opts">${ops.map((x,j)=>`<button class="opt" data-j="${j}"><span class="letter">${'ABCD'[j]}</span><span class="otext">${x.n}</span></button>`).join('')}</div><div id="erFb"></div></div>`;
-   $$('.opt',box).forEach(b=>b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;const sel=ops[+b.dataset.j],ok=sel.n===nm;Stats.ritmo(nm,ok);
-    $$('.opt',box).forEach((x,k)=>x.classList.add(ops[k].n===nm?'ok':x===b?'bad':'dim'));const f=APR.ficha(nm),q=eGet().r[nm]||0;
-    $('#erFb').innerHTML=`<div class="dx ${ok?'ok':'bad'}" style="margin-top:14px"><span class="ltag">${ok?'Correcto':'Incorrecto'}</span><h3>${nm}</h3>${f.crit.length?ul(f.crit.slice(0,4)):''}<p class="muted small" style="margin:8px 0 0">${q?`Te faltan ${q} acierto${q===1?'':'s'} para dominarlo.`:'¡Dominado!'}</p></div><div class="actions"><button class="btn primary" id="erN">Siguiente</button><a class="btn" href="#aprender/atlas/${idx(nm)}">Ver ficha</a></div>`;
-    $('#erN').onclick=()=>{delete box.dataset.done;next();box.scrollIntoView({behavior:'smooth',block:'start'})}})};
-  next()}}
+/* Desde la versión 1.6 los fallos los lleva el repaso inteligente (v16-extra.js); aquí solo queda la cuenta anterior de ritmos dominados */
 
 /* ---------- Medallas y logros (se agregan a Mi progreso) ---------- */
-function logros(){const o=Stats.get(),r=o.r||{},e=o.e||{},m=o.m||{},g=o.g||{},lec=LEC.score(),GC=window.ECGC||[],er=eGet(),rdd=store.get('rdd',{}),racha=Stats.racha();
+function logros(){const o=Stats.get(),r=o.r||{},e=o.e||{},m=o.m||{},g=o.g||{},lec=LEC.score(),GC=window.ECGC||[],er=eGet(),rdd=store.get('rdd',{}),racha=Stats.racha(),rep=store.get('repaso',{}),sem=store.get('semana',{}),semC=Object.keys(sem.c||{}).length,semR=Object.values(sem.r||{}).filter(x=>x.best>=8).length;
  const tot=Object.values(r).reduce((a,x)=>a+x.n,0),vistos=RITMOS_PLANO.filter(x=>r[x.n]).length,dom=RITMOS_PLANO.filter(x=>r[x.n]&&r[x.n].n>=3&&r[x.n].ok/r[x.n].n>=.8).length,
   esc80=Object.values(e).filter(x=>x>=80).length,perf=Object.values(e).some(x=>x>=100),gu=Object.keys(g).length;
  return[['Primer trazo','Lee tu primer electrocardiograma',Math.min(tot,1),1],['Ojo entrenado','Lee 100 trazos',tot,100],['Ojo clínico','Lee 500 trazos',tot,500],
@@ -68,7 +44,7 @@ function logros(){const o=Stats.get(),r=o.r||{},e=o.e||{},m=o.m||{},g=o.g||{},le
   ['Constancia','Estudia 7 días seguidos',racha,7],['Disciplina de residente','Estudia 30 días seguidos',racha,30],['Ritmo del día','Racha de 7 días en el ritmo del día',rdd.streak||0,7],
   ['Lector fino','Resuelve bien todos los casos de lectura',lec.ok,LEC.CASES.length],['Guardia completa','Termina todos los casos de guardia',gu,GC.length],
   ['Código perfecto','Saca 100 en un escenario del monitor',perf?1:0,1],['Líder del código','Saca 80 o más en 10 escenarios',esc80,10],
-  ['Listo para el ENARM','Saca 80 % o más en el examen tipo ENARM',(m.enarm&&m.enarm.best>=80)?1:0,1],['Aprendo de mis errores','Domina 10 ritmos que habías fallado',er.ok||0,10]]}
+  ['Listo para el ENARM','Saca 80 % o más en el examen tipo ENARM',(m.enarm&&m.enarm.best>=80)?1:0,1],['Aprendo de mis errores','Domina 10 ritmos que habías fallado',(er.ok||0)+(rep.dom||0),10],['Cita semanal','Resuelve 4 casos de la semana',semC,4],['Cuatro retos','Gana medalla en 4 retos semanales',semR,4]]}
 function logrosHTML(){const L=logros(),n=L.filter(x=>x[2]>=x[3]).length;
  return`<div class="lcard"><h4>Medallas y logros <span class="muted small">· ${n} de ${L.length}</span></h4><div class="medals">${L.map(([t,d,v,meta])=>{const ok=v>=meta,p=Math.min(100,Math.round(v/meta*100));
   return`<div class="medal ${ok?'ok':''}"><span class="mic">${svgI('medal',26)}</span><b>${t}</b><small>${d}</small>${ok?'<em>Conseguida</em>':`<i><s style="width:${p}%"></s></i><em>${Math.min(v,meta)} de ${meta}</em>`}</div>`}).join('')}</div>
@@ -120,7 +96,7 @@ function vAlg(el,which){which=ALG[which]?which:'paro';const A=ALG[which];clearIn
  <div class="chips" style="margin-bottom:14px">${Object.entries(ALG).map(([k,x])=>`<a class="chip ${k===which?'on':''}" href="#aprender/algoritmos/${k}">${x.t.replace(' del adulto','').replace(': algoritmo de Brugada','')}</a>`).join('')}</div>
  ${A.crono?`<div class="crono"><div><small>Tiempo total</small><b id="aTot">0:00</b></div><div><small>Ciclo de 2 minutos</small><b id="aCic">—</b></div><div><small>Desde la última adrenalina</small><b id="aAdr">sin dosis</b></div></div>
   <div class="actions" style="margin-top:0"><button class="btn" id="aAd">Adrenalina dada</button><button class="btn" id="aAm">Antiarrítmico dado</button></div>`:''}
- ${A.qrs?`<div class="lcard"><div class="ecg-tools"><div class="seg" id="qEj">${QRS_EJ.map((x,i)=>`<button class="${i?'':'on'}" data-i="${i}">${x.n}</button>`).join('')}</div><button class="btn small" data-zoom="#qTr">Ampliar y medir</button></div><div class="ecg-scroll" id="qTr"></div></div>`:''}
+ ${A.qrs?`<div class="lcard"><div class="ecg-tools"><div class="seg" id="qEj">${QRS_EJ.map((x,i)=>`<button class="${i?'':'on'}" data-i="${i}">${x.n}</button>`).join('')}</div><button class="btn small" data-zoom="#qTr">Ampliar</button></div><div class="ecg-scroll" id="qTr"></div></div>`:''}
  <div id="aNode"></div><div class="lcard" id="aLogC" hidden><h4>Lo que llevas</h4><ol class="alog" id="aLog"></ol></div>
  <div class="actions"><button class="btn" id="aRe">Empezar de nuevo</button><button class="btn primary" id="aMon">Practicar en el monitor</button></div>
  <p class="muted small" style="margin-top:12px">Basado en los algoritmos de soporte vital avanzado del adulto de la Asociación Americana del Corazón (guías 2025). Es material de estudio: sigue los protocolos de tu hospital.</p></div>`;
@@ -170,7 +146,7 @@ const VAR=[
 const EDADES=[['Recién nacido (0 a 1 mes)','100 a 205 por minuto','+110 grados (de +30 a +180)'],['Lactante (1 mes a 1 año)','100 a 180','+70 (de +10 a +125)'],['De 1 a 3 años','98 a 140','+60 (de +10 a +110)'],['Preescolar (3 a 5 años)','80 a 120','+60 (de +20 a +120)'],['Escolar (6 a 11 años)','75 a 118','+60 (de +20 a +120)'],['Adolescente (12 a 15 años)','60 a 100','+60 (de +20 a +120)'],['Adulto','60 a 100','+50 (de −30 a +105)']];
 function vVariantes(el){el.innerHTML=`${back('#aprender','Aprender a leer')}${head('Variantes normales','Trazos que asustan pero son normales. Saber reconocerlos evita estudios y tratamientos de más.')}
  <div class="lec" style="margin-top:20px">${VAR.map((v,i)=>{const d=DEF(v.id),inf=d.info;return`<div class="lcard"><p class="eyebrow">Variante ${i+1}</p><h3 style="font-size:22px;margin:2px 0 6px">${v.t}</h3><p class="lsub" style="margin:0 0 10px">${inf.def}</p>
-  <div class="ecg-tools"><span class="muted small">12 derivaciones</span><button class="btn small" data-zoom="#vTr${i}">Ampliar y medir</button></div><div class="ecg-scroll" id="vTr${i}">${Trazo.doce(d,v.p,v.seed)}</div>
+  <div class="ecg-tools"><span class="muted small">12 derivaciones</span><button class="btn small" data-zoom="#vTr${i}">Ampliar</button></div><div class="ecg-scroll" id="vTr${i}">${Trazo.doce(d,v.p,v.seed)}</div>
   <div class="grid2" style="margin-top:12px"><div><h4>Criterios</h4>${ul(inf.crit)}</div><div><h4>En la práctica</h4><p>${v.extra}</p></div></div></div>`}).join('')}
  <div class="lcard"><h4>El niño por edades</h4><p class="muted small">Frecuencia cardiaca despierto y eje del QRS promedio (rango). Fuente: Park, Pediatric Cardiology for Practitioners, y valores de soporte vital avanzado pediátrico de la Asociación Americana del Corazón.</p>
   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Edad</th><th>Frecuencia</th><th>Eje del QRS</th></tr></thead><tbody>${EDADES.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>
@@ -183,7 +159,7 @@ function vMP(el,i){const L=window.MP_RITMOS||[];
   <div class="lec"><div class="lcard" style="margin-top:20px"><h4>El código de tres letras</h4>${ul(['Primera letra: cámara que estimula (A aurícula, V ventrículo, D ambas)','Segunda letra: cámara que detecta','Tercera letra: respuesta al detectar (I se inhibe, T dispara, D ambas)','Un imán sobre el generador lo pasa a modo asincrónico (estimula sin detectar)'])}</div></div>`;return}
  const x=L[i],inf=x.def.info,f=x.f;
  el.innerHTML=`<div class="lec">${back('#aprender/marcapasos','Marcapasos definitivo')}<div class="sec-head"><p class="eyebrow">Marcapasos definitivo · ${i+1} de ${L.length}</p><h2>${x.n}</h2><p class="lsub">${inf.def}</p></div>
- <div class="lcard"><div class="ecg-tools"><div class="seg" id="mseg"><button class="on" data-v="tira">Tira de ritmo</button><button data-v="doce">12 derivaciones</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-zoom="#mtr">Ampliar y medir</button><button class="btn small primary" id="mMon">Verlo en el monitor</button></div></div><div class="ecg-scroll" id="mtr"></div></div>
+ <div class="lcard"><div class="ecg-tools"><div class="seg" id="mseg"><button class="on" data-v="tira">Tira de ritmo</button><button data-v="doce">12 derivaciones</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-zoom="#mtr">Ampliar</button><button class="btn small primary" id="mMon">Verlo en el monitor</button></div></div><div class="ecg-scroll" id="mtr"></div></div>
  <div class="grid2"><div class="lcard"><h4>Criterios electrocardiográficos</h4>${ul(inf.crit)}</div><div class="lcard"><h4>Causas</h4><p>${f.causas}</p></div></div>
  <div class="lcard"><h4>Conducta inicial</h4><p>${f.conducta}</p></div><div class="lcard pearl"><h4>Perla clínica</h4><p style="margin:0">${f.perla}</p></div>
  <div class="lfoot">${i>0?`<a class="btn" href="#aprender/marcapasos/${i-1}">‹ ${L[i-1].n}</a>`:'<span></span>'}${i<L.length-1?`<a class="btn primary" href="#aprender/marcapasos/${i+1}">${L[i+1].n} ›</a>`:'<span></span>'}</div></div>`;
@@ -192,9 +168,9 @@ function vMP(el,i){const L=window.MP_RITMOS||[];
  $('#mMon').onclick=()=>{if(Monitor.presetExtra)Monitor.presetExtra(x,{back:'#aprender/marcapasos/'+i,label:'Volver a la ficha'});location.hash='#monitor'}}
 
 /* ---------- Enrutador: secciones nuevas y medallas en Mi progreso ---------- */
+window.V14={BOLS,ALG};
 const orig=APR.route;
 APR.route=(el,parts)=>{const[sec,a]=parts;if(sec!=='algoritmos')clearInterval(AT);
- if(sec==='errores'){vErrores(el);return}
  if(sec==='algoritmos'){vAlg(el,a||'paro');return}
  if(sec==='bolsillo'){vBolsillo(el);return}
  if(sec==='variantes'){vVariantes(el);return}
