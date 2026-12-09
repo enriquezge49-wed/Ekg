@@ -7,8 +7,8 @@
 <title>EKG</title>
 <meta name="description" content="Aprender a leer el electrocardiograma y monitor de signos vitales interactivo.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/v3/favicon-48.png" sizes="48x48">
-<link rel="apple-touch-icon" href="icons/v3/apple-touch-icon.png">
+<link rel="icon" href="icons/v4/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/v4/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EKG">
@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="leccion.css">
 <link rel="stylesheet" href="v13.css">
 <link rel="stylesheet" href="v14.css">
+<link rel="stylesheet" href="v15.css">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -44,7 +45,7 @@
 <!-- Barra superior de la aplicación -->
 <header class="bar" id="bar">
   <a class="logo" id="logo" href="#inicio" aria-label="Ir al inicio">
-    <img class="mark mark-img" src="icons/v2/icon-192.png" width="30" height="30" alt="">
+    <span class="mark buho-mark"><svg class="buho" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bhgl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14306b"/><stop offset=".55" stop-color="#0d2a66"/><stop offset="1" stop-color="#1a5ad0"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#bhgl)"/><g transform="translate(13 14) scale(.74)"><path d="M18 11Q23 25 33 29.5Q50 23 67 29.5Q77 25 82 11Q87 30 82.5 45Q87 63 75.5 77Q64 89 50 97Q36 89 24.5 77Q13 63 17.5 45Q13 30 18 11Z" fill="#f2f7ff"/> <path d="M24 52Q26 69 37 81M76 52Q74 69 63 81" fill="none" stroke="#c3d5f3" stroke-width="2.6" stroke-linecap="round"/> <path d="M24.5 33.5Q38 26.5 50 37Q62 26.5 75.5 33.5" fill="none" stroke="#c3d5f3" stroke-width="2.4" stroke-linecap="round"/> <g class="b-ojos"><circle cx="37.5" cy="44" r="12.2" fill="#0b2a5e"/><circle cx="62.5" cy="44" r="12.2" fill="#0b2a5e"/> <circle cx="37.5" cy="44" r="7.4" fill="#5aaaff"/><circle cx="62.5" cy="44" r="7.4" fill="#5aaaff"/> <circle cx="37.5" cy="44" r="4.4" fill="#0b2a5e"/><circle cx="62.5" cy="44" r="4.4" fill="#0b2a5e"/> <circle cx="35.6" cy="42" r="1.7" fill="#fff"/><circle cx="60.6" cy="42" r="1.7" fill="#fff"/></g> <path d="M46.2 54.5L50 52.3L53.8 54.5L50 61.5Z" fill="#5aaaff"/> <path class="b-tr" d="M29 74H39.5L42 70.5L44.5 74H46L49.5 62.5L53.5 84L57 70L59.5 74H71" fill="none" stroke="#0b2a5e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>
     <span class="logotx">EKG</span>
   </a>
   <div class="spacer"></div>
@@ -71,6 +72,7 @@
 <script src="monitor.js"></script>
 <script src="trazo.js"></script>
 <script src="ilustra.js"></script>
+<script src="v15.js"></script>
 <script src="v14-datos.js"></script>
 <script src="leccion.js"></script>
 <script src="fichas.js"></script>
