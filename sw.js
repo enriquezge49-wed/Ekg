@@ -1,6 +1,6 @@
 /* Funcionamiento sin internet: guarda la aplicación en el dispositivo */
 const CACHE='ekg-1.5';
-const APP=['./','index.html','app.css','monitor.css','app.js','motor.js','ritmos.js','monitor.js','trazo.js','leccion.js','leccion.css','v13.css','v14.css','v14-datos.js','v14-guardia.js','v14.js','v15.js','v15.css','v16.js','v16.css','ilustra.js','fichas.js','casos-guardia.js','aprender.js','manifest.webmanifest','icons/v4/icon-192.png','icons/v4/icon-512.png','icons/v4/maskable-512.png','icons/v4/apple-touch-icon.png','icons/v4/favicon-48.png'];
+const APP=['./','index.html','app.css','monitor.css','app.js','motor.js','ritmos.js','monitor.js','trazo.js','leccion.js','leccion.css','v13.css','v14.css','v14-datos.js','v14-guardia.js','v14.js','v15.js','v15.css','v16.js','v16-libro.js','v16-fundamentos.js','v16-pasos.js','v16-atlas.js','v16-otros.js','v16.css','ilustra.js','fichas.js','casos-guardia.js','aprender.js','manifest.webmanifest','icons/v4/icon-192.png','icons/v4/icon-512.png','icons/v4/maskable-512.png','icons/v4/apple-touch-icon.png','icons/v4/favicon-48.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(APP)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

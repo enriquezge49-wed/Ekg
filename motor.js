@@ -189,7 +189,7 @@ const REFS={
   AHA4:'Rautaharju PM, et al. Recomendaciones AHA/ACCF/HRS. Parte IV: segmento ST, ondas T y U, e intervalo QT. Circulation. 2009.',
   AHA5:'Hancock EW, et al. Recomendaciones AHA/ACCF/HRS. Parte V: cambios electrocardiográficos asociados a hipertrofia de cavidades. Circulation. 2009.',
   AHA6:'Wagner GS, et al. Recomendaciones AHA/ACCF/HRS. Parte VI: isquemia e infarto agudos. Circulation. 2009.',
-  UDMI:'Thygesen K, et al. Cuarta definición universal del infarto de miocardio (2018). European Heart Journal. 2019.',
+  UDMI:'Mills NL, et al. Quinta definición universal del infarto de miocardio (2026). European Heart Journal. 2026;47:5911-5958.',
   SCA:'Byrne RA, et al. Guía 2023 de la Sociedad Europea de Cardiología para el manejo de los síndromes coronarios agudos. European Heart Journal. 2023.',
   TSV:'Brugada J, et al. Guía 2019 de la Sociedad Europea de Cardiología para el manejo de la taquicardia supraventricular. European Heart Journal. 2020.',
   FA:'Van Gelder IC, et al. Guía 2024 de la Sociedad Europea de Cardiología para el manejo de la fibrilación auricular. European Heart Journal. 2024.',
@@ -199,7 +199,7 @@ const REFS={
   ALS:'Asociación Americana del Corazón. Parte 9: Soporte vital avanzado en adultos. Guías 2025 de reanimación cardiopulmonar y atención cardiovascular de emergencia. Circulation. 2025.',
   ESP:'Asociación Americana del Corazón. Parte 10: Circunstancias especiales de reanimación (hiperpotasemia, hipotermia, intoxicaciones). Guías 2025. Circulation. 2025.',
   PERI:'Schulz-Menger J, et al. Guía 2025 de la Sociedad Europea de Cardiología para el manejo de miocarditis y pericarditis. European Heart Journal. 2025;46:3952-4041.',
-  TEP:'Konstantinides SV, et al. Guía 2019 de la Sociedad Europea de Cardiología para el diagnóstico y manejo de la embolia pulmonar aguda. European Heart Journal. 2020.',
+  TEP:'Creager MA, et al. Guía 2026 AHA/ACC y otras sociedades para la evaluación y el manejo de la embolia pulmonar aguda en adultos. Circulation. 2026;153:e977-e1051.',
   BRU:'Antzelevitch C, et al. Conferencia de consenso de expertos sobre síndromes de onda J. Heart Rhythm. 2016.'
 };
 const add=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];

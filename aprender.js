@@ -221,7 +221,7 @@ function vBiblio(el){const refs=[
  'Surawicz B, et al. Recomendaciones AHA/ACCF/HRS para la estandarización e interpretación del electrocardiograma, parte III: trastornos de la conducción intraventricular. Circulation. 2009;119:e235-e240.',
  'Rautaharju PM, et al. Misma serie, parte IV: segmento ST, ondas T y U, e intervalo QT. Circulation. 2009;119:e241-e250.',
  'Hancock EW, et al. Misma serie, parte V: hipertrofia de cavidades. Circulation. 2009.','Wagner GS, et al. Misma serie, parte VI: isquemia e infarto agudos. Circulation. 2009.',
- 'Thygesen K, et al. Cuarta definición universal del infarto de miocardio. Circulation. 2018;138:e618-e651.',
+ 'Mills NL, et al. Quinta definición universal del infarto de miocardio (2026). Eur Heart J. 2026;47:5911-5958.',
  'Asociación Americana del Corazón. Parte 9: soporte vital avanzado del adulto. Guías 2025 de reanimación cardiopulmonar y atención cardiovascular de emergencia. Circulation. 2025;152(suplemento 2). Con sus algoritmos de paro, bradicardia, taquicardia y cardioversión eléctrica.',
  'Asociación Americana del Corazón. Parte 10: circunstancias especiales de reanimación. Guías 2025. Circulation. 2025.',
  'Byrne RA, et al. Guía 2023 de la Sociedad Europea de Cardiología de síndromes coronarios agudos. Eur Heart J. 2023;44:3720-3826.',
