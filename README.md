@@ -1,6 +1,6 @@
 # EKG
 
-Versión 1.6: https://enriquezge49-wed.github.io/Ekg/
+Versión 1.8: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,6 +33,16 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 1.8
+
+- Escáner para practicar (`#escanear`), tercer botón del inicio. Herramienta de estudio: no da indicaciones de tratamiento ni sirve para decidir la atención de un paciente.
+- Cámara dentro de la aplicación con guía en vivo (orillas de la hoja, luz, distancia) y disparo automático; si el dispositivo no lo permite, usa la cámara del sistema. También acepta fotos de la galería, arrastrar y pegar.
+- `esc-vision.js`: esquinas con bordes verificados, enderezado por perspectiva y por la inclinación de la propia cuadrícula (corrige hojas torcidas o curvas), tamaño de la cuadrícula, renglones, latidos y frecuencia. Sin bibliotecas externas. `esc-trabajo.js` lo corre en un hilo aparte.
+- `esc-reglas.js`: criterios y bibliografía. `Reglas.interpreta(respuestas)` solo aplica criterios publicados a lo que contestó el estudiante.
+- `escaner.js` y `escaner.css`: pantallas, historial (IndexedDB `ekg_escaner`; claves `ekg_esc_modo`, `ekg_esc_hist`, `ekg_esc_auto`, `ekg_esc_hechos`) y ocho ejemplos simulados en `ejemplos/`.
+- Privacidad: la foto no sale del dispositivo; el encabezado se tapa y se recorta antes de guardar; cada usuario elige guardar, preguntar o no guardar.
+- Solo criterios para adultos.
 
 ## Versión 1.7
 

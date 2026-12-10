@@ -2,7 +2,7 @@
   "id": "./",
   "name": "EKG",
   "short_name": "EKG",
-  "description": "Aprender a leer el electrocardiograma y monitor de signos vitales interactivo.",
+  "description": "Aprender a leer el electrocardiograma, monitor de signos vitales interactivo y escáner para practicar.",
   "lang": "es-MX",
   "start_url": "./",
   "scope": "./",

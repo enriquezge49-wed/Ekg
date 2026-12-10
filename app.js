@@ -1,4 +1,4 @@
-/* EKG · versión 1.7
+/* EKG · versión 1.8
    Realizado por Dr. Genaro Chicatti Enríquez · Colaborador: Dr. Juvenal Rasgado Gurrion */
 'use strict';
 const $=(s,r=document)=>r.querySelector(s);
@@ -9,11 +9,12 @@ const store={
   get(k,d){try{const v=localStorage.getItem('ekg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('ekg_'+k,JSON.stringify(v))}catch(e){}}
 };
-const VERSION='Versión 1.7';
+const VERSION='Versión 1.8';
 const AVISO='EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reemplaza la valoración de un médico, el juicio clínico ni los protocolos de tu hospital. Ante cualquier decisión sobre un paciente, consulta a un profesional de la salud.';
 const VISITANTE_PREVIO=(()=>{try{return localStorage.getItem('ekg_theme')!==null}catch(e){return false}})();
 /* Novedades: la primera es la versión actual. Se muestran en la pestañita de «Nueva actualización». */
 const NOVEDADES=[
+ ['Versión 1.8',['Nuevo botón en el inicio: Escanear para practicar. Fotografía un electrocardiograma en papel, contesta lo que ves y recibe una lectura razonada, con sus criterios y su bibliografía.','Cámara con guía en vivo: marca la orilla de la hoja, te dice si falta luz o si debes acercarte, y toma la foto sola cuando la tienes quieta.','La foto se endereza sola, aunque la hoja esté torcida o un poco curva. La aplicación mide la cuadrícula, encuentra el trazo y propone los latidos; tú los confirmas o los corriges con un toque.','Escucha el ritmo de tu propia foto: un cursor recorre el papel a su velocidad real y suena en cada latido.','Modo rápido con cinco preguntas y dibujos de apoyo, o modo completo con compás para PR, QRS y QT, eje, ondas Q y voltaje.','Al terminar, tus hallazgos quedan marcados sobre cada derivación de la foto, con lo que falta revisar y otras posibilidades.','Ocho ejemplos para practicar sin necesidad de una foto.','Privacidad: puedes tapar los datos del paciente, la foto no sale de tu dispositivo y tú decides si se guarda.','Es una herramienta de estudio: no la uses para decidir la atención de un paciente.']],
  ['Versión 1.7',['Órdenes al equipo, ahora en un panel junto al trazo: código, vía aérea, descarga, fármacos y estudios. Das varias órdenes seguidas sin dejar de ver el monitor.','La enfermera avisa al empezar y al terminar cada cosa: «Pasando adrenalina, 1 miligramo», «Intubando», «Ya captura a 60 miliamperios». También desde los botones de siempre.','La enfermera te dice si el paciente mejora, sigue igual o empeora según lo que hagas.','Caso aleatorio: no sabes el diagnóstico y tienes 20 minutos para resolverlo. Los datos cambian cada vez y al final ves qué faltó.','12 casos nuevos en el monitor, 30 en total: anafilaxia, neumotórax a tensión, edema agudo pulmonar, choque séptico, opioides, hipopotasemia, Mobitz II, fibrilación auricular inestable, hemorragia, hipotermia, ahogamiento y deshidratación en el lactante.','Los bloqueos del monitor ya no fallan siempre en el mismo latido: cambian el lugar, la proporción y el escape.','Medicamentos y procedimientos nuevos: adrenalina intramuscular, furosemida, nitroglicerina y potasio en infusión, sangre, antibiótico, descompresión con aguja, recalentamiento y presión positiva no invasiva.','Corrección: en la fibrilación auricular con Wolff-Parkinson-White la cardioversión empieza con al menos 200 joules (guía 2025 de la Asociación Americana del Corazón).']],
  ['Versión 1.6',['Inicio nuevo: el clima de tu ciudad, con un fondo que cambia según el cielo y la hora, y la frase del día. El ritmo del día queda abajo, a todo lo ancho. Si escribes tu nombre, el saludo lo usa.','Aprender a fondo: 60 lecturas por apartados con bibliografía médica citada. Toca un término resaltado, como «cara lateral», y se ilumina en el dibujo.','Corazón anatómico en Aprender: late y el impulso eléctrico lo recorre desde el nodo sinusal hasta las fibras de Purkinje. Tócalo para ver los nombres.','Buscador: la lupa de la barra superior encuentra ritmos, temas, casos, dosis y tus notas. Entiende siglas y corrige errores de dedo.','Compás para medir R–R, PR, QRS, QT y voltaje en el atlas, los casos, el ritmo del día y el monitor, donde pausa todo mientras mides.','Repaso inteligente: lo que fallas regresa en 1, 3, 7, 14 y 30 días, con un calendario de dos semanas.','Esta semana: cada lunes, un caso clínico nuevo con cuatro decisiones y un reto con medalla.','Favoritos y notas en cada tema. Entran en tu respaldo.','Criterios de infarto actualizados con la Quinta Definición Universal (2026).','Monitor mejor acomodado: en celular y tableta ya no se cortan ni se enciman los botones.','La app abre al instante con la copia guardada, aunque el internet esté lento. Las actualizaciones se descargan aparte y te avisan con esta pestañita.']],
  ['Versión 1.5',['Nuevo logo: un búho con el trazo del electrocardiograma en el pecho. También es el ícono de la aplicación instalada y de la Play Store.','Inicio renovado: panel azul con un corazón que late al ritmo de un trazo brillante que cruza la pantalla.','Frase del día junto al ritmo del día: cambia sola cada día y, si la tocas, sale otra.','Las tarjetas de Aprender y Monitor traen su propia ilustración animada.','Cada pantalla tiene una ilustración distinta: el sistema de conducción en Aprender, el torso con sus electrodos en el instructivo, el trazo que se vuelve barras en Mi progreso, la libreta en la Guía de bolsillo, la vara de Asclepio en Bibliografía, el corazón con engrane en Ajustes y más.','En modo ahorro las ilustraciones se quedan quietas para cuidar la batería.']],
@@ -168,11 +169,13 @@ function route(){
  const h=(location.hash||'#inicio').slice(1)||'inicio';
  const app=$('#app');
  const hasMon=typeof Monitor!=='undefined';
+ const antes=current,esEsc=typeof Escaner!=='undefined';if(esEsc&&antes.startsWith('escanear')&&!h.startsWith('escanear'))Escaner.cierra();
  if(current==='monitor'&&h!=='monitor'&&hasMon){Monitor.unmount();setTimeout(netLoop,60)}
  current=h;
  if(h==='monitor'){document.body.classList.add('mon-on');app.innerHTML='';hasMon&&Monitor.mount(app);return}
  document.body.classList.remove('mon-on');
  const parts=h.split('/'),[a,b]=parts;
+ if(a==='escanear'&&esEsc){Escaner.route(h,antes);return}
  const deco=()=>{if(typeof Arte!=='undefined')Arte.decorar(app,h)};
  if(a==='aprender'&&b&&typeof APR!=='undefined'){if(APR.route(app,parts.slice(1))===false)app.innerHTML=vAprender();deco();window.scrollTo(0,0);cardFx();return}
  app.innerHTML=a==='aprender'?vAprender():a==='instructivo'?vGuia():vInicio();deco();

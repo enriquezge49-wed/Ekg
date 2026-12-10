@@ -8,6 +8,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 I.user='<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.6 8-6.6s7.2 2.4 8 6.6"/>';
 I.pin='<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>';
 I.loc='<path d="M3 11l18-8-8 18-2-8z"/>';
+I.scan='<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M5 12h4l1.500-3.500 3 7 1.500-3.500h4"/>';
 I.search='<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
 
 /* ---------- Nombre del estudiante (se guarda solo en este dispositivo) ---------- */
@@ -100,6 +101,8 @@ const ondaArt=`<svg class="card-art onda16" viewBox="0 0 220 110" aria-hidden="t
  <path class="o16-l" pathLength="1" d="M6 70H52L60 62L68 70H78L85 78L95 14L105 98L112 70H134Q148 54 162 70H214" stroke="url(#o16g)"/>
  <circle class="o16-d" r="4.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M6 70H52L60 62L68 70H78L85 78L95 14L105 98L112 70H134Q148 54 162 70H214"/></circle></svg>`;
 
+const escArt=`<svg class="card-art" viewBox="0 0 220 120" aria-hidden="true"><g transform="rotate(-4 110 60)"><rect x="34" y="20" width="152" height="80" rx="7" class="fp" stroke="color-mix(in srgb,var(--c) 40%,transparent)" stroke-width="1.6"/><path d="M34 40H186M34 60H186M34 80H186M64 20V100M94 20V100M124 20V100M154 20V100" stroke="color-mix(in srgb,var(--c) 18%,transparent)" stroke-width="1"/><path class="k a-draw" d="M42 66H62L67 61L72 66H77L82 40L88 80L92 66H104Q111 56 118 66H126L131 61L136 66H141L146 40L152 80L156 66H178"/></g><path class="k" d="M22 34V20A10 10 0 0 1 32 10H46M174 10H188A10 10 0 0 1 198 20V34M198 86V100A10 10 0 0 1 188 110H174M46 110H32A10 10 0 0 1 22 100V86" style="stroke-width:4"/><g class="ea-luz"><path d="M28 28H192" stroke="var(--c)" stroke-width="3" stroke-linecap="round"/><path d="M28 28H192V16H28Z" fill="var(--c)" opacity=".13"/></g></svg>`;
+
 /* ---------- Inicio ---------- */
 function inicio(){
  const f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}),n=nombre(),A=typeof Arte!=='undefined'?Arte:null;
@@ -111,6 +114,7 @@ function inicio(){
  <div class="mods">
   ${card('#aprender','#0071e3','book','Aprender a leer el electrocardiograma','Fundamentos, lectura en 7 pasos, atlas de 36 ritmos, casos clínicos y práctica.',4,'mod',ondaArt)}
   ${card('#monitor','#00a1b3','monitor','Monitor','Monitor de signos vitales interactivo: 36 ritmos, desfibrilador, marcapasos, bomba de infusión, vía aérea, 30 escenarios y casos al azar con 20 minutos.',5,'mod',A?A.cardArt.monitor:'')}
+  ${typeof Escaner!=='undefined'?card('#escanear','#5e5ce6','scan','Escanear para practicar','Fotografía un electrocardiograma en papel, contesta lo que ves y recibe una lectura razonada con sus criterios.',6,'mod',escArt).replace('card glass mod','card glass mod esc-card'):''}
  </div>
  <div class="rdd-row rdd16">${rddHTML()}</div>
  <div class="links rise" style="--i:7"><a class="pill ghost" href="#instructivo">${svgI('book',18)}Instructivo del monitor</a><button class="pill ghost" onclick="V16.editarNombre()">${svgI('user',18)}${n?esc(n):'Mi nombre'}</button><button class="pill ghost" id="ahBtn" onclick="setAhorro(!getAhorro())">${ahTxt()}</button></div>
