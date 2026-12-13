@@ -212,8 +212,8 @@ function frame(now){raf=requestAnimationFrame(frame);
   const Vn=S.gen.Vn,tl=S.t-S.t0;while(S.vi<Vn.length&&Vn[S.vi].t+.04<=tl){beat();S.vi++}
   if(S.codeOn){S.code+=dt;relojUI();if(S.sc&&!S.sc.done){const m=S.met||(S.met={arr:0,cpr:0,t0:null});if(pulseless()){if(m.t0==null)m.t0=S.code;m.arr+=dt;if(S.cpr)m.cpr+=dt}}}
   if(S.cpr){S.cprT-=dt;
-   if(S.cprT<=10&&!S.cycleWarn){S.cycleWarn=true;toast('Faltan 10 segundos: prepárense para revisar el ritmo y cambiar de compresor',3000);speak('Prepárense para revisar el ritmo')}
-   if(S.cprT<=0){S.cprT=120;S.cycleWarn=false;addLog('Fin del ciclo de 2 minutos: revisión del ritmo y cambio de compresor');toast('Fin del ciclo: revisa el ritmo en menos de 10 segundos y cambia de compresor',3600);speak('Revise el ritmo y cambie de compresor');onCycle()}setTxt('mCprT',fmtc(S.cprT));
+   if(S.cprT<=10&&!S.cycleWarn){S.cycleWarn=true;if(!S.examen){toast('Faltan 10 segundos: prepárense para revisar el ritmo y cambiar de compresor',3000);speak('Prepárense para revisar el ritmo')}}
+   if(S.cprT<=0){S.cprT=120;S.cycleWarn=false;addLog('Fin del ciclo de 2 minutos: revisión del ritmo y cambio de compresor');if(S.examen)toast('Fin del ciclo de 2 minutos',2200);else{toast('Fin del ciclo: revisa el ritmo en menos de 10 segundos y cambia de compresor',3600);speak('Revise el ritmo y cambie de compresor')}onCycle()}setTxt('mCprT',fmtc(S.cprT));
    // Metrónomo a 110 compresiones por minuto
    S.metroT-=dt;if(S.metroT<=0){S.metroT+=60/110;if(S.metroT<0)S.metroT=60/110;const m=document.getElementById('mMetro');if(m){m.classList.remove('on');void m.offsetWidth;m.classList.add('on')}if(S.metro)click()}}
   extrasTick(dt,now);
@@ -244,10 +244,10 @@ function wMeds(){const own=store.get('ownMeds',[]);const all=[...MEDS,['Procedim
  $('#mPumpB').onclick=()=>wPump();}
 function wMed(n){const ds=DOSIS[n]||[['otro','Administrar','Dosis según indicación y protocolo institucional.']];
  win(n,`<p class="note" style="margin:0 0 10px">Paciente ${S.ped?'pediátrico':'adulto'} de <b>${S.peso} kilogramos</b>${S.mode==='real'?' · Modo realista: el paciente responde según la dosis que pongas':''}.</p>`+ds.map((d,i)=>{const k=d[0],di=doseInfo(k),inf=k in INF;
-  const ov=curE()&&curE().dosis&&curE().dosis[k],pt=S.ped&&PED_TXT[k],txt=pt?`<b>Pediátrico:</b> ${PED_TXT[k]}`:d[2],ttl=ov&&ov.t?ov.t:pt?(d[1].includes(':')?d[1].split(':')[0]+': dosis por peso':({aden6:'Primera dosis',aden12:'Segunda dosis'}[k]||'Dosis por peso')):d[1];
+  const ov=curE()&&curE().dosis&&curE().dosis[k],pt=S.ped&&PED_TXT[k],txt=S.examen?'Modo examen: escribe la dosis y la vía que indicarías.':pt?`<b>Pediátrico:</b> ${PED_TXT[k]}`:d[2],ttl=S.examen?(d[1].includes(':')?d[1].split(':')[0]:({aden6:'Primera dosis',aden12:'Segunda dosis'}[k]||'Dosis')):ov&&ov.t?ov.t:pt?(d[1].includes(':')?d[1].split(':')[0]+': dosis por peso':({aden6:'Primera dosis',aden12:'Segunda dosis'}[k]||'Dosis por peso')):d[1];
   return`<div class="dose" data-k="${k}"><p class="grp" style="margin-top:${i?16:0}px">${ttl}</p><p>${txt}</p>${inf?`<button class="mb row give" data-inf="${INF[k]}">${ic('pump')}<span>Programar en la bomba de infusión</span></button>`:di?`
   <div class="sug">Sugerida por la guía: <b>${fmtD(di.sug)} ${di.u}</b>${di.kg?` <span>(${fmtD(di.base)} ${di.u} por kilogramo × ${S.peso})</span>`:''}</div>
-  <div class="amt"><button class="mb" data-st="-1" aria-label="Menos">−</button><input type="number" inputmode="decimal" step="any" min="0" value="${fmtD(di.sug)}" aria-label="Cantidad en ${di.u}"><span class="un">${di.u}</span><button class="mb" data-st="1" aria-label="Más">+</button></div>
+  <div class="amt"><button class="mb" data-st="-1" aria-label="Menos">−</button><input type="number" inputmode="decimal" step="any" min="0" value="${S.examen?'':fmtD(di.sug)}" aria-label="Cantidad en ${di.u}"><span class="un">${di.u}</span><button class="mb" data-st="1" aria-label="Más">+</button></div>
   <div class="via"><span>Vía</span><select>${di.v.map(v=>`<option>${v}</option>`).join('')}</select><button class="mb sugb">Usar la sugerida</button></div>
   <p class="dlvl g">Dentro del rango recomendado</p>
   <button class="mb row give" data-l="${n} · ${ttl}">Administrar</button>`:`<button class="mb row give" data-l="${n} · ${d[1]}">${k==='iot'?'Abrir vía aérea':'Realizar'}</button>`}</div>`}).join(''),`<button class="mb" id="mBack">Volver a la lista</button>`);
@@ -260,12 +260,12 @@ function wMed(n){const ds=DOSIS[n]||[['otro','Administrar','Dosis según indicac
    closeWin();onMed(k,n+' '+fmtD(amt)+' '+di.u+' · '+via.toLowerCase(),amt,lvl,{n,u:di.u,via})}});
  $('#mBack').onclick=wMeds}
 function wLog(){const ch=S.trend.length>=3?`<p class="grp">Evolución</p>${chartSVG()}`:'';
- win('Hoja de código',(oculto()?'<p class="note">Caso aleatorio en curso: la lista de cotejo, el puntaje y el diagnóstico aparecen al terminar.</p>':S.sc?scoreHTML():'')+ch+(S.sc||ch?'<p class="grp">Registro</p>':'')+(S.log.length?`<ul class="loglist">${S.log.slice().reverse().map(l=>`<li><time>${l.h}</time><span>${l.t}</span></li>`).join('')}</ul>`:`<p class="note">Todavía no hay acciones. Cada descarga, medicamento, laboratorio, ciclo de compresiones y cambio de ritmo se anota aquí con su hora.</p>`),`<button class="mb" id="mPdf">Descargar en PDF</button>`,!!S.sc||!!ch);
- $('#mPdf').onclick=printCode}
+ win('Hoja de código',(oculto()?'<p class="note">Caso aleatorio en curso: la lista de cotejo, el puntaje y el diagnóstico aparecen al terminar.</p>':S.sc&&S.sc.exam&&!S.sc.done?'<p class="note">Modo examen en curso: la lista de cotejo, el puntaje y el repaso aparecen al terminar el escenario.</p>':S.sc?scoreHTML():'')+ch+(S.sc||ch?'<p class="grp">Registro</p>':'')+(S.log.length?`<ul class="loglist">${S.log.slice().reverse().map(l=>`<li><time>${l.h}</time><span>${l.t}</span></li>`).join('')}</ul>`:`<p class="note">Todavía no hay acciones. Cada descarga, medicamento, laboratorio, ciclo de compresiones y cambio de ritmo se anota aquí con su hora.</p>`),(S.sc&&S.sc.done?'<button class="mb" id="mRepaso" style="color:#ffd60a">Repaso del escenario</button>':'')+`<button class="mb" id="mPdf">Descargar en PDF</button>`,!!S.sc||!!ch);
+ $('#mPdf').onclick=printCode;{const r=$('#mRepaso');if(r)r.onclick=wRepaso}}
 function wRand(){win('Caso aleatorio',randCard()+`<p class="note">La cuenta regresiva corre desde que empieza el caso y se detiene si pausas el monitor. Si se acaba, el paciente fallece. Al terminar verás el diagnóstico, tu puntaje y lo que faltó. Modo actual: <b>${S.mode==='libro'?'de libro':'realista'}</b>.</p>`);randWire()}
 function randWire(){$$('#rTipo button').forEach(b=>b.onclick=()=>{store.set('monRand',b.dataset.rt);$$('#rTipo button').forEach(x=>x.classList.toggle('on',x===b))});const g=$('#rGo');if(g)g.onclick=()=>aleatorio()}
-function wScen(){win('Escenarios',randCard()+`<p class="note" style="margin:0 0 12px">Modo actual: <b>${S.mode==='libro'?'de libro':'realista'}</b> (cámbialo en el panel de instructor). Al iniciar se borra la hoja de código y empieza el cronómetro.</p>`+ESC.map((e,i)=>(i===0?'<p class="grp">Adultos</p>':e.ped&&!ESC[i-1].ped?'<p class="grp">Pediátricos</p>':'')+`<button class="mb row" data-sc="${i}" style="justify-content:flex-start;text-align:left;width:100%;margin-bottom:8px;padding:12px 14px"><span><b style="display:block;font-size:15px">${i+1}. ${e.t}</b><span style="color:#8e8e93;font-size:13px">${e.d}</span></span></button>`).join(''));
- $$('[data-sc]').forEach(b=>b.onclick=()=>startScen(+b.dataset.sc));randWire()}
+function wScen(){win('Escenarios',`<label class="sw rp-exsw"><span><b>Modo examen</b><small>Sin ayudas: la enfermera no avisa ni orienta, no hay dosis sugeridas ni pistas, y el puntaje y el repaso aparecen al terminar.</small></span><input type="checkbox" id="mExam" ${store.get('monExamen',false)?'checked':''}><i></i></label>`+randCard()+`<p class="note" style="margin:0 0 12px">Modo actual: <b>${S.mode==='libro'?'de libro':'realista'}</b> (cámbialo en el panel de instructor). Al iniciar se borra la hoja de código y empieza el cronómetro.</p>`+ESC.map((e,i)=>(i===0?'<p class="grp">Adultos</p>':e.ped&&!ESC[i-1].ped?'<p class="grp">Pediátricos</p>':'')+`<button class="mb row" data-sc="${i}" style="justify-content:flex-start;text-align:left;width:100%;margin-bottom:8px;padding:12px 14px"><span><b style="display:block;font-size:15px">${i+1}. ${e.t}</b><span style="color:#8e8e93;font-size:13px">${e.d}</span></span></button>`).join(''));
+ $$('[data-sc]').forEach(b=>b.onclick=()=>startScen(+b.dataset.sc));randWire();{const x=$('#mExam');if(x)x.onchange=e=>{store.set('monExamen',e.target.checked);toast(e.target.checked?'Modo examen: el siguiente escenario será sin ayudas':'Modo examen apagado',2400)}}}
 function wKeys(){win('Teclado de ritmos',`<button class="mb row" id="kRand" style="width:100%;margin-bottom:6px;color:#64b5ff;min-height:48px">${ic('help')}<span>Ritmo al azar con el nombre oculto (para adivinar)</span></button>`+RITMOS.map(([g,l])=>`<p class="grp">${g}</p><div class="chipset">${l.map(n=>{const i=RITMOS_PLANO.findIndex(r=>r.n===n);return`<button class="mb ${i===S.rhythm?'on':''}" data-r="${i}">${i+1}. ${n}</button>`}).join('')}</div>`).join('')+(window.MP_RITMOS?`<p class="grp">Marcapasos definitivo</p><div class="chipset">${MP_RITMOS.map((x,j)=>`<button class="mb ${S.extra&&S.extra.n===x.n?'on':''}" data-mp="${j}">${x.n}</button>`).join('')}</div>`:'')+`<p class="note">Para que el ritmo nuevo aparezca poco a poco, elige «Cambio gradual» en el panel de instructor (mantén presionado el reloj).</p>`,'',true);
  $$('[data-r]').forEach(b=>b.onclick=()=>{S.mystery=false;setRhythm(+b.dataset.r);closeWin()});
  $$('[data-mp]').forEach(b=>b.onclick=()=>{const x=MP_RITMOS[+b.dataset.mp];S.mystery=false;goTo(null,{...x.v},{...x,p:{...x.p},v:{...x.v}});closeWin()});
@@ -443,7 +443,7 @@ function onShock(){const n=NOM(),J=ENERGIAS[S.energy],sync=S.sync,jk=J/S.peso;S.
  if(C_FA.has(n)||n==='Flutter auricular'||C_REENT.has(n)||n==='Taquicardia auricular'||n==='Taquicardia ventricular monomórfica con pulso'||n==='Taquicardia de la unión automática'){
   if(J<need)ev('aviso',{m:'Energía menor a la sugerida ('+need+' J)'});
   const ok=libro()?J>=need:Math.random()<(J>=need?.88:.55);
-  if(ok){later(1.2,()=>goTo('Ritmo sinusal normal',{fc:S.ped?(S.peso<12?130:100):86,pas:Math.max(S.ped?86:108,S.v.pas||108),pad:S.ped?54:70}));toast('Cardioversión eficaz',2200)}else toast('El ritmo no cambió: considera aumentar la energía',3000);return}
+  if(ok){later(1.2,()=>goTo('Ritmo sinusal normal',{fc:S.ped?(S.peso<12?130:100):86,pas:Math.max(S.ped?86:108,S.v.pas||108),pad:S.ped?54:70}));toast('Cardioversión eficaz',2200)}else toast(S.examen?'El ritmo no cambió':'El ritmo no cambió: considera aumentar la energía',3000);return}
  err('La cardioversión no está indicada en este ritmo')}
 
 /* Medicamentos */
@@ -805,14 +805,14 @@ function metricsHTML(){const m=S.met||{arr:0,cpr:0,t0:null},rows=[];
   rows.push(['Tiempo hasta el electrocardiograma de 12 derivaciones',d?fmtS(d.t):'No se tomó',d&&d.t<=120?'ok':d?'mid':'no','Meta: 2 minutos o menos (10 en el dolor torácico)'],
    ['Tiempo hasta el primer tratamiento',md?fmtS(md.t):'Sin medicamentos','mid',md?md.l:'']);}
  return`<p class="grp">Métricas de calidad</p><ul class="metr">${rows.map(r=>`<li class="${r[2]}"><span>${r[0]}<small>${r[3]}</small></span><b>${r[1]}</b></li>`).join('')}</ul>`}
-function startScen(i,rand){const E=ESC[i];closeWin();resetCase();if(rand||S.eraRand)S.mystery=!!rand;S.eraRand=!!rand;S.sc={id:E.id,i,done:false,rand:!!rand,lim:rand?LIMITE:0};S.codeOn=true;S.code=0;S.paused=false;
+function startScen(i,rand){const E=ESC[i];closeWin();resetCase();if(rand||S.eraRand)S.mystery=!!rand;S.eraRand=!!rand;S.examen=!!store.get('monExamen',false);S.sc={id:E.id,i,done:false,rand:!!rand,lim:rand?LIMITE:0,exam:S.examen};document.body.classList.toggle('mon-exam',S.examen);S.codeOn=true;S.code=0;S.paused=false;
  S.ped=!!E.ped;S.peso=E.peso||70;S.energy=S.ped?nearestE(2*S.peso):ENERGIAS.indexOf(200);energyUI();
- E.start();S.v=S.v||{};if(rand)varia(E);addLog('Escenario: '+titulo(E));nums();relojUI();ordUI();const b=$('#mRun');if(b)b.textContent='Terminar escenario';
+ E.start();S.v=S.v||{};if(rand)varia(E);addLog('Escenario: '+titulo(E)+(S.examen?' (modo examen)':''));nums();relojUI();ordUI();const b=$('#mRun');if(b)b.textContent='Terminar escenario';
  S.espera=E;S.esperaT=S.t;S.codeOn=false;relojUI();iniUI();wCase(true);speak(pacTx(E))}
-function resetCase(){if(S.espera){S.espera=null;try{iniUI()}catch(e){}}Object.assign(S,{met:{arr:0,cpr:0,t0:null},ev:[],sched:[],shockN:0,arrestShocks:0,adr:0,amio:false,amio2:false,lido:false,mgG:false,atrop:0,aden:0,sedado:false,airway:false,fibrino:false,infusion:false,cyclesAfterAdr:0,libroShocks:0,libroAnti:false,paceErr:0,offT:0,offErr:false,kReal:0,kSafe:0,roscAt:null,
+function resetCase(){if(S.espera){S.espera=null;try{iniUI()}catch(e){}}S.examen=false;document.body.classList.remove('mon-exam');Object.assign(S,{met:{arr:0,cpr:0,t0:null},ev:[],sched:[],shockN:0,arrestShocks:0,adr:0,amio:false,amio2:false,lido:false,mgG:false,atrop:0,aden:0,sedado:false,airway:false,fibrino:false,infusion:false,cyclesAfterAdr:0,libroShocks:0,libroAnti:false,paceErr:0,offT:0,offErr:false,kReal:0,kSafe:0,roscAt:null,
   jobs:[],cpap:false,paceAuto:0,transito:0,nitroN:0,calcio:null,hipoT:0,esoph:false,vent:false,o2:0,adv:false,sga:false,confOk:false,intub:false,esophAt:null,esophErr:0,labs:{},trend:[],trendT:0,lastAdr:null,adrWarn:0,shockAt:null,adrHigh:0,hipo:false,cycleWarn:false,fluid:0,overload:0,causas:new Set(),atropMg:0,lastAct:0,plT:0,dt1:0,said:{},famT:0,idleN:0});cprFx(false);outClose();
  S.pump.forEach(c=>Object.assign(c,{d:-1,rate:0,vtbi:250,inf:0,on:false,al:'',pre:0}));S.pace.on=false;S.pace.ma=0;S.pace.paused=false;S.capture=false;S.sync=false;S.cpr=false;S.cprT=120;S.shocks=0;try{paceUI();energyUI();$('#mSync').classList.remove('on');$('#mon').classList.remove('sinc');$('#mCpr').classList.remove('on');setTxt('mCprT','2:00');setTxt('mCprL','Ciclo de compresiones');if(S.charged||S.charging)disarm()}catch(e){}const at=document.getElementById('mAdrT');if(at){at.textContent='Adrenalina: sin dosis';at.className='adrt'}S.log=[];S.code=0;S.cpr=false;S.cprT=120;S.shocks=0}
-function endScen(auto){const sc=S.sc;if(!sc||sc.done)return;if(S.espera){S.espera=null;iniUI()}sc.done=true;S.codeOn=false;S.jobs=[];S.paceAuto=0;if(sc.rand){S.mystery=false;addLog('Diagnóstico del caso: '+curE().t);nums()}ordUI();relojUI();try{window.Stats&&Stats.esc(sc.id,calcScore())}catch(e){}const b=$('#mRun');if(b)b.textContent='Iniciar escenario';
+function endScen(auto){const sc=S.sc;if(!sc||sc.done)return;if(S.espera){S.espera=null;iniUI()}sc.done=true;S.codeOn=false;S.jobs=[];S.paceAuto=0;if(sc.rand){S.mystery=false;addLog('Diagnóstico del caso: '+curE().t);nums()}ordUI();relojUI();try{window.Stats&&Stats.esc(sc.id,calcScore())}catch(e){}if(sc.exam){try{const D=repasoDatos(),o=store.get('monExamRes',{}),x=o[sc.id]||{best:0,n:0};x.n++;x.last=D?D.pct:calcScore();x.best=Math.max(x.best,x.last);o[sc.id]=x;store.set('monExamRes',o)}catch(e){}}const b=$('#mRun');if(b)b.textContent='Iniciar escenario';
  if(auto){toast('Escenario terminado',2200);if(!S.stress)speak('Escenario terminado')}addLog('Fin del escenario');if(auto&&(S.stress||sc.rand)&&RD().pulso>0){outcome('vivo');return}if(sc.dead){outcome('muerte');return}wLog()}
 function calcScore(){const sc=S.sc,E=ESC.find(x=>x.id===sc.id);let tot=0,got=0;E.items.forEach(([t,p,f])=>{tot+=p;let ok=false;try{ok=!!f()}catch(e){}if(ok)got+=p});const errs=S.ev.filter(e=>e.k==='err').length;return Math.max(0,Math.round((got-Math.min(got,errs*5))/tot*100))}
 function scoreHTML(){const sc=S.sc;if(!sc)return'';const E=ESC.find(x=>x.id===sc.id);let tot=0,got=0;
@@ -1067,7 +1067,7 @@ const HT=[['hipovolemia','Hipovolemia','Sangrado, deshidratación, tercer espaci
 function wHT(){const E=curE();win('Causas reversibles',`<p class="note" style="margin:0 0 12px">${E?'Toca una causa para ver qué dice el caso. Márcala si la sospechas.':'Inicia un escenario para ver las pistas del caso.'}</p><div class="htl">${HT.map(([k,n,d])=>`<button class="mb ht ${S.causas.has(k)?'on':''}" data-ht="${k}" style="--c:#bf5af2"><b>${n}</b><small>${d}</small></button>`).join('')}</div><div id="htP"></div>`,`<button class="mb" id="mLabB">Laboratorios</button>`,true);
  $('#mLabB').onclick=wLab;
  $$('[data-ht]').forEach(b=>b.onclick=()=>{const k=b.dataset.ht,n=HT.find(x=>x[0]===k)[1],p=E&&E.pistas&&E.pistas[k];
-  $('#htP').innerHTML=`<div class="note"><b>${n}</b><br>${E?p||'Nada en este caso la sugiere por ahora.':'Sin caso en curso.'}</div>${E?`<button class="mb row" id="htM" style="width:100%;margin-top:8px;color:#bf5af2">${S.causas.has(k)?'Quitar la marca':'Marcar como causa probable'}</button>`:''}`;
+  $('#htP').innerHTML=`<div class="note"><b>${n}</b><br>${E?(S.examen?'Modo examen: sin pistas del caso. Usa la historia, la exploración y los laboratorios.':p||'Nada en este caso la sugiere por ahora.'):'Sin caso en curso.'}</div>${E?`<button class="mb row" id="htM" style="width:100%;margin-top:8px;color:#bf5af2">${S.causas.has(k)?'Quitar la marca':'Marcar como causa probable'}</button>`:''}`;
   const m=$('#htM');if(m)m.onclick=()=>{if(S.causas.has(k)){S.causas.delete(k)}else{S.causas.add(k);ev('causa',{c:k});addLog('Causa probable: '+n)}wHT()}})}
 const causaOk=()=>{const E=curE();return!!(E&&E.causa&&E.causa.some(c=>S.causas.has(c)))};
 
@@ -1103,7 +1103,7 @@ const hoyStr=()=>{const d=new Date();return d.getFullYear()+'-'+hh(d.getMonth()+
 function extrasTick(dt){
  if(S.charging){S.chgP=Math.min(1,(S.chgP||0)+dt/2.6);setTxt('dfxJ',String(Math.round(ENERGIAS[S.energy]*S.chgP)));const b=document.getElementById('dfxBar');if(b)b.style.width=(S.chgP*100)+'%'}
  if(S.lastAdr!=null){const e=S.code-S.lastAdr,a=document.getElementById('mAdrT');if(a){const t='Adrenalina hace '+fmtc(e);if(a.textContent!==t)a.textContent=t;const c='adrt'+(e>=300?' r':e>=180?' y':'');if(a.className!==c)a.className=c}
-  if(pulseless()&&S.codeOn){if(e>=180&&S.adrWarn<1){S.adrWarn=1;toast('Han pasado 3 minutos desde la última adrenalina',2800);speak('Considere la siguiente dosis de adrenalina')}if(e>=300&&S.adrWarn<2){S.adrWarn=2;toast('Ya pasaron 5 minutos: la adrenalina va cada 3 a 5 minutos',3000)}}}
+  if(pulseless()&&S.codeOn&&!S.examen){if(e>=180&&S.adrWarn<1){S.adrWarn=1;toast('Han pasado 3 minutos desde la última adrenalina',2800);speak('Considere la siguiente dosis de adrenalina')}if(e>=300&&S.adrWarn<2){S.adrWarn=2;toast('Ya pasaron 5 minutos: la adrenalina va cada 3 a 5 minutos',3000)}}}
  S.pump.forEach((c,i)=>{if(!c.on)return;const add=c.rate*dt/3600;c.inf+=add;const D=PUMPD[c.d];if(D.k==='liq'||D.k==='glucInf'){S.fluid+=add;c.gv=(c.gv||0)+add}const left=c.vtbi-c.inf;
   if(left<=0){c.inf=c.vtbi;c.on=false;c.al='Fin de infusión';addLog('Bomba, canal '+'ABC'[i]+': fin de infusión de '+D.n);toast('Bomba de infusión, canal '+'ABC'[i]+': fin de infusión',3000);pumpAlarm()}
   else if(left<Math.max(5,c.vtbi*.05)&&!c.pre){c.pre=1;c.al='Volumen casi terminado';pumpAlarm()}});
@@ -1424,10 +1424,10 @@ function outcome(kind){const o=document.getElementById('mOut');if(!o)return;cons
  <p class="oc-s">${vivo?`${E?E.t+' · ':''}tiempo del código ${fmt(S.code)} · puntaje ${pct} de 100`:`Hora de defunción: <b>${hora}</b> · tiempo del código ${fmt(S.code)} · puntaje ${pct} de 100`}</p>
  ${sc&&sc.rand&&E?`<p class="oc-d"><small>Diagnóstico del caso</small>${E.t}</p>`:''}${sc&&sc.fuera?'<p class="oc-t" style="margin-bottom:8px">Se agotaron los 20 minutos.</p>':''}${sc&&E&&(sc.rand||!vivo)?faltoHTML(E):''}
  <p class="oc-t">${vivo?'Buen trabajo de equipo. Revisa tu hoja de código para ver qué puedes hacer todavía mejor.':'En la vida real también pasa, aun cuando todo se hace bien. Revisa tu hoja de código para ver qué cambiar en la próxima.'}</p>
- <div class="oc-b">${sc&&sc.rand?'<button class="mb" id="ocAl">Otro caso aleatorio</button>':''}<button class="mb" id="ocLog">Ver hoja de código</button><button class="mb" id="ocRe">Repetir escenario</button><button class="mb" id="ocX">Cerrar</button></div></div>`;
+ <div class="oc-b">${sc&&sc.rand?'<button class="mb" id="ocAl">Otro caso aleatorio</button>':''}<button class="mb" id="ocRep" style="color:#ffd60a">Ver el repaso</button><button class="mb" id="ocLog">Ver hoja de código</button><button class="mb" id="ocRe">Repetir escenario</button><button class="mb" id="ocX">Cerrar</button></div></div>`;
  if(S.sound||S.dfxSnd){if(vivo)[[660,0],[880,.16],[1320,.32]].forEach(([f,t])=>tone(f,.22,t,.05));else tone(1000,2.6,0,.035)}
  timers.push(setTimeout(()=>say(vivo?'Paciente estabilizado. Buen trabajo, doctor.':'Hora de defunción, '+hora+'.',1,1),700));
- {const al=$('#ocAl');if(al)al.onclick=()=>{outClose();aleatorio()}}$('#ocLog').onclick=()=>{outClose();wLog()};$('#ocRe').onclick=()=>{outClose();if(sc)startScen(sc.i)};$('#ocX').onclick=outClose}
+ {const al=$('#ocAl');if(al)al.onclick=()=>{outClose();aleatorio()}}$('#ocLog').onclick=()=>{outClose();wLog()};$('#ocRep').onclick=()=>{outClose();wRepaso()};$('#ocRe').onclick=()=>{outClose();if(sc)startScen(sc.i)};$('#ocX').onclick=outClose}
 function outClose(){const o=document.getElementById('mOut');if(o){o.className='outc';o.innerHTML=''}}
 function setStress(on){S.stress=on;store.set('monStress',on);toast(on?'Urgencia real activada: el equipo te pedirá indicaciones y el paciente puede empeorar':'Modo tranquilo: sin presión del equipo ni deterioro automático',2800)}
 
@@ -1748,11 +1748,11 @@ function inf17(k){const id=S.sc&&!S.sc.done&&S.sc.id;
 const MASC=/^(diltiazem|metoprolol|sulfato|gluconato|cloruro|bicarbonato|ácido|ticagrelor|clopidogrel|fibrinolítico|salbutamol|flumazenil|concentrado|antibiótico)/i;
 const mini=t=>t?t.charAt(0).toLowerCase()+t.slice(1):t,MAYU=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
 const cant=(a,u)=>fmtD(a)+' '+(+a===1?({unidades:'unidad'}[u]||u.replace(/s$/,'')):u);
-function avisa(t,quien='enf'){if(!t||!S.avisos)return;staff(quien,t)}
+function avisa(t,quien='enf',forzar){if(!t||!S.avisos)return;if(S.examen&&!forzar)return;staff(quien,t)}
 function job(o){if(S.jobs.some(j=>j.id===o.id)){avisa('Ya estoy en eso, doctor.');return false}
  S.lastAct=S.code;S.idleN=0;S.jobs.push({...o,t0:S.t,t1:S.t+o.dur});avisa(o.ini);ordUI();return true}
 function jobsTick(){if(!S.jobs.length)return;const ya=S.jobs.filter(j=>S.t>=j.t1);if(!ya.length)return;S.jobs=S.jobs.filter(j=>S.t<j.t1);
- ya.forEach(j=>{try{j.fn()}catch(e){console.warn(e)}avisa(typeof j.fin==='function'?j.fin():j.fin)});nums();ordUI()}
+ ya.forEach(j=>{try{j.fn()}catch(e){console.warn(e)}avisa(typeof j.fin==='function'?j.fin():j.fin,undefined,j.id==='pulso')});nums();ordUI()}
 const PROC={
  vagal:{n:'Maniobra vagal',dur:4,ini:()=>S.ped&&S.peso<12?'Poniendo la bolsa con hielo en la cara, doctor.':'El paciente ya está pujando, doctor. Le subo las piernas.',fin:'Maniobra terminada, doctor.'},
  sedac:{n:'Sedación y analgesia',dur:3,ini:'Pasando sedación y analgesia.',fin:'Paciente sedado, doctor.'},
@@ -1830,7 +1830,7 @@ function ordItems(){const g=S.ordG,o=[],a=(k,t,s,i,x={})=>o.push({k,t,s,i,...x})
   if(S.charged)a('desarma','Desarmar','Anula la carga','x');a('analiza','Analizar el ritmo','Desfibrilador automático','ecg');a('pace',S.pace.on?'Apagar el marcapasos':'Colocar marcapasos',S.pace.on?S.pace.rate+' por minuto, '+S.pace.ma+' miliamperios':'70 por minuto y sube hasta capturar','heart',{on:S.pace.on})}
  else if(g==='med')OM[S.ordM][1].forEach(([k,t])=>{if(k.startsWith('i:')){const q=k.slice(2),c=pumpDe(q),D=PUMPD[INF[q]];a(k,t,c?'Corriendo a '+fmtR(c.rate)+' mililitros por hora':'Bomba: '+fmtR(pumpDef(D))+' mililitros por hora','pump',{on:!!c})}
    else if(k==='liq2'){if(!S.ped)a(k,t,'1000 mililitros','syringe')}
-   else{const d=doseInfo(k),n=S.ev.filter(e=>e.k==='med'&&e.m===k).length;a(k,t,(d?MAYU(cant(d.sug,d.u)):{vagal:S.ped&&S.peso<12?'Hielo en la cara':'Valsalva modificada',sedac:'Antes de cardioversión o marcapasos',peric:'Guiada por ultrasonido',desc:'Neumotórax a tensión',recal:'Hipotermia',abx:'Primera dosis'}[k]||'')+(n?` · ${n} ${n===1?'vez':'veces'}`:''),'syringe')}});
+   else{const d=doseInfo(k),n=S.ev.filter(e=>e.k==='med'&&e.m===k).length;a(k,t,(d?(S.examen?'Dosis a tu criterio':MAYU(cant(d.sug,d.u))):{vagal:S.ped&&S.peso<12?'Hielo en la cara':'Valsalva modificada',sedac:'Antes de cardioversión o marcapasos',peric:'Guiada por ultrasonido',desc:'Neumotórax a tensión',recal:'Hipotermia',abx:'Primera dosis'}[k]||'')+(n?` · ${n} ${n===1?'vez':'veces'}`:''),'syringe')}});
  else{a('ta','Tomar la presión','Brazalete','nibp');a('doce','Electrocardiograma','12 derivaciones','ecg');a('v4r','Derivaciones derechas','V3R y V4R','ecg');a('tx','Avisar a hemodinamia','Envía el electrocardiograma','phone');
   LABS.forEach(([k,n])=>{const L=S.labs[k];a('lab:'+k,n,L&&L.pend?'En proceso…':L?'Listo: toca para ver':'Solicitar','flask',{on:!!(L&&L.rows)})})}
  return o}
@@ -1871,6 +1871,7 @@ function ordena(k){const cl=id=>{const e=document.getElementById(id);if(e&&!e.di
   job({id:'inf:'+q,l:D.n+' en infusión',dur:3,ini:`Preparando la infusión de ${mini(D.n)}.`,fn:()=>{Object.assign(c,{d:i,rate:pumpDef(D),vtbi:D.bag,inf:0,al:'',pre:0,run:0,tox:0,conv:0,on:false});pumpInicia(S.pump.indexOf(c))}})}
  else if(k==='liq2')onMed('liq','Solución Hartmann 1000 mililitros · intravenosa',1000,'ok',{n:'Solución Hartmann',u:'mililitros',via:'Intravenosa'});
  else{const t=(OM.flatMap(x=>x[1]).find(x=>x[0]===k)||[k,k])[1].split(',')[0],d=doseInfo(k);
+  if(d&&S.examen){const nm=Object.keys(DOSIS).find(n=>DOSIS[n].some(x=>x[0]===k));if(nm){wMed(nm);return}}
   if(d){const a=d.sug,v=d.v[0];onMed(k,t+' '+fmtD(a)+' '+d.u+' · '+v.toLowerCase(),a,'ok',{n:t,u:d.u,via:v})}else onMed(k,t,undefined,undefined,{n:t})}}
 
 /* ---------- Caso aleatorio: diagnóstico oculto y 20 minutos para resolverlo ---------- */
@@ -1932,7 +1933,53 @@ function aplicaYa(P){if(!S)return;
  if(Object.keys(P.v).length)addLog('El instructor cambió los signos vitales');nums();toast('Cambios aplicados',1600)}
 /* Guía completa de las órdenes al equipo */
 function wGuiaOrd(){win('Guía de órdenes al equipo',typeof GUIA_ORD!=='undefined'?GUIA_ORD:'<p class="note">La guía no está disponible.</p>','',true)}
-[['wAud',()=>wAud,f=>wAud=f],['wCase',()=>wCase,f=>wCase=f],['wDer',()=>wDer,f=>wDer=f],['wHT',()=>wHT,f=>wHT=f],['wHelp',()=>wHelp,f=>wHelp=f],['wImg',()=>wImg,f=>wImg=f],['wKeys',()=>wKeys,f=>wKeys=f],['wLab',()=>wLab,f=>wLab=f],['wLog',()=>wLog,f=>wLog=f],['wMed',()=>wMed,f=>wMed=f],['wMedia',()=>wMedia,f=>wMedia=f],['wMeds',()=>wMeds,f=>wMeds=f],['wPump',()=>wPump,f=>wPump=f],['wRand',()=>wRand,f=>wRand=f],['wScen',()=>wScen,f=>wScen=f],['wSet',()=>wSet,f=>wSet=f],['wTx',()=>wTx,f=>wTx=f],['wVA',()=>wVA,f=>wVA=f],['wVid',()=>wVid,f=>wVid=f],['w12',()=>w12,f=>w12=f],['wGuiaOrd',()=>wGuiaOrd,f=>wGuiaOrd=f]].forEach(([n,g,s])=>s(navW(g())));
+/* ---------- Versión 2.1: repaso del escenario (línea de tiempo contra el algoritmo) ---------- */
+const DESF=/Fibrilación ventricular|Taquicardia ventricular (monomórfica|polimórfica) sin pulso/,NODESF=/Asistolia|Actividad eléctrica sin pulso|agónico/;
+const tipoR=n=>NODESF.test(n||'')?'nd':DESF.test(n||'')?'d':'p';
+/* Momento en que se cumplió cada punto de la lista: se vuelve a evaluar con el registro recortado */
+function cuandoItem(f){const full=S.ev;let ok=false;try{ok=!!f()}catch(e){}if(!ok)return{ok:false};let t=null;
+ try{S.ev=[];let base=false;try{base=!!f()}catch(e){}if(!base){for(let k=1;k<=full.length;k++){S.ev=full.slice(0,k);let v=false;try{v=!!f()}catch(e){}if(v){t=full[k-1].t;break}}}}finally{S.ev=full}return{ok:true,tm:t}}
+function ordenChecks(){const out=[],m=S.met||{},sh=S.ev.filter(e=>e.k==='shock'&&!e.sync),adr=S.ev.filter(e=>e.k==='med'&&e.m==='adr1'),anti=S.ev.filter(e=>e.k==='med'&&/^(amio300|lido)$/.test(e.m)&&e.pl);
+ const paro=m.t0!=null&&m.arr>5;if(!paro)return out;
+ const desfib=S.ev.some(e=>tipoR(e.r)==='d');
+ if(desfib&&adr.length){const a=adr[0],nSh=sh.filter(e=>e.t<=a.t).length;out.push({t:'Adrenalina después de la segunda descarga',ok:nSh>=2||tipoR(a.r)!=='d',d:nSh>=2?`Llegó con ${nSh} descargas previas`:tipoR(a.r)!=='d'?'Se dio en un ritmo no desfibrilable':`Se dio con ${nSh} ${nSh===1?'descarga':'descargas'}: en ritmo desfibrilable primero va la descarga`,p:10,tm:a.t})}
+ if(desfib&&anti.length){const a=anti[0],nSh=sh.filter(e=>e.t<=a.t).length;out.push({t:'Antiarrítmico después de la tercera descarga',ok:nSh>=3,d:`Se dio con ${nSh} ${nSh===1?'descarga previa':'descargas previas'}`,p:10,tm:a.t})}
+ if(!desfib&&S.ev.some(e=>tipoR(e.r)==='nd')){const a=adr[0],t0=m.t0||0;out.push({t:'Adrenalina lo antes posible en ritmo no desfibrilable',ok:!!a&&a.t-t0<=300,d:a?`A los ${fmt(a.t-t0)} del paro`:'No se dio',p:10,tm:a?a.t:null})}
+ if(adr.length>1){let mal=0;for(let i=1;i<adr.length;i++){const d=adr[i].t-adr[i-1].t;if(d<170||d>310)mal++}out.push({t:'Adrenalina cada 3 a 5 minutos',ok:!mal,d:mal?`${mal} ${mal===1?'intervalo fuera':'intervalos fuera'} de 3 a 5 minutos`:'Todos los intervalos a tiempo',p:Math.min(10,mal*5)})}
+ const frac=m.arr?Math.round((m.cpr||0)/m.arr*100):0;out.push({t:'Fracción de compresiones de 80 % o más',ok:frac>=80,d:`${frac} % del tiempo en paro con compresiones`,p:frac>=80?0:frac>=60?5:10});
+ return out}
+function repasoDatos(){const sc=S.sc,E=curE();if(!sc||!E)return null;let tot=0,got=0;
+ const items=E.items.map(([t,p,f])=>{tot+=p;const c=cuandoItem(f);if(c.ok)got+=p;return{t,p,...c}});
+ const errs=S.ev.filter(e=>e.k==='err'),ord=ordenChecks(),pen=Math.min(30,ord.filter(x=>!x.ok).reduce((a,x)=>a+(x.p||0),0));
+ const lista=Math.round(got/tot*100),menosErr=Math.min(lista,errs.length*5),pct=Math.max(0,Math.min(100,lista-menosErr-pen));
+ return{sc,E,items,errs,ord,lista,menosErr,pen,pct}}
+function lineaSVG(){const W=1000,dur=Math.max(60,S.code||0),X=t=>Math.round(30+(Math.min(t,dur)/dur)*(W-50)),L=[['Ritmo',0],['Compresiones',1],['Descargas',2],['Fármacos',3],['Vía aérea y más',4],['Errores',5]],LH=46,top=40,H=top+L.length*LH+30;
+ let g='';const y=k=>top+k*LH;
+ L.forEach(([n,k])=>{g+=`<text x="30" y="${y(k)-6}" class="rp-ln">${n}</text><line x1="30" x2="${W-20}" y1="${y(k)+12}" y2="${y(k)+12}" class="rp-ax"/>`});
+ const step=dur>900?300:dur>360?120:60;for(let t=0;t<=dur;t+=step)g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${top-14}" y2="${H-20}" class="rp-grid"/><text x="${X(t)}" y="${H-6}" class="rp-tk">${Math.round(t/60)} min</text>`;
+ /* Ritmo por tramos */
+ const seq=[];let r0=(S.ev[0]&&S.ev[0].r)||'';seq.push([0,r0]);S.ev.filter(e=>e.k==='rhythm').forEach(e=>seq.push([e.t,e.to||'']));
+ seq.forEach(([t,n],i)=>{const t2=i<seq.length-1?seq[i+1][0]:dur,c=tipoR(n);g+=`<rect x="${X(t)}" y="${y(0)+4}" width="${Math.max(2,X(t2)-X(t))}" height="16" rx="4" class="rp-r ${c}"><title>${n} (${fmt(t)})</title></rect>`});
+ /* Compresiones */
+ let on=null;S.ev.forEach(e=>{if(e.k==='cpr'&&on==null)on=e.t;if(e.k==='cpr_off'&&on!=null){g+=`<rect x="${X(on)}" y="${y(1)+6}" width="${Math.max(2,X(e.t)-X(on))}" height="12" rx="3" class="rp-c"/>`;on=null}});if(on!=null)g+=`<rect x="${X(on)}" y="${y(1)+6}" width="${Math.max(2,X(dur)-X(on))}" height="12" rx="3" class="rp-c"/>`;
+ S.ev.filter(e=>e.k==='shock').forEach(e=>{const x=X(e.t);g+=`<path d="M${x+2} ${y(2)+2}l-7 11h6l-3 9 9-12h-6l3-8z" class="rp-s${e.sync?' sync':''}"><title>${e.sync?'Cardioversión':'Descarga'} ${e.J} joules (${fmt(e.t)})</title></path>`});
+ let lastX=-99,alt=0;S.ev.filter(e=>e.k==='med').forEach(e=>{const x=X(e.t);alt=x-lastX<60?1-alt:0;lastX=x;const n=String(e.l||e.m).split(/[ ·:]/)[0];g+=`<circle cx="${x}" cy="${y(3)+12}" r="5.5" class="rp-m${e.lvl&&e.lvl!=='ok'?' mal':''}"><title>${e.l||e.m} (${fmt(e.t)})</title></circle><text x="${x}" y="${y(3)+(alt?38:-6)}" class="rp-ml">${n}</text>`});
+ S.ev.filter(e=>/^(iot|vent|o2|pace_on|doce|conf|cpap|v4r|causa)$/.test(e.k)).forEach(e=>{const x=X(e.t),N={iot:'Intubación',vent:'Ventilación',o2:'Oxígeno',pace_on:'Marcapasos',doce:'12 derivaciones',conf:'Tubo confirmado',cpap:'Presión positiva',v4r:'Derivaciones derechas',causa:'Causa marcada'};g+=`<rect x="${x-5}" y="${y(4)+7}" width="10" height="10" rx="2" class="rp-v"><title>${N[e.k]} (${fmt(e.t)})</title></rect>`});
+ S.ev.filter(e=>e.k==='err').forEach(e=>{const x=X(e.t);g+=`<path d="M${x-5} ${y(5)+7}l10 10M${x+5} ${y(5)+7}l-10 10" class="rp-e"><title>${e.m} (${fmt(e.t)})</title></path>`});
+ const ro=S.ev.find(e=>e.k==='rosc');if(ro)g+=`<line x1="${X(ro.t)}" x2="${X(ro.t)}" y1="${top-14}" y2="${H-20}" class="rp-rosc"/><text x="${X(ro.t)+4}" y="${top-4}" class="rp-tk" style="text-anchor:start;fill:#30d158">Pulso</text>`;
+ return`<div class="rp-svgw"><svg viewBox="0 0 ${W} ${H}" class="rp-svg" role="img" aria-label="Línea de tiempo del escenario">${g}</svg></div><p class="rp-ley"><span class="d"></span>Desfibrilable <span class="nd"></span>No desfibrilable <span class="p"></span>Con pulso <span class="c"></span>Compresiones</p>`}
+function wRepaso(){const D=repasoDatos();if(!D){win('Repaso del escenario','<p class="note">Inicia y termina un escenario para ver su repaso.</p>');return}
+ if(!D.sc.done){win('Repaso del escenario','<p class="note">El repaso aparece al terminar el escenario.</p>');return}
+ const it=D.items.map(x=>`<li class="${x.ok?'ok':'no'}"><b>${x.ok?'✓':'✗'}</b><span>${x.t}</span><time>${x.ok?(x.tm==null?'—':fmt(x.tm)):'No cumplido'}</time><em>${x.ok?x.p:0} de ${x.p}</em></li>`).join('');
+ const ord=D.ord.map(x=>`<li class="${x.ok?'ok':'no'}"><b>${x.ok?'✓':'✗'}</b><span>${x.t}<small>${x.d}</small></span><em>${x.ok?'A tiempo':'−'+x.p}</em></li>`).join('');
+ win('Repaso del escenario',`<div class="score"><div class="ring2" style="--p:${D.pct}"><b>${D.pct}</b><span>de 100</span></div><div><p class="grp" style="margin:0">${D.E.t}${D.sc.exam?' · modo examen':''}</p><p style="margin:4px 0 0;color:#b9b9c0;font-size:14px">Lista del algoritmo ${D.lista} · errores −${D.menosErr} · tiempo y orden −${D.pen}</p></div></div>
+ <p class="grp">Línea de tiempo</p>${lineaSVG()}
+ <p class="grp">Contra el algoritmo</p><p class="note" style="margin:0 0 8px">Cada paso esperado del escenario, cuándo lo hiciste y sus puntos. «—» significa que se cumplió sin una hora exacta.</p><ul class="check rp-check">${it}</ul>
+ ${ord?`<p class="grp">Tiempo y orden</p><ul class="check rp-check">${ord}</ul>`:''}
+ ${D.errs.length?`<p class="grp">Errores (menos 5 puntos cada uno)</p><ul class="loglist">${D.errs.map(e=>`<li><time>${fmt(e.t)}</time><span>${e.m}</span></li>`).join('')}</ul>`:''}
+ <p class="note">El puntaje del repaso parte de la lista del algoritmo y descuenta los errores, los retrasos y lo que se hizo fuera de orden. Repasa el algoritmo en Aprender, en Algoritmos de urgencia.</p>`,`<button class="mb" id="rpLog">Hoja de código</button><button class="mb" id="rpRe">Repetir escenario</button>`,true);
+ $('#rpLog').onclick=wLog;$('#rpRe').onclick=()=>{const i=D.sc.i;closeWin();startScen(i)}}
+[['wRepaso',()=>wRepaso,f=>wRepaso=f],['wAud',()=>wAud,f=>wAud=f],['wCase',()=>wCase,f=>wCase=f],['wDer',()=>wDer,f=>wDer=f],['wHT',()=>wHT,f=>wHT=f],['wHelp',()=>wHelp,f=>wHelp=f],['wImg',()=>wImg,f=>wImg=f],['wKeys',()=>wKeys,f=>wKeys=f],['wLab',()=>wLab,f=>wLab=f],['wLog',()=>wLog,f=>wLog=f],['wMed',()=>wMed,f=>wMed=f],['wMedia',()=>wMedia,f=>wMedia=f],['wMeds',()=>wMeds,f=>wMeds=f],['wPump',()=>wPump,f=>wPump=f],['wRand',()=>wRand,f=>wRand=f],['wScen',()=>wScen,f=>wScen=f],['wSet',()=>wSet,f=>wSet=f],['wTx',()=>wTx,f=>wTx=f],['wVA',()=>wVA,f=>wVA=f],['wVid',()=>wVid,f=>wVid=f],['w12',()=>w12,f=>w12=f],['wGuiaOrd',()=>wGuiaOrd,f=>wGuiaOrd=f]].forEach(([n,g,s])=>s(navW(g())));
 
 return{mount,unmount,preset,presetExtra,pausa,medidas,escenarios,abrirEscenario,guiaOrd:()=>wGuiaOrd(),iniciar:()=>iniciarCaso()};
 })();

@@ -1,6 +1,6 @@
 # EKG
 
-Versión 2.0.1: https://enriquezge49-wed.github.io/Ekg/
+Versión 2.1: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,6 +33,19 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 2.1
+
+- Cuestionarios por tema (`v21.js`, `v21-preguntas.js`): 21 temas (5 de fundamentos, 7 pasos, 6 grupos del atlas, variantes, marcapasos y algoritmos) con 397 preguntas. Salen 10 al azar, primero las no vistas o más falladas; calificación y explicación con fuente (`LIBRO.REF`) al final. Ruta `#aprender/cuestionario/<tema>`; lista en `#aprender/cuestionarios`. Tarjeta al final de cada tema (`insertaTarjeta`). Cada pregunta es `[pregunta, correcta, distractor ×3, explicación, referencia]`; su identificador es `tema-número`, así que no hay que cambiar el orden.
+- Las preguntas falladas entran al Repaso de mis errores con la clave `q:<tema-número>` (`v16-extra.js`, `REP`); se contestan en `#aprender/cuestionario/repaso`.
+- Examen general (`#aprender/examen`): 20, 40 o 60 preguntas repartidas entre todos los temas, un minuto por pregunta, sin pistas, calificación por sección.
+- Glosario (`v21-glosario.js`, 141 términos, `#aprender/glosario/<término>`). En las lecturas, los términos se subrayan con puntos y abren su definición (`liga`, lista de exclusión `NO_LIGAR`). También aparece en el buscador general (grupo «Glosario»).
+- Mi avance (`#avance`, tarjeta en el inicio): lecturas, cuestionarios, ritmos, escenarios, constancia, puntos débiles y exámenes.
+- Tamaño de letra (`ekg_letra`): `zoom` de 1.1 o 1.22 sobre `#app`, salvo en el monitor.
+- Comparador: `#aprender/comparar/<A>/<B>`, botón en cada ficha, barrido sincronizado y tabla de diferencias medidas con el motor (`mide`).
+- Monitor: modo examen (`ekg_monExamen`, `S.examen`): sin avisos de la enfermera (salvo el resultado de revisar el pulso), sin recordatorios, sin dosis sugeridas (también desde el panel de órdenes) ni pistas; la hoja de código oculta el puntaje hasta terminar. Resultados en `ekg_monExamRes`.
+- Repaso del escenario (`wRepaso`): línea de tiempo (ritmo, compresiones, descargas, fármacos, vía aérea, errores) y lista del algoritmo con la hora en que se cumplió cada punto (se vuelve a evaluar con el registro recortado). Puntaje = lista del algoritmo − 5 por error − tiempo y orden (adrenalina antes de la segunda descarga, antiarrítmico antes de la tercera, adrenalina tardía en ritmo no desfibrilable, intervalos de adrenalina y fracción de compresiones; máximo −30).
+- Cobro (aún sin bloquear): `QTEMAS[].gratis` marca los temas gratis (hasta Derivaciones); `V21.COBRO` marca examen y estadísticas completas como de pago.
 
 ## Versión 2.0.1
 
@@ -145,4 +158,4 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Gráfica de evolución al terminar el escenario y hoja de código en PDF.
 - Ritmo del día con racha.
 
-Archivos: `app.js` (inicio y navegación), `ilustra.js` (ilustración animada de los casos), `v13.css` (estilos de la versión 1.3), `monitor.js` y `ritmos.js` (monitor), `motor.js` (motor de trazos de GCHE2), `trazo.js` (trazos en papel), `leccion.js` (fundamentos, 7 pasos y casos de lectura), `fichas.js` y `casos-guardia.js` (contenido de GCHE2), `aprender.js` (atlas, casos, práctica, progreso y bibliografía), `v14-datos.js` (trazos nuevos, marcapasos definitivo y casos de lectura nuevos), `v14-guardia.js` (casos de guardia nuevos), `v14.js` y `v14.css` (secciones de la versión 1.4), `v15.js` y `v15.css` (logo, ilustraciones y frases de la versión 1.5), `v16.js` y `v16.css` (inicio y Aprender), `v16-libro.js` (motor de lectura y referencias), `v16-fundamentos.js`, `v16-pasos.js`, `v16-atlas.js` y `v16-otros.js` (lecturas), `v16-compas.js` (compás), `v16-casos.js` (casos de la semana), `v16-extra.js` y `v16-extra.css` (repaso, favoritos, notas, semana, reto y buscador), `v17.css` (panel de órdenes y caso aleatorio; su código está en `monitor.js`), `sw.js` (funcionamiento sin internet).
+Archivos: `app.js` (inicio y navegación), `ilustra.js` (ilustración animada de los casos), `v13.css` (estilos de la versión 1.3), `monitor.js` y `ritmos.js` (monitor), `motor.js` (motor de trazos de GCHE2), `trazo.js` (trazos en papel), `leccion.js` (fundamentos, 7 pasos y casos de lectura), `fichas.js` y `casos-guardia.js` (contenido de GCHE2), `aprender.js` (atlas, casos, práctica, progreso y bibliografía), `v14-datos.js` (trazos nuevos, marcapasos definitivo y casos de lectura nuevos), `v14-guardia.js` (casos de guardia nuevos), `v14.js` y `v14.css` (secciones de la versión 1.4), `v15.js` y `v15.css` (logo, ilustraciones y frases de la versión 1.5), `v16.js` y `v16.css` (inicio y Aprender), `v16-libro.js` (motor de lectura y referencias), `v16-fundamentos.js`, `v16-pasos.js`, `v16-atlas.js` y `v16-otros.js` (lecturas), `v16-compas.js` (compás), `v16-casos.js` (casos de la semana), `v16-extra.js` y `v16-extra.css` (repaso, favoritos, notas, semana, reto y buscador), `v17.css` (panel de órdenes y caso aleatorio; su código está en `monitor.js`), `v20.js` y `v20.css` (Atrás, pistas, ayuda), `v21.js`, `v21.css`, `v21-preguntas.js` y `v21-glosario.js` (cuestionarios, examen, glosario, Mi avance, letra y comparador), `sw.js` (funcionamiento sin internet).

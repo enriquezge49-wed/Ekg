@@ -116,8 +116,9 @@ function inicio(){
   ${card('#monitor','#00a1b3','monitor','Monitor','Monitor de signos vitales interactivo: 36 ritmos, desfibrilador, marcapasos, bomba de infusión, vía aérea, 30 escenarios y casos al azar con 20 minutos.',5,'mod',A?A.cardArt.monitor:'')}
   ${typeof Escaner!=='undefined'?card('#escanear','#5e5ce6','scan','Escanear para practicar','Fotografía un electrocardiograma en papel, contesta lo que ves y recibe una lectura razonada con sus criterios.',6,'mod',escArt).replace('card glass mod','card glass mod esc-card'):''}
  </div>
+ ${typeof V21!=='undefined'?V21.miniAvance():''}
  <div class="rdd-row rdd16">${rddHTML()}</div>
- <div class="links rise" style="--i:7"><a class="pill ghost" href="#instructivo">${svgI('book',18)}Instructivo del monitor</a><button class="pill ghost" onclick="V16.editarNombre()">${svgI('user',18)}${n?esc(n):'Mi nombre'}</button><button class="pill ghost" id="ahBtn" onclick="setAhorro(!getAhorro())">${ahTxt()}</button></div>
+ <div class="links rise" style="--i:7"><a class="pill ghost" href="#instructivo">${svgI('book',18)}Instructivo del monitor</a><button class="pill ghost" onclick="V16.editarNombre()">${svgI('user',18)}${n?esc(n):'Mi nombre'}</button><button class="pill ghost" id="ahBtn" onclick="setAhorro(!getAhorro())">${ahTxt()}</button>${typeof V21!=='undefined'?`<button class="pill ghost" onclick="V21.letra()">${svgI('textsize',18)}Tamaño de letra</button>`:''}</div>
  <p class="credits rise" style="--i:8">Realizado por <b>Dr. Genaro Chicatti Enríquez</b><br>Colaborador: <b>Dr. Juvenal Rasgado Gurrion</b><br>${VERSION}</p>
  <p class="aviso rise" style="--i:9">${AVISO}</p>`}
 vInicio=function(){setTimeout(()=>{wireClima();wireFrase()},0);return inicio()};
