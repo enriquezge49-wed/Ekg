@@ -103,23 +103,26 @@ const ondaArt=`<svg class="card-art onda16" viewBox="0 0 220 110" aria-hidden="t
 
 const escArt=`<svg class="card-art" viewBox="0 0 220 120" aria-hidden="true"><g transform="rotate(-4 110 60)"><rect x="34" y="20" width="152" height="80" rx="7" class="fp" stroke="color-mix(in srgb,var(--c) 40%,transparent)" stroke-width="1.6"/><path d="M34 40H186M34 60H186M34 80H186M64 20V100M94 20V100M124 20V100M154 20V100" stroke="color-mix(in srgb,var(--c) 18%,transparent)" stroke-width="1"/><path class="k a-draw" d="M42 66H62L67 61L72 66H77L82 40L88 80L92 66H104Q111 56 118 66H126L131 61L136 66H141L146 40L152 80L156 66H178"/></g><path class="k" d="M22 34V20A10 10 0 0 1 32 10H46M174 10H188A10 10 0 0 1 198 20V34M198 86V100A10 10 0 0 1 188 110H174M46 110H32A10 10 0 0 1 22 100V86" style="stroke-width:4"/><g class="ea-luz"><path d="M28 28H192" stroke="var(--c)" stroke-width="3" stroke-linecap="round"/><path d="M28 28H192V16H28Z" fill="var(--c)" opacity=".13"/></g></svg>`;
 
-/* ---------- Inicio ---------- */
+/* ---------- Inicio (versión 2.2): panel con reloj, fecha, clima y frase; botones al estilo GECHIEN ---------- */
+const CHEV='<svg class="m22-ch" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const m22=(href,c,ic,t,d,st,i,cls='')=>`<a class="m22 rise ${cls}" style="--c:${c};--i:${i}" href="${href}"><span class="m22-ic">${svgI(ic,32)}</span><span class="m22-tx"><b>${t}</b><small>${d}</small>${st?`<span class="m22-st">${st}</span>`:''}</span>${CHEV}</a>`;
+let t22=0;
+function reloj22(){const e=$('#h22R');if(!e){clearInterval(t22);t22=0;return}const d=new Date();e.innerHTML=`${d.getHours()%12||12}<span>:</span>${hh(d.getMinutes())}<small>${d.getHours()<12?'a. m.':'p. m.'}</small>`}
 function inicio(){
- const f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}),n=nombre(),A=typeof Arte!=='undefined'?Arte:null;
- return`<div class="hero hero16"><div class="hero-txt"><p class="date rise" style="--i:0">${f.charAt(0).toUpperCase()+f.slice(1)}</p>
- <h1 class="rise" style="--i:1">${saludo()}${n?`, <span class="nom16">${esc(n)}</span>`:''},<br><span class="blue">te damos la bienvenida</span></h1>
- <p class="lead rise" style="--i:2">Aprende, practica y cuida el corazón.</p>
- ${n?'':`<button class="nom-ask rise" style="--i:3" onclick="V16.editarNombre()">${svgI('user',16)}¿Cómo te llamas?</button>`}</div>
- <div class="duo16">${climaHTML()}<i class="duo-sep" aria-hidden="true"></i>${fraseHTML()}</div></div>
- <div class="mods">
-  ${card('#aprender','#0071e3','book','Aprender a leer el electrocardiograma','Fundamentos, lectura en 7 pasos, atlas de 36 ritmos, casos clínicos y práctica.',4,'mod',ondaArt)}
-  ${card('#monitor','#00a1b3','monitor','Monitor','Monitor de signos vitales interactivo: 36 ritmos, desfibrilador, marcapasos, bomba de infusión, vía aérea, 30 escenarios y casos al azar con 20 minutos.',5,'mod',A?A.cardArt.monitor:'')}
-  ${typeof Escaner!=='undefined'?card('#escanear','#5e5ce6','scan','Escanear para practicar','Fotografía un electrocardiograma en papel, contesta lo que ves y recibe una lectura razonada con sus criterios.',6,'mod',escArt).replace('card glass mod','card glass mod esc-card'):''}
+ const f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}),n=nombre();
+ const av=typeof V21!=='undefined'?((V21.miniAvance().match(/<small>([\s\S]*?)<\/small>/)||[])[1]||''):'';
+ setTimeout(()=>{reloj22();clearInterval(t22);t22=setInterval(reloj22,10000)},0);
+ return`<p class="h22-hola rise" style="--i:0"><span>${saludo()}${n?`, <span class="nom16">${esc(n)}</span>`:''}, <em>te damos la bienvenida</em></span>${n?'':`<button class="nom-ask" onclick="V16.editarNombre()">${svgI('user',16)}¿Cómo te llamas?</button>`}</p>
+ <div class="h22 rise" style="--i:1"><div class="h22-izq"><div class="h22-reloj" id="h22R"></div><p class="h22-fecha">${f.charAt(0).toUpperCase()+f.slice(1)}</p>${climaHTML()}</div>${fraseHTML()}</div>
+ <div class="m22s">
+  ${m22('#aprender','#007aff','book','Aprender a leer el electrocardiograma','Fundamentos, lectura en 7 pasos, atlas de 36 ritmos, casos clínicos y práctica.','Lectura en 7 pasos · 36 ritmos',2)}
+  ${m22('#monitor','#00a1b3','monitor','Monitor','36 ritmos, desfibrilador, marcapasos, bomba de infusión, vía aérea, 30 escenarios y casos al azar con 20 minutos.','30 escenarios',3)}
+  ${typeof Escaner!=='undefined'?m22('#escanear','#5e5ce6','scan','Escanear para practicar','Fotografía un electrocardiograma en papel, contesta lo que ves y recibe una lectura razonada con sus criterios.','',4):''}
+  ${typeof V21!=='undefined'?m22('#avance','#af52de','avance','Mi avance','Lecturas, cuestionarios, ritmos, escenarios, tu constancia y lo que más te cuesta.',av,5,'wide'):''}
  </div>
- ${typeof V21!=='undefined'?V21.miniAvance():''}
  <div class="rdd-row rdd16">${rddHTML()}</div>
  <div class="links rise" style="--i:7"><a class="pill ghost" href="#instructivo">${svgI('book',18)}Instructivo del monitor</a><button class="pill ghost" onclick="V16.editarNombre()">${svgI('user',18)}${n?esc(n):'Mi nombre'}</button><button class="pill ghost" id="ahBtn" onclick="setAhorro(!getAhorro())">${ahTxt()}</button>${typeof V21!=='undefined'?`<button class="pill ghost" onclick="V21.letra()">${svgI('textsize',18)}Tamaño de letra</button>`:''}</div>
- <p class="credits rise" style="--i:8">Realizado por <b>Dr. Genaro Chicatti Enríquez</b><br>Colaborador: <b>Dr. Juvenal Rasgado Gurrion</b><br>${VERSION}</p>
+ <p class="credits rise" style="--i:8">Realizado por <b>Dr. Genaro Chicatti Enríquez</b><br>Colaborador: <b>Dr. Juvenal Rasgado Gurrion</b><br>GECHIEN: EKG · ${VERSION}</p>
  <p class="aviso rise" style="--i:9">${AVISO}</p>`}
 vInicio=function(){setTimeout(()=>{wireClima();wireFrase()},0);return inicio()};
 
