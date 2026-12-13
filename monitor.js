@@ -120,7 +120,7 @@ function markup(){const v=S.v;return`
  <button class="mb row showctl" id="mShowCtl">${ic('sliders')}<span>Mostrar controles</span></button>
  <div class="flash" id="mFlash"></div>
  <div class="dfx" id="dfx" aria-live="polite"><div class="dfx-in"><svg class="torso" viewBox="0 0 120 120"><path class="tb" d="M30 112V60c0-18 12-30 30-30s30 12 30 30v52"/><circle class="hd" cx="60" cy="18" r="12"/><rect class="pad p1" x="40" y="44" width="16" height="22" rx="4"/><rect class="pad p2" x="68" y="64" width="16" height="22" rx="4"/><path class="arc" d="M50 56l8 6-5 3 10 8"/></svg><div class="dfx-tx"><p class="dfx-s" id="dfxS">Cargando</p><p class="dfx-j"><b id="dfxJ">0</b> J</p><div class="dfx-bar"><i id="dfxBar"></i></div><p class="dfx-m" id="dfxM"></p></div></div></div>
- <div class="mod-wrap" id="mWin"><div class="mwin" id="mWinBox"><div class="mhead"><span style="width:36px"></span><h3 id="mWinT"></h3><button class="x" id="mWinX" aria-label="Cerrar">${ic('x').replace('<svg','<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"')}</button></div><div class="mbody" id="mWinB"></div><div class="mfoot" id="mWinF"></div></div></div>
+ <div class="mod-wrap" id="mWin"><div class="mwin" id="mWinBox"><div class="mhead"><button class="wbk" id="mWinBk" hidden aria-label="Regresar a la ventana anterior">${ic('back')}<span>Atrás</span></button><span class="wbk-ph" id="mWinPh"></span><h3 id="mWinT"></h3><button class="x" id="mWinX" aria-label="Cerrar">${ic('x').replace('<svg','<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"')}</button></div><div class="mbody" id="mWinB"></div><div class="mfoot" id="mWinF"></div></div></div>
  <div class="instr-bg" id="mInstrBg"></div><aside class="instr" id="mInstr" aria-label="Panel de instructor"></aside>
  <div class="pfx" id="pfx" aria-live="polite"></div><div class="clearx" id="mClear">¡Todos fuera!</div><div class="outc" id="mOut" role="dialog"></div>
 </div>`;}
@@ -155,15 +155,23 @@ function sizeCanvases(){cvs=['ecg','pa','sat','co2'].map(k=>{const cv=document.g
 const COL={ecg:'#30d158',pa:'#ff453a',sat:'#40e0ff',co2:'#d4f05a'};
 function yMap(k,v,h){if(k==='ecg')return h*.6-v*h*.34;if(k==='pa'){const top=h*.14,bot=h*.88,hasP=RD().pulso>0;const pas=S.v.pas||0,pad=S.v.pad||0;const mm=hasP?pad+(pas-pad)*Math.min(1.2,v):S.cpr?25+v*80:30+v*4;return bot-((mm-30)/130)*(bot-top)}
  if(k==='sat')return h*.86-v*h*.62;return h*.84-v*h*.6}
-function draw(){const N=S.n;cvs.forEach(o=>{if(!o)return;const{k,x,w,h}=o;x.clearRect(0,0,w,h);if(S.hid[k])return;const a=ring[k],pps=w/WIN,gap=Math.round(.25*FS);
+/* Versión 2.0: barrido como en un monitor real. Cada cuadro solo se borra y se dibuja la franja nueva del trazo,
+   en lugar de repintar los cuatro canales completos 60 veces por segundo (era la causa de que el monitor se trabara). */
+function trazoCompleto(o,N,s0=0){const{k,x,w,h}=o;const a=ring[k],pps=w/WIN,gap=Math.round(.25*FS);
   if(k==='pa'){x.strokeStyle='rgba(255,69,58,.18)';x.setLineDash([3,5]);x.lineWidth=1;[120,80].forEach(m=>{const y=h*.88-((m-30)/130)*(h*.74);x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()});x.setLineDash([])}
   x.strokeStyle=COL[k];x.lineWidth=k==='ecg'?2:1.8;x.lineJoin='round';x.beginPath();let px=-1;
-  for(let s=Math.max(0,N-NS+gap);s<N;s++){const xx=((s/FS)%WIN)*pps,yy=Math.max(2,Math.min(h-2,yMap(k,a[s%NS],h)));if(xx<px)x.moveTo(xx,yy);else if(px<0)x.moveTo(xx,yy);else x.lineTo(xx,yy);px=xx}
+  for(let s=Math.max(0,s0,N-NS+gap);s<N;s++){const xx=((s/FS)%WIN)*pps,yy=Math.max(2,Math.min(h-2,yMap(k,a[s%NS],h)));if(xx<px)x.moveTo(xx,yy);else if(px<0)x.moveTo(xx,yy);else x.lineTo(xx,yy);px=xx}
   x.stroke();if(N>0){const yy=Math.max(2,Math.min(h-2,yMap(k,a[(N-1)%NS],h)));x.fillStyle=COL[k];x.beginPath();x.arc(px,yy,2.6,0,6.283);x.fill()}
   // Modo sincronizado: una marca sobre cada onda R detectada, como en un desfibrilador real
   if(k==='ecg'&&S.sync&&S.gen&&!C_SINQRS.has(NOM())){const Vn=S.gen.Vn,t1=S.t-S.t0,t0=t1-WIN+.25;x.fillStyle='#ffb020';
-   for(let i=ECGM.Gen.lb(Vn,t0);i<Vn.length&&Vn[i].t<=t1;i++){const xx=(((Vn[i].t+S.t0)%WIN)+WIN)%WIN*pps;x.beginPath();x.moveTo(xx-5,h*.08);x.lineTo(xx+5,h*.08);x.lineTo(xx,h*.08+8);x.closePath();x.fill()}}})}
-
+   for(let i=ECGM.Gen.lb(Vn,t0);i<Vn.length&&Vn[i].t<=t1;i++){const xx=(((Vn[i].t+S.t0)%WIN)+WIN)%WIN*pps;x.beginPath();x.moveTo(xx-5,h*.08);x.lineTo(xx+5,h*.08);x.lineTo(xx,h*.08+8);x.closePath();x.fill()}}}
+function draw(){const N=S.n,todo=S.redraw;S.redraw=false;cvs.forEach(o=>{if(!o)return;const{k,x,w,h}=o,pps=w/WIN,gap=Math.round(.25*FS);
+  if(S.hid[k]){if(!o.hid){x.clearRect(0,0,w,h);o.hid=true}o.last=N;return}
+  if(todo||o.hid||o.last==null||N<o.last||N-o.last>FS*2){o.hid=false;x.clearRect(0,0,w,h);trazoCompleto(o,N);o.last=N;return}
+  if(N===o.last)return;
+  const X=s=>s/FS*pps,xa=X(o.last-1)-4,xb=X(N+gap)+1;if(xb-xa>=w){x.clearRect(0,0,w,h);trazoCompleto(o,N);o.last=N;return}
+  const a0=((xa%w)+w)%w,ln=xb-xa;x.save();x.beginPath();if(a0+ln<=w)x.rect(a0,0,ln,h);else{x.rect(a0,0,w-a0,h);x.rect(0,0,a0+ln-w,h)}x.clip();
+  x.clearRect(0,0,w,h);trazoCompleto(o,N,o.last-24);x.restore();o.last=N})}
 /* ---------- Sonido (Web Audio): pitido con cada QRS y alarmas ---------- */
 let AC=null;
 function audio(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
@@ -210,9 +218,9 @@ function frame(now){raf=requestAnimationFrame(frame);
    S.metroT-=dt;if(S.metroT<=0){S.metroT+=60/110;if(S.metroT<0)S.metroT=60/110;const m=document.getElementById('mMetro');if(m){m.classList.remove('on');void m.offsetWidth;m.classList.add('on')}if(S.metro)click()}}
   extrasTick(dt,now);
   if(S.tlStart!=null&&S.tl.some(x=>!x.done)){const el2=S.t-S.tlStart;S.tl.forEach(x=>{if(!x.done&&el2>=x.at){x.done=true;S.mystery=false;setRhythm(x.r,true);addLog('Línea de tiempo: cambio de ritmo')}});const p=document.getElementById('tlNow');if(p)p.textContent=fmt(el2)}
-  if(S.sched.length){const due=S.sched.filter(x=>S.t>=x.t);S.sched=S.sched.filter(x=>S.t<x.t);due.forEach(x=>{try{x.fn()}catch(e){console.warn(e)}})}
+  if(S.sched.length&&!S.espera){const due=S.sched.filter(x=>S.t>=x.t);S.sched=S.sched.filter(x=>S.t<x.t);due.forEach(x=>{try{x.fn()}catch(e){console.warn(e)}})}
   if(S.codeOn&&pulseless()&&!S.cpr){S.offT+=dt;if(S.offT>10&&!S.offErr){S.offErr=true;err('Pausa de compresiones mayor de 10 segundos')}}else{S.offT=0;S.offErr=false}
-  if(S.sc&&now-S.lastScen>500){S.lastScen=now;scenTick();const E=S.sc&&ESC.find(x=>x.id===S.sc.id);if(E&&E.id==='torsade'&&S.roscAt!=null&&!S.mgG&&!S.sc.rec&&S.code-S.roscAt>25){S.sc.rec=1;goTo('Torsade de pointes');toast('Recurrió la torsade de pointes: ¿qué falta?',3200)}}
+  if(S.sc&&!S.espera&&now-S.lastScen>500){S.lastScen=now;scenTick();const E=S.sc&&ESC.find(x=>x.id===S.sc.id);if(E&&E.id==='torsade'&&S.roscAt!=null&&!S.mgG&&!S.sc.rec&&S.code-S.roscAt>25){S.sc.rec=1;goTo('Torsade de pointes');toast('Recurrió la torsade de pointes: ¿qué falta?',3200)}}
   if(now-lastNum>1500){lastNum=now;nums()}
   if(S.al&&S.al.lvl&&now-lastMsg>2200){lastMsg=now;setTxt('mMsg',S.al.m[msgI++%S.al.m.length]||'')}else if(S.al&&!S.al.lvl)setTxt('mMsg','Sin alarmas');
   if(S.sound&&S.al&&S.al.lvl&&S.t>=nextAlarm&&S.t>=S.silenceUntil){nextAlarm=S.t+(S.al.lvl===2?3.5:7);if(S.al.lvl===2)[0,.13,.26,.62,.75].forEach(d=>tone(988,.1,d,.07,'triangle'));else[0,.22,.44].forEach(d=>tone(659,.14,d,.06,'triangle'))}
@@ -226,8 +234,8 @@ const fmtc=s=>{const c=Math.ceil(s);return Math.floor(c/60)+':'+hh(c%60)};
 function addLog(t){const c=new Date();S.log.push({h:hh(c.getHours())+':'+hh(c.getMinutes())+':'+hh(c.getSeconds()),t})}
 
 /* ---------- Ventanas ---------- */
-function win(title,body,foot='',wide=false){stopMedia();hPush();$('#mWinT').textContent=title;$('#mWinB').innerHTML=body;$('#mWinF').innerHTML=foot+`<button class="mb" data-close>Cerrar</button>`;$('#mWinBox').classList.toggle('wide',wide);$('#mWin').classList.add('on');$$('[data-close]',$('#mWin')).forEach(b=>b.onclick=closeWin)}
-function closeWin(){stopMedia();$('#mWin').classList.remove('on');setTimeout(hSync,0)}
+function win(title,body,foot='',wide=false){stopMedia();hPush();{const bk=$('#mWinBk'),ph=$('#mWinPh');if(bk){bk.hidden=!WST.length;bk.onclick=atrasW;ph.hidden=!!WST.length}}$('#mWinT').textContent=title;$('#mWinB').innerHTML=body;$('#mWinF').innerHTML=foot+`<button class="mb" data-close>Cerrar</button>`;$('#mWinBox').classList.toggle('wide',wide);$('#mWin').classList.add('on');$$('[data-close]',$('#mWin')).forEach(b=>b.onclick=closeWin)}
+function closeWin(){WST=[];WCUR=null;stopMedia();$('#mWin').classList.remove('on');setTimeout(hSync,0)}
 const pend=t=>`<p class="note"><b>Nota:</b> ${t}</p>`;
 function wMeds(){const own=store.get('ownMeds',[]);const all=[...MEDS,['Procedimientos',['Maniobra vagal','Sedación y analgesia','Vía aérea avanzada','Pericardiocentesis','Descompresión con aguja','Recalentamiento activo']],...(own.length?[['Agregados por ti',own]]:[])];
  win('Medicamentos',`<p class="note" style="margin:0 0 4px">Paciente ${S.ped?'pediátrico':'adulto'} de <b>${S.peso} kilogramos</b> (cámbialo en el panel de instructor).</p>`+all.map(([g,l])=>`<p class="grp">${g}</p><div class="chipset">${l.map(n=>`<button class="mb" data-med="${n}">${n}</button>`).join('')}</div>`).join('')+`<p class="note">Toca un medicamento: verás la dosis sugerida por la guía y podrás escribir la cantidad que quieras. Todo queda en la hoja de código. Dosis de las guías 2025 de la Asociación Americana del Corazón; verifica siempre con el protocolo de tu institución.</p>`,`<button class="mb" id="mAddMed">Agregar</button><button class="mb" id="mPumpB">Bomba de infusión</button>`);
@@ -275,17 +283,20 @@ function w12(){ev('doce');win('Electrocardiograma de 12 derivaciones',paper12(tr
 function wTx(){win('Transmitir el electrocardiograma',`<p style="margin:0;color:#b9b9c0">Datos del paciente (ficticio, solo para práctica).</p><div class="frm"><label>Nombre<input id="txN" placeholder="Paciente simulado"></label><label>Edad<input id="txE" inputmode="numeric" placeholder="58"></label><label>Sexo<select id="txS"><option>Hombre</option><option>Mujer</option></select></label><label>Hospital<select id="txH"><option>Hospital General</option><option>Hospital de Especialidades</option><option>Unidad de Hemodinamia</option></select></label></div>`+`<p class="note">El envío es simulado y queda en la hoja de código. Para mandar la imagen real por mensaje o correo usa <b>Compartir</b> en la ventana de 12 derivaciones.</p>`,`<button class="mb" id="txGo">Enviar</button>`);
  $('#txGo').onclick=()=>{const h=$('#txH').value;S.txData={n:$('#txN').value.trim(),e:$('#txE').value.trim(),s:$('#txS').value};ev('tx',{h});addLog('Electrocardiograma transmitido a '+h);toast('Electrocardiograma transmitido a '+h+' (simulado)');closeWin()}}
 function wCase(){const E=S.sc&&ESC.find(x=>x.id===S.sc.id);
- win('Presentación del caso',scene()+`<div class="chipset" style="margin-top:10px"><button class="mb" data-mm="img">${ic('img')}<span>Imagen</span></button><button class="mb" data-mm="aud">${ic('audio')}<span>Audio</span></button><button class="mb" data-mm="vid">${ic('video')}<span>Video</span></button><button class="mb" data-mm="lab">${ic('flask')}<span>Laboratorios</span></button></div>`+(E?`<h3 style="margin:14px 0 6px;font-size:20px">${titulo(E)}</h3><p style="margin:0;font-size:16px;line-height:1.5">${pacTx(E)}</p>${oculto()?'<p class="note">Tienes <b>20 minutos</b>. Explora, pide estudios y trata: la enfermera te dirá si el paciente mejora o empeora.</p>':''}`:`<p class="note">Elige un escenario para ver aquí la presentación del caso.</p>`),E?`<button class="mb" id="mNarr">Reproducir narración</button>`:`<button class="mb" id="mGoScen">Escenarios</button>`);
+ win('Presentación del caso',scene()+`<div class="chipset" style="margin-top:10px"><button class="mb" data-mm="img">${ic('img')}<span>Imagen</span></button><button class="mb" data-mm="aud">${ic('audio')}<span>Audio</span></button><button class="mb" data-mm="vid">${ic('video')}<span>Video</span></button><button class="mb" data-mm="lab">${ic('flask')}<span>Laboratorios</span></button></div>`+(E?`<h3 style="margin:14px 0 6px;font-size:20px">${titulo(E)}</h3><p style="margin:0;font-size:16px;line-height:1.5">${pacTx(E)}</p>${oculto()?'<p class="note">Tienes <b>20 minutos</b>. Explora, pide estudios y trata: la enfermera te dirá si el paciente mejora o empeora.</p>':''}`:`<p class="note">Elige un escenario para ver aquí la presentación del caso.</p>`),(E?`<button class="mb" id="mNarr">Reproducir narración</button>`:`<button class="mb" id="mGoScen">Escenarios</button>`)+(S.espera?`<button class="mb ini-go" id="mIniW">${ic('play')}<span>Iniciar el caso</span></button>`:''));const iw=$('#mIniW');if(iw)iw.onclick=()=>{closeWin();iniciarCaso()};
  $$('[data-mm]').forEach(b=>b.onclick=()=>b.dataset.mm==='lab'?wLab():wMedia(b.dataset.mm));const nb=$('#mNarr');if(nb)nb.onclick=()=>{const v=S.voz;S.voz=true;speak(pacTx(E));S.voz=v};const g=$('#mGoScen');if(g)g.onclick=wScen}
 function wHelp(){win('Ayuda',`<ul class="loglist">
  <li><time>Instructor</time><span>Toca «Instructor» en el reloj o mantenlo presionado 2 segundos. Se cierra con Volver, la X, tocando fuera o con el botón atrás.</span></li>
  <li><time>Equipo</time><span>«Órdenes al equipo» abre un panel junto al trazo con cinco grupos: código, vía aérea, descarga, fármacos y estudios. La enfermera avisa al empezar y al terminar cada cosa, y te dice si el paciente mejora o empeora. Los avisos y la urgencia real se apagan en Ajustes.</span></li>
+ <li><time>Iniciar</time><span>Al elegir un escenario, el monitor espera: lee la presentación y toca «Iniciar el caso» cuando estés listo.</span></li>
+ <li><time>Aplicar</time><span>En el panel de instructor nada cambia hasta que tocas «Aplicar cambios»; luego hay una cuenta de 3 segundos.</span></li>
+ <li><time>Atrás</time><span>Si una ventana abre otra, «Atrás» regresa a la anterior. La X cierra todas.</span></li>
  <li><time>Al azar</time><span>«Caso aleatorio» oculta el diagnóstico y te da 20 minutos para resolverlo. Al terminar ves el diagnóstico y lo que faltó.</span></li>
  <li><time>Ritmo</time><span>Anterior y Siguiente recorren los 36 ritmos. El teclado de ritmos los muestra todos y tiene «Ritmo al azar» para adivinar.</span></li>
  <li><time>Derivación</time><span>Toca el botón DII del trazo para cambiar de derivación.</span></li>
  <li><time>Sonido</time><span>Toca la bocina del trazo. En iPhone, quita el modo silencio.</span></li>
  <li><time>Alarmas</time><span>Toca «Alarmas» para silenciarlas 2 minutos.</span></li>
- <li><time>Código</time><span>Todo lo que haces queda en la hoja de código.</span></li></ul>`,`<button class="mb" id="hTour">Ver el recorrido</button><button class="mb" id="hGuide">Abrir el instructivo completo</button>`);$('#hGuide').onclick=()=>{closeWin();location.hash='#instructivo'};$('#hTour').onclick=()=>{closeWin();window.tour&&tour('monitor',MON_TOUR,true)}}
+ <li><time>Código</time><span>Todo lo que haces queda en la hoja de código.</span></li></ul>`,`<button class="mb" id="hOrd">Guía de órdenes</button><button class="mb" id="hTour">Ver el recorrido</button><button class="mb" id="hGuide">Abrir el instructivo completo</button>`);$('#hGuide').onclick=()=>{closeWin();location.hash='#instructivo'};$('#hOrd').onclick=()=>wGuiaOrd();$('#hTour').onclick=()=>{closeWin();window.tour&&tour('monitor',MON_TOUR,true)}}
 const MON_TOUR=[
  {t:'Bienvenido al monitor',d:'Funciona como un monitor desfibrilador real. Te enseño cada zona en un minuto; puedes saltarlo y verlo después en <b>Ayuda</b>.'},
  {sel:'.chs',t:'Los cuatro canales',d:'Electrocardiograma (verde), presión arterial (rojo), pletismografía de la saturación (azul) y capnografía (amarillo). El número grande de cada canal está a la derecha. Toca <b>DII</b> para cambiar de derivación.'},
@@ -304,7 +315,7 @@ function setSound(on){S.sound=on;store.set('monSound',on);if(on)audio();const b=
 
 /* ---------- Panel de instructor ---------- */
 function instrHTML(){const v=S.v,r=(k,l,mi,ma,st=1)=>{const x=v[k]==null?mi:v[k];return`<div class="irow"><span>${l}</span><input type="range" min="${mi}" max="${ma}" step="${st}" value="${x}" data-v="${k}"><b id="iv_${k}">${v[k]==null?'---':k==='temp'?(+x).toFixed(1):x}</b></div>`};
- return`<div class="ihead"><button class="mb row" data-iclose aria-label="Volver al monitor">${ic('back')}<span>Volver</span></button><h3>Panel de instructor</h3><button class="x" data-iclose aria-label="Cerrar el panel">${ic('x')}</button></div><p class="sub2">Solo tú lo ves. Cambia el caso sin que se note en el monitor. Para cerrarlo usa <b>Volver</b>, la <b>X</b>, toca fuera del panel o el botón atrás de tu teléfono.</p>
+ return`<div class="ihead"><button class="mb row" data-iclose aria-label="Volver al monitor">${ic('back')}<span>Volver</span></button><h3>Panel de instructor</h3><button class="x" data-iclose aria-label="Cerrar el panel">${ic('x')}</button></div><p class="sub2">Solo tú ves este panel. Los cambios llegan al monitor cuando tocas <b>Aplicar cambios</b>, después de una cuenta de 3 segundos. Para cerrarlo usa <b>Volver</b>, la <b>X</b>, toca fuera del panel o el botón atrás de tu teléfono.</p>
  <p class="grp">Modo de respuesta del paciente</p><div class="seg2" id="iMode"><button data-m="libro" class="${S.mode==='libro'?'on':''}">De libro</button><button data-m="real" class="${S.mode==='real'?'on':''}">Realista</button></div>
  <label class="sw"><span>Mostrar el nombre del ritmo en el monitor</span><input type="checkbox" id="iDx" ${S.showDx?'checked':''}><i></i></label>
  <p class="grp">Paciente</p><label class="sw"><span>Paciente pediátrico (dosis y energías por kilogramo)</span><input type="checkbox" id="iPed" ${S.ped?'checked':''}><i></i></label>
@@ -320,20 +331,20 @@ function instrHTML(){const v=S.v,r=(k,l,mi,ma,st=1)=>{const x=v[k]==null?mi:v[k]
  <p class="sub2" style="margin:8px 0 0">Tiempo transcurrido: <b id="tlNow">${S.tlStart!=null?fmt(S.t-S.tlStart):'00:00'}</b></p>
  <p class="note">De libro: el tratamiento correcto funciona a la primera. Realista: hay probabilidades, como en la vida real, y el umbral de captura del marcapasos cambia en cada sesión. Cambio gradual: el trazo nuevo aparece poco a poco en 5 segundos.</p>
  <button class="mb" id="iClose" style="width:100%;margin-top:14px;color:#4aa0ff">Cerrar panel</button>`}
-function openInstr(){const p=$('#mInstr');p.innerHTML=instrHTML();p.classList.add('on');$('#mInstrBg').classList.add('on');hPush();
+function openInstr(){const p=$('#mInstr');IP={v:{}};p.innerHTML=instrHTML()+`<div class="iapl"><button class="mb row" id="iApply" disabled>${ic('play')}<span>Aplicar cambios</span></button><p class="sub2" id="iApplyN">Mueve lo que quieras: nada cambia en el monitor hasta que toques «Aplicar cambios». Después hay una cuenta de 3 segundos.</p></div>`;p.classList.add('on');$('#mInstrBg').classList.add('on');hPush();$('#iApply').onclick=aplicarIP;
  $$('[data-iclose]',p).forEach(b=>b.onclick=closeInstr);
- $$('#iMode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;store.set('monMode',S.mode);S.thr=S.mode==='libro'?60:55+Math.floor(Math.random()*40);$$('#iMode button').forEach(x=>x.classList.toggle('on',x===b));addLog('Modo '+(S.mode==='libro'?'de libro':'realista'))});
- $('#iDx').onchange=e=>{S.showDx=e.target.checked;store.set('monShowDx',S.showDx);nums()};
- $('#iPed').onchange=e=>{S.ped=e.target.checked;if(S.ped&&S.peso>50){S.peso=20;$('#iPeso').value=20;setTxt('ivPeso','20')}if(!S.ped&&S.peso<35){S.peso=70;$('#iPeso').value=70;setTxt('ivPeso','70')}addLog(S.ped?'Paciente pediátrico de '+S.peso+' kilogramos':'Paciente adulto')};
- $('#iPeso').oninput=e=>{S.peso=+e.target.value;setTxt('ivPeso',String(S.peso))};$('#iPeso').onchange=()=>addLog('Peso del paciente: '+S.peso+' kilogramos');
- $('#iR').onchange=e=>setRhythm(+e.target.value);
- $$('#iTr button').forEach(b=>b.onclick=()=>{S.gradual=b.dataset.g==='1';$$('#iTr button').forEach(x=>x.classList.toggle('on',x===b))});
+ $$('#iMode button').forEach(b=>b.onclick=()=>{IP.mode=b.dataset.m;$$('#iMode button').forEach(x=>x.classList.toggle('on',x===b));ipUI()});
+ $('#iDx').onchange=e=>{IP.showDx=e.target.checked;ipUI()};
+ $('#iPed').onchange=e=>{IP.ped=e.target.checked;const pe=IP.peso!=null?IP.peso:S.peso;if(IP.ped&&pe>50){IP.peso=20;$('#iPeso').value=20;setTxt('ivPeso','20')}if(!IP.ped&&pe<35){IP.peso=70;$('#iPeso').value=70;setTxt('ivPeso','70')}ipUI()};
+ $('#iPeso').oninput=e=>{IP.peso=+e.target.value;setTxt('ivPeso',String(IP.peso));ipUI()};
+ $('#iR').onchange=e=>{IP.r=+e.target.value;ipUI()};
+ $$('#iTr button').forEach(b=>b.onclick=()=>{IP.gradual=b.dataset.g==='1';$$('#iTr button').forEach(x=>x.classList.toggle('on',x===b));ipUI()});
  const tlDraw=()=>{const l=$('#tlList');if(!l)return;const ord=S.tl.slice().sort((a,b)=>a.at-b.at);l.innerHTML=ord.length?ord.map(x=>`<li style="align-items:center"><time>${fmt(x.at)}</time><span style="flex:1;${x.done?'opacity:.5;text-decoration:line-through':''}">${RITMOS_PLANO[x.r].n}</span><button class="mb" data-tl="${S.tl.indexOf(x)}" style="min-height:30px;padding:4px 10px" aria-label="Quitar">✕</button></li>`).join(''):'<li><span class="sub2" style="margin:0">Sin eventos programados.</span></li>';
   $$('[data-tl]',l).forEach(b=>b.onclick=()=>{S.tl.splice(+b.dataset.tl,1);tlDraw()})};
  $('#tlAdd').onclick=()=>{const at=(+$('#tlM').value||0)*60+(+$('#tlS').value||0);S.tl.push({at,r:+$('#tlR').value,done:false});if(S.tlStart!=null&&at<=S.t-S.tlStart)S.tl[S.tl.length-1].done=true;tlDraw();toast('Evento agregado a los '+fmt(at),1500)};
  $('#tlGo').onclick=()=>{if(!S.tl.length){toast('Agrega al menos un evento',1600);return}S.tlStart=S.t;S.tl.forEach(x=>x.done=false);$('#tlGo').innerHTML='<span>Reiniciar línea de tiempo</span>';addLog('Inicio de la línea de tiempo');tlDraw();toast('Línea de tiempo en marcha',1500)};
  $('#tlClr').onclick=()=>{S.tl=[];S.tlStart=null;tlDraw()};tlDraw();
- $$('[data-v]',p).forEach(i=>i.oninput=()=>{const k=i.dataset.v;S.v[k]=+i.value;if(k==='fc'&&S.gen&&!S.capture)genFc(+i.value);setTxt('iv_'+k,k==='temp'?S.v[k].toFixed(1):String(S.v[k]));nums()});
+ $$('[data-v]',p).forEach(i=>i.oninput=()=>{const k=i.dataset.v,v=+i.value;IP.v[k]=v;setTxt('iv_'+k,k==='temp'?v.toFixed(1):String(v));ipUI()});
  $('#iClose').onclick=closeInstr;}
 
 /* ---------- Respuesta del paciente (de libro o realista) ----------
@@ -795,11 +806,11 @@ function metricsHTML(){const m=S.met||{arr:0,cpr:0,t0:null},rows=[];
 function startScen(i,rand){const E=ESC[i];closeWin();resetCase();if(rand||S.eraRand)S.mystery=!!rand;S.eraRand=!!rand;S.sc={id:E.id,i,done:false,rand:!!rand,lim:rand?LIMITE:0};S.codeOn=true;S.code=0;S.paused=false;
  S.ped=!!E.ped;S.peso=E.peso||70;S.energy=S.ped?nearestE(2*S.peso):ENERGIAS.indexOf(200);energyUI();
  E.start();S.v=S.v||{};if(rand)varia(E);addLog('Escenario: '+titulo(E));nums();relojUI();ordUI();const b=$('#mRun');if(b)b.textContent='Terminar escenario';
- wCase(true);speak(pacTx(E));stressStart(E)}
-function resetCase(){Object.assign(S,{met:{arr:0,cpr:0,t0:null},ev:[],sched:[],shockN:0,arrestShocks:0,adr:0,amio:false,amio2:false,lido:false,mgG:false,atrop:0,aden:0,sedado:false,airway:false,fibrino:false,infusion:false,cyclesAfterAdr:0,libroShocks:0,libroAnti:false,paceErr:0,offT:0,offErr:false,kReal:0,kSafe:0,roscAt:null,
+ S.espera=E;S.esperaT=S.t;S.codeOn=false;relojUI();iniUI();wCase(true);speak(pacTx(E))}
+function resetCase(){if(S.espera){S.espera=null;try{iniUI()}catch(e){}}Object.assign(S,{met:{arr:0,cpr:0,t0:null},ev:[],sched:[],shockN:0,arrestShocks:0,adr:0,amio:false,amio2:false,lido:false,mgG:false,atrop:0,aden:0,sedado:false,airway:false,fibrino:false,infusion:false,cyclesAfterAdr:0,libroShocks:0,libroAnti:false,paceErr:0,offT:0,offErr:false,kReal:0,kSafe:0,roscAt:null,
   jobs:[],cpap:false,paceAuto:0,transito:0,nitroN:0,calcio:null,hipoT:0,esoph:false,vent:false,o2:0,adv:false,sga:false,confOk:false,intub:false,esophAt:null,esophErr:0,labs:{},trend:[],trendT:0,lastAdr:null,adrWarn:0,shockAt:null,adrHigh:0,hipo:false,cycleWarn:false,fluid:0,overload:0,causas:new Set(),atropMg:0,lastAct:0,plT:0,dt1:0,said:{},famT:0,idleN:0});cprFx(false);outClose();
  S.pump.forEach(c=>Object.assign(c,{d:-1,rate:0,vtbi:250,inf:0,on:false,al:'',pre:0}));S.pace.on=false;S.pace.ma=0;S.pace.paused=false;S.capture=false;S.sync=false;S.cpr=false;S.cprT=120;S.shocks=0;try{paceUI();energyUI();$('#mSync').classList.remove('on');$('#mon').classList.remove('sinc');$('#mCpr').classList.remove('on');setTxt('mCprT','2:00');setTxt('mCprL','Ciclo de compresiones');if(S.charged||S.charging)disarm()}catch(e){}const at=document.getElementById('mAdrT');if(at){at.textContent='Adrenalina: sin dosis';at.className='adrt'}S.log=[];S.code=0;S.cpr=false;S.cprT=120;S.shocks=0}
-function endScen(auto){const sc=S.sc;if(!sc||sc.done)return;sc.done=true;S.codeOn=false;S.jobs=[];S.paceAuto=0;if(sc.rand){S.mystery=false;addLog('Diagnóstico del caso: '+curE().t);nums()}ordUI();relojUI();try{window.Stats&&Stats.esc(sc.id,calcScore())}catch(e){}const b=$('#mRun');if(b)b.textContent='Iniciar escenario';
+function endScen(auto){const sc=S.sc;if(!sc||sc.done)return;if(S.espera){S.espera=null;iniUI()}sc.done=true;S.codeOn=false;S.jobs=[];S.paceAuto=0;if(sc.rand){S.mystery=false;addLog('Diagnóstico del caso: '+curE().t);nums()}ordUI();relojUI();try{window.Stats&&Stats.esc(sc.id,calcScore())}catch(e){}const b=$('#mRun');if(b)b.textContent='Iniciar escenario';
  if(auto){toast('Escenario terminado',2200);if(!S.stress)speak('Escenario terminado')}addLog('Fin del escenario');if(auto&&(S.stress||sc.rand)&&RD().pulso>0){outcome('vivo');return}if(sc.dead){outcome('muerte');return}wLog()}
 function calcScore(){const sc=S.sc,E=ESC.find(x=>x.id===sc.id);let tot=0,got=0;E.items.forEach(([t,p,f])=>{tot+=p;let ok=false;try{ok=!!f()}catch(e){}if(ok)got+=p});const errs=S.ev.filter(e=>e.k==='err').length;return Math.max(0,Math.round((got-Math.min(got,errs*5))/tot*100))}
 function scoreHTML(){const sc=S.sc;if(!sc)return'';const E=ESC.find(x=>x.id===sc.id);let tot=0,got=0;
@@ -1238,7 +1249,7 @@ function wDer(){ev('v4r');const vd=S.extra&&S.extra.def&&S.extra.def.id==='iam_i
 /* ---------- Acciones ---------- */
 function setRhythm(i,quiet){S.rhythm=(i+RITMOS_PLANO.length)%RITMOS_PLANO.length;if(S.gradual&&S.gen){S.oldGen=S.gen;S.oldT0=S.t0}else S.oldGen=null;S.extra=null;S.capture=false;startGen(S.t);ev('rhythm',{to:R().n});if(S.pace.on)paceCheck();addLog('Cambio de ritmo: '+R().n);nums();
  if(S.mystery)toast('Ritmo al azar: analiza el trazo y toca «Revelar» cuando tengas tu respuesta',3200);else if(!quiet&&!S.showDx)toast('Ritmo '+(S.rhythm+1)+' de 36',1500);
- const p=document.getElementById('mInstr');if(p&&p.classList.contains('on'))openInstr()}
+ const p=document.getElementById('mInstr');if(p&&p.classList.contains('on')&&!ipN())openInstr()}
 /* Los bloqueos auriculoventriculares cambian cada vez (RVAR en ritmos.js); «mismo» conserva el que ya corría */
 function startGen(t0,mismo,pv){const nom=R().n;if(S.extra)S.rv=null;else if(!(mismo&&S.rv&&S.rv.n===nom))S.rv=RVAR[nom]?{...RDEF[nom],...RVAR[nom](pv),n:nom}:null;
  const d=RD0();S.seed=1000+Math.floor(Math.random()*5000);S.gen=new ECGM.Gen(d.def,{...d.p},S.seed);S.t0=t0;S.vi=0;S.v={...d.v};$$('.ch').forEach(c=>c.classList.remove('alarm'))}
@@ -1262,7 +1273,7 @@ function wire(){
  on('mRun',()=>{if(S.sc&&!S.sc.done){if(confirm('¿Terminar el escenario y ver tu evaluación?'))endScen(false);return}wScen()});
  on('mNibp',()=>{if(S.nibp)return;S.nibp=true;const b=$('#mNibp span');b.textContent='Midiendo…';nibpFx();timers.push(setTimeout(()=>{S.nibp=false;b.textContent='Medir presión';const ok=RD().pulso>0&&S.v.pas!=null;const r=ok?S.v.pas+'/'+S.v.pad+' ('+pam()+')':'sin lectura: no se detecta pulso';addLog('Presión no invasiva: '+r);toast('Presión no invasiva: '+r);avisa(ok?'Presión de '+presion()+', doctor.':'No logro tomarle la presión, doctor. No le siento pulso.');nums()},3500))});
  on('mCpr',()=>{S.cpr=!S.cpr;if(S.cpr){S.metroT=0;S.cycleWarn=false;if(S.metro)audio()}ev(S.cpr?'cpr':'cpr_off');if(S.cpr&&!S.codeOn&&pulseless()){S.codeOn=true}$('#mCpr').classList.toggle('on',S.cpr);setTxt('mCprL',S.cpr?'Compresiones en curso':'Ciclo de compresiones');cprFx(S.cpr);addLog(S.cpr?'Inicio de compresiones':'Pausa de compresiones');if(!S.cpr){S.cprT=120;setTxt('mCprT','2:00')}});
- $$('[data-hide]').forEach(b=>b.onclick=()=>{const k=b.dataset.hide;S.hid[k]=!S.hid[k];b.classList.toggle('on',!!S.hid[k]);b.textContent=(S.hid[k]?'Mostrar ':'Ocultar ')+{ecg:'frecuencia',pa:'presión',sat:'saturación',co2:'dióxido de carbono'}[k];$(`[data-ch="${k}"]`).classList.toggle('hid',!!S.hid[k]);nums()});
+ $$('[data-hide]').forEach(b=>b.onclick=()=>{const k=b.dataset.hide;S.hid[k]=!S.hid[k];S.redraw=true;b.classList.toggle('on',!!S.hid[k]);b.textContent=(S.hid[k]?'Mostrar ':'Ocultar ')+{ecg:'frecuencia',pa:'presión',sat:'saturación',co2:'dióxido de carbono'}[k];$(`[data-ch="${k}"]`).classList.toggle('hid',!!S.hid[k]);nums()});
  on('mHideCtl',()=>{$('#mon').classList.add('noctl');setTimeout(sizeCanvases,30)});
  on('mShowCtl',()=>{$('#mon').classList.remove('noctl');setTimeout(sizeCanvases,30)});
  on('ctlBtn',()=>{if(S.ords)ordAbre(false);$('#mon').classList.toggle('ctl-open');$('#ctlBtn').classList.toggle('on')});
@@ -1291,7 +1302,7 @@ function wire(){
    const dl=nx==null?.05:Math.max(.03,Math.min(2.5,nx-tl+.02));S.firing=true;clearFx();dfx('rdy','Sincronizando','Descarga en la siguiente onda R…',null);readyTone(false);timers.push(setTimeout(()=>{if(S.firing&&S.charged)fire()},dl*1000));return}
   S.firing=true;clearFx();dfx('rdy','¡Todos fuera!','Descarga en un momento…',null);readyTone(false);timers.push(setTimeout(()=>{if(S.firing&&S.charged)fire()},820))});
  on('dDisarm',()=>{if(S.charged||S.charging){disarm('Desfibrilador desarmado');dfx('ana','Desarmado','Carga anulada',0);dfxOff(1200);$('#dCharge span').textContent='Cargar';addLog('Desfibrilador desarmado')}});
- on('mLead',()=>{S.lead=(S.lead+1)%12;$('#mLead').textContent=LBL[S.lead];const N=S.n;for(let k=Math.max(0,N-NS);k<N;k++){const ts=k/FS,tl=ts-S.t0;if(tl<0)continue;S.gen.value(tl,BUF);ring.ecg[k%NS]=BUF[S.lead]}nums()});
+ on('mLead',()=>{S.lead=(S.lead+1)%12;S.redraw=true;$('#mLead').textContent=LBL[S.lead];const N=S.n;for(let k=Math.max(0,N-NS);k<N;k++){const ts=k/FS,tl=ts-S.t0;if(tl<0)continue;S.gen.value(tl,BUF);ring.ecg[k%NS]=BUF[S.lead]}nums()});
  on('mSnd',()=>setSound(!S.sound));
  on('mReveal',()=>{S.mystery=false;S.showDx=true;nums();addLog('Ritmo revelado: '+R().n);toast(R().n,3000)});
  on('mSil',()=>{S.silenceUntil=S.t+120;nums();toast('Alarmas silenciadas 2 minutos',1600)});
@@ -1315,7 +1326,7 @@ function mountInto(target){el=target;newRings();if(!S.gen){startGen(S.t-WIN);S.n
  sizeCanvases();ro=window.ResizeObserver?new ResizeObserver(()=>sizeCanvases()):null;ro&&$$('.wv').forEach(w=>ro.observe(w));
  addEventListener('resize',sizeCanvases);addEventListener('keydown',onKey);document.addEventListener('visibilitychange',onVis);
  addEventListener('popstate',onPop);if(S.amb)ambStart();codeUI();if(S.cpr)cprFx(true);
- S.last=0;raf=requestAnimationFrame(frame);}
+ S.last=0;raf=requestAnimationFrame(frame);iniUI();}
 let pendSc=null;function abrirEscenario(id){pendSc=id;if(location.hash==='#monitor')return;location.hash='#monitor'}
 function mount(target){S=S||fresh();mountInto(target);if(pendSc){const i=ESC.findIndex(e=>e.id===pendSc);pendSc=null;if(i>=0)setTimeout(()=>startScen(i),450)}setTimeout(()=>{if(el&&document.body.classList.contains('mon-on')&&window.tour)tour('monitor',MON_TOUR)},900)}
 function unmount(){stopMedia();ambStop();removeEventListener('popstate',onPop);HP=false;if(S){S.back=null;S.backL=''}cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];readyTone(false);stopCharge();if(S){S.ords=false;S.charging=false;S.charged=false;S.firing=false;S.analyzing=false}ro&&ro.disconnect();removeEventListener('resize',sizeCanvases);removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVis);raf=0;if(el)el.innerHTML='';document.body.classList.remove('mon-on')}
@@ -1328,8 +1339,8 @@ function anyOpen(){const w=document.getElementById('mWin'),i=document.getElement
 function hSync(){if(HP&&!anyOpen()){HP=false;if(!(history.state&&history.state.ekgov))return;HSKIP=true;try{history.back()}catch(e){HSKIP=false}}}
 function onPop(){if(HSKIP){HSKIP=false;return}HP=false;const i=document.getElementById('mInstr'),w=document.getElementById('mWin');
  if(i&&i.classList.contains('on')){i.classList.remove('on');const bg=document.getElementById('mInstrBg');if(bg)bg.classList.remove('on');if(w&&w.classList.contains('on'))hPush();return}
- if(w&&w.classList.contains('on')){stopMedia();w.classList.remove('on');if(S&&S.ords)hPush();return}if(S&&S.ords)ordAbre(false)}
-function closeInstr(){const p=document.getElementById('mInstr');if(p)p.classList.remove('on');const bg=document.getElementById('mInstrBg');if(bg)bg.classList.remove('on');setTimeout(hSync,0)}
+ if(w&&w.classList.contains('on')){if(WST.length){atrasW();hPush();return}WST=[];WCUR=null;stopMedia();w.classList.remove('on');if(S&&S.ords)hPush();return}if(S&&S.ords)ordAbre(false)}
+function closeInstr(){if(IP&&ipN()&&!IPGO)toast('Los cambios no se aplicaron',1800);IP=null;IPGO=false;const p=document.getElementById('mInstr');if(p)p.classList.remove('on');const bg=document.getElementById('mInstrBg');if(bg)bg.classList.remove('on');setTimeout(hSync,0)}
 
 /* Panel del código y del equipo (debajo de la bomba de infusión) */
 function codeBoxHTML(){return`<div class="pn box codebox" id="mCodeBox"><span class="pttl">${ic('team')}Código y equipo</span>
@@ -1825,10 +1836,10 @@ function ordUI(){const b=document.getElementById('mOrds');if(!b||!S.ords)return;
  const L=b.querySelector('.olist'),its=ordItems(),sig=its.map(x=>x.k||'e').join()+S.ordG+S.ordM;
  if(b._s!==sig){b._s=sig;L.innerHTML=its.map(x=>x.e?`<div class="oen"><button class="mb" data-o="e-" aria-label="Bajar energía">−</button><span><b></b><small>Energía</small></span><button class="mb" data-o="e+" aria-label="Subir energía">+</button></div>`:`<button class="obtn" data-o="${x.k}">${ic(x.i)}<span><b></b><small></small></span></button>`).join('')+(S.ordG==='med'?`<button class="obtn otra" data-o="dosis">${ic('sliders')}<span><b>Elegir otra dosis o vía</b><small>Abre la lista completa de medicamentos</small></span></button>`:'');L.scrollTop=0}
  its.forEach((x,i)=>{const e=L.children[i];if(!e)return;const t=e.querySelector('b'),s=e.querySelector('small'),tx=x.e?x.t+' J':x.t;if(t.textContent!==tx)t.textContent=tx;if(x.e)return;if(s.textContent!==(x.s||''))s.textContent=x.s||'';e.classList.toggle('on',!!x.on);e.classList.toggle('rojo',!!x.rojo)})}
-function ordHTML(){return`<aside class="pn ords" id="mOrds" aria-label="Órdenes al equipo"><div class="ohead"><h3>Órdenes al equipo</h3><span class="ot" id="ordT"></span><button class="ox" id="ordX" aria-label="Cerrar el panel de órdenes">${ic('x')}</button></div><div class="otabs"></div><div class="ochips" hidden></div><div class="ojobs" aria-live="polite"></div><div class="olist"></div></aside>`}
+function ordHTML(){return`<aside class="pn ords" id="mOrds" aria-label="Órdenes al equipo"><div class="ohead"><h3>Órdenes al equipo</h3><span class="ot" id="ordT"></span><button class="ox" id="ordG" aria-label="Guía de órdenes al equipo" title="Guía de órdenes">${ic('help')}</button><button class="ox" id="ordX" aria-label="Cerrar el panel de órdenes">${ic('x')}</button></div><div class="otabs"></div><div class="ochips" hidden></div><div class="ojobs" aria-live="polite"></div><div class="olist"></div></aside>`}
 function ordPos(){const m=document.getElementById('mon'),c=m&&m.querySelector('.chs');if(!m||!S.ords)return;if(matchMedia('(orientation:portrait) and (max-width:760px)').matches){m.scrollTop+=c.getBoundingClientRect().top-m.getBoundingClientRect().top;m.style.setProperty('--ordt',Math.round(Math.min(innerHeight*.62,c.getBoundingClientRect().bottom+6))+'px')}}
 function ordAbre(on){const m=document.getElementById('mon');if(!m)return;S.ords=on;m.classList.toggle('ords-on',on);if(on){closeWin();m.classList.remove('ctl-open');const cb=document.getElementById('ctlBtn');if(cb)cb.classList.remove('on');hPush();ordUI();setTimeout(ordPos,30)}else setTimeout(hSync,0);setTimeout(()=>{sizeCanvases();ordPos()},60)}
-function ordWire(){const b=document.getElementById('mOrds');if(!b)return;b._j=b._t=b._c=b._s=null;document.getElementById('ordX').onclick=()=>ordAbre(false);
+function ordWire(){const b=document.getElementById('mOrds');if(!b)return;b._j=b._t=b._c=b._s=null;document.getElementById('ordX').onclick=()=>ordAbre(false);document.getElementById('ordG').onclick=()=>wGuiaOrd();
  b.onclick=e=>{const g=e.target.closest('[data-og]'),m=e.target.closest('[data-om]'),o=e.target.closest('[data-o]');if(g){S.ordG=g.dataset.og;store.set('monOrdG',S.ordG);ordUI()}else if(m){S.ordM=+m.dataset.om;ordUI()}else if(o){o.classList.remove('tap');void o.offsetWidth;o.classList.add('tap');if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}ordena(o.dataset.o);ordUI()}};
  if(S.ords){document.getElementById('mon').classList.add('ords-on');ordUI();setTimeout(ordPos,60)}}
 function ordena(k){const cl=id=>{const e=document.getElementById(id);if(e&&!e.disabled)e.click()},L=document.querySelector(`#mOrds [data-o="${k}"] b`);
@@ -1884,5 +1895,38 @@ function pausa(on){if(!S||S.paused===on)return false;S.paused=on;if(on)stopSpeak
 function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
 function medidas(){const o=cvs.find(x=>x&&x.k==='ecg');if(!o||S.hid.ecg){toast('Muestra primero la curva del electrocardiograma',2200);return null}return{canvas:document.getElementById('cv_ecg'),w:o.w,h:o.h,seg:WIN}}
 const escenarios=()=>ESC.map(e=>({id:e.id,t:e.t,d:e.d}));
-return{mount,unmount,preset,presetExtra,pausa,medidas,escenarios,abrirEscenario};
+/* ---------- Versión 2.0 ---------- */
+/* Ventanas con «Atrás»: si una ventana abre otra, el botón Atrás regresa a la anterior; la X cierra todas. */
+let WST=[],WCUR=null,WD=0;
+function navW(f){const g=function(...a){if(WD===0){const w=document.getElementById('mWin'),open=!!(w&&w.classList.contains('on'));
+  if(!open){WST=[]}else if(WCUR&&WCUR.g!==g){const i=WST.findIndex(x=>x.g===g);if(i>=0)WST.length=i;else WST.push(WCUR)}WCUR={g,a}}
+ WD++;try{return f.apply(this,a)}finally{WD--}};return g}
+function atrasW(){const p=WST.pop();if(!p){closeWin();return}WCUR=null;WD++;try{p.g(...p.a)}finally{WD--}WCUR=p;const bk=$('#mWinBk'),ph=$('#mWinPh');if(bk){bk.hidden=!WST.length;ph.hidden=!!WST.length}}
+/* El escenario no arranca solo: espera a que toques «Iniciar el caso» */
+function iniUI(){const m=document.getElementById('mon');if(!m)return;let b=document.getElementById('mIniF');
+ if(S.espera){if(!b){b=document.createElement('button');b.id='mIniF';b.className='ini-f';b.innerHTML=`${ic('play')}<span><b>Iniciar el caso</b><small>El cronómetro y la evolución del paciente esperan a que estés listo</small></span>`;b.onclick=iniciarCaso;m.appendChild(b)}}
+ else if(b)b.remove()}
+function iniciarCaso(){const E=S.espera;if(!E)return;S.espera=null;const d=S.t-(S.esperaT||S.t);S.sched.forEach(x=>x.t+=d);S.codeOn=true;relojUI();iniUI();stressStart(E);addLog('Inicio del caso');toast('Caso iniciado: el cronómetro ya corre',2200)}
+/* Panel de instructor: los cambios se juntan y se aplican con un botón, tras una cuenta de 3 segundos que también ve el alumno */
+let IP=null,IPGO=false,IPT=null;
+function ipN(){if(!IP)return 0;let n=Object.keys(IP.v).length;['mode','showDx','ped','peso','r','gradual'].forEach(k=>{if(IP[k]!=null)n++});return n}
+function ipUI(){const b=document.getElementById('iApply'),n=ipN();if(!b)return;b.disabled=!n;b.querySelector('span').textContent=n?`Aplicar cambios (${n})`:'Aplicar cambios';setTxt('iApplyN',n?'Listo para aplicar. Se cerrará el panel y en el monitor saldrá una cuenta de 3 segundos.':'Mueve lo que quieras: nada cambia en el monitor hasta que toques «Aplicar cambios». Después hay una cuenta de 3 segundos.')}
+function aplicarIP(){if(!IP||!ipN())return;const P=IP;IPGO=true;closeInstr();cuenta3(()=>aplicaYa(P))}
+function cuenta3(fn){const m=document.getElementById('mon');if(!m){fn();return}clearInterval(IPT);let d=document.getElementById('mCta');if(!d){d=document.createElement('div');d.id='mCta';d.className='cta3';d.setAttribute('aria-live','assertive');m.appendChild(d)}
+ let n=3;const pinta=()=>{d.innerHTML=`<small>Cambios del instructor en</small><b>${n}</b>`;d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')};d.classList.add('on');pinta();if(S.sound)tone(880,.08,0,.05);
+ IPT=setInterval(()=>{n--;if(n>0){pinta();if(S.sound)tone(880,.08,0,.05);return}clearInterval(IPT);d.classList.remove('on');if(S.sound)tone(1320,.12,0,.06);try{fn()}catch(e){console.warn(e)}},1000);timers.push(IPT)}
+function aplicaYa(P){if(!S)return;
+ if(P.mode!=null&&P.mode!==S.mode){S.mode=P.mode;store.set('monMode',S.mode);S.thr=S.mode==='libro'?60:55+Math.floor(Math.random()*40);addLog('Modo '+(S.mode==='libro'?'de libro':'realista'))}
+ if(P.showDx!=null){S.showDx=P.showDx;store.set('monShowDx',S.showDx)}
+ if(P.ped!=null){S.ped=P.ped;if(P.peso==null){if(S.ped&&S.peso>50)S.peso=20;if(!S.ped&&S.peso<35)S.peso=70}addLog(S.ped?'Paciente pediátrico de '+(P.peso!=null?P.peso:S.peso)+' kilogramos':'Paciente adulto')}
+ if(P.peso!=null){S.peso=P.peso;addLog('Peso del paciente: '+S.peso+' kilogramos')}
+ if(P.gradual!=null)S.gradual=P.gradual;
+ if(P.r!=null&&P.r!==S.rhythm)setRhythm(P.r);
+ Object.entries(P.v).forEach(([k,v])=>{S.v[k]=v;if(k==='fc'&&S.gen&&!S.capture)genFc(v)});
+ if(Object.keys(P.v).length)addLog('El instructor cambió los signos vitales');nums();toast('Cambios aplicados',1600)}
+/* Guía completa de las órdenes al equipo */
+function wGuiaOrd(){win('Guía de órdenes al equipo',typeof GUIA_ORD!=='undefined'?GUIA_ORD:'<p class="note">La guía no está disponible.</p>','',true)}
+[['wAud',()=>wAud,f=>wAud=f],['wCase',()=>wCase,f=>wCase=f],['wDer',()=>wDer,f=>wDer=f],['wHT',()=>wHT,f=>wHT=f],['wHelp',()=>wHelp,f=>wHelp=f],['wImg',()=>wImg,f=>wImg=f],['wKeys',()=>wKeys,f=>wKeys=f],['wLab',()=>wLab,f=>wLab=f],['wLog',()=>wLog,f=>wLog=f],['wMed',()=>wMed,f=>wMed=f],['wMedia',()=>wMedia,f=>wMedia=f],['wMeds',()=>wMeds,f=>wMeds=f],['wPump',()=>wPump,f=>wPump=f],['wRand',()=>wRand,f=>wRand=f],['wScen',()=>wScen,f=>wScen=f],['wSet',()=>wSet,f=>wSet=f],['wTx',()=>wTx,f=>wTx=f],['wVA',()=>wVA,f=>wVA=f],['wVid',()=>wVid,f=>wVid=f],['w12',()=>w12,f=>w12=f],['wGuiaOrd',()=>wGuiaOrd,f=>wGuiaOrd=f]].forEach(([n,g,s])=>s(navW(g())));
+
+return{mount,unmount,preset,presetExtra,pausa,medidas,escenarios,abrirEscenario,guiaOrd:()=>wGuiaOrd(),iniciar:()=>iniciarCaso()};
 })();

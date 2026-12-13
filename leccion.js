@@ -716,5 +716,5 @@ function mount(el,g,i,base,title){const list=GROUPS[g];i=Math.max(0,Math.min(lis
  s.i&&s.i();}
 document.addEventListener('keydown',e=>{if(!document.querySelector('.lec .opts'))return;if(e.target.closest&&e.target.closest('input,select,textarea'))return;
  if(e.key==='r'||e.key==='R'){const b=$('#revealBtn');if(b&&!b.hidden)b.click()}else if(/^[1-4]$/.test(e.key)){const o=$$('.opt')[+e.key-1];if(o)o.click()}});
-return{mount,score,failedIdx,CASES,FUND,PASOS,LECT,answers:()=>S.answers,CFG,getSig,stripSVG,ecg12SVG,synth,openZoom};
+return{mount,score,failedIdx,CASES,FUND,PASOS,LECT,answers:()=>S.answers,CFG,getSig,stripSVG,ecg12SVG,synth,openZoom,heartSVG,TERR};
 })();

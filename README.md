@@ -1,6 +1,6 @@
 # EKG
 
-Versión 1.9: https://enriquezge49-wed.github.io/Ekg/
+Versión 2.0: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,6 +33,17 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 2.0
+
+- Rendimiento: la red de fondo se dibuja a resolución normal, a unos 22 cuadros por segundo y con las líneas agrupadas; el monitor dibuja en barrido (solo la franja nueva de cada canal) y sus ventanas ya no usan desenfoque de fondo. En pruebas con celular simulado, el trabajo de la página bajó de 338 a 105 milisegundos por segundo en el inicio, de 246 a 134 en Fundamentos y de 497 a 126 en el monitor.
+- Botón Atrás grande, fijo arriba y con historial real (`v20.js`, `Atras`). En el monitor, las ventanas que abren otras tienen Atrás; la X las cierra todas (`navW`, `atrasW`).
+- Escenarios: el caso espera a «Iniciar el caso» (`S.espera`); el cronómetro, la evolución y los eventos programados no corren hasta entonces.
+- Panel de instructor: los cambios se juntan (`IP`) y se aplican con «Aplicar cambios» tras una cuenta de 3 segundos visible en el monitor (`cuenta3`). La línea de tiempo sigue aparte.
+- Guía de órdenes al equipo (`GUIA_ORD`): en el botón ? del panel de órdenes, en Ayuda del monitor y como sección del instructivo.
+- Caras del corazón en la ficha del atlas y en el ritmo del día (`Caras`), con dónde se reconoce mejor cada ritmo.
+- Etiquetas de «Toca…» que se quitan al usarlas (`Pistas`, clave `ekg_pistas`) y aviso de «Desliza para ver más» las primeras dos veces por pantalla (`Desliza`, clave `ekg_deslizar`).
+- Página «Cómo usar EKG» (`#ayuda`).
 
 ## Versión 1.9
 

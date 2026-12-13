@@ -1,0 +1,99 @@
+/* EKG · versión 2.0 */
+
+/* ---------- Rendimiento: sin desenfoque de fondo encima de los trazos del monitor (obligaba a recalcularlo en cada cuadro) ---------- */
+.mod-wrap,.mwin,.instr,.dfx-in,.pfx-in,.wx-acc{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.mod-wrap{background:rgba(0,0,0,.55)}
+.mwin{background:#1b1e23}
+.instr{background:#15171b}
+.dfx-in{background:rgba(15,17,20,.94)}
+.pfx-in{background:rgba(15,17,20,.95)}
+
+/* ---------- Botón Atrás: grande, con texto y fijo arriba mientras bajas ---------- */
+.back.b2{position:sticky;top:calc(max(10px,env(safe-area-inset-top)) + 60px);z-index:25;display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:9px 18px 9px 12px;min-height:46px;border-radius:980px;
+ background:var(--blue);color:#fff;font-size:17px;font-weight:600;box-shadow:0 6px 18px rgba(0,113,227,.28)}
+.back.b2 small{font-size:13px;font-weight:500;opacity:.82;padding-left:8px;border-left:1px solid rgba(255,255,255,.4)}
+.back.b2 small:empty{display:none}
+.back.b2:hover{background:#0077ed}
+.back.b2:active{transform:scale(.96)}
+.dark .back.b2{background:#0a84ff;box-shadow:0 6px 18px rgba(10,132,255,.25)}
+.lec .back.b2{margin-left:0}
+
+/* ---------- Etiquetas de «Toca…» ---------- */
+.pista{position:absolute;z-index:40;display:flex;align-items:center;gap:7px;max-width:min(260px,80vw);padding:7px 12px 7px 10px;border-radius:14px;background:var(--blue);color:#fff;
+ font-size:13px;font-weight:600;line-height:1.25;pointer-events:none;box-shadow:0 8px 22px rgba(0,113,227,.32);animation:pistaIn .5s var(--spring) both}
+.pista i{flex:none;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:pistaPing 1.6s ease-out infinite}
+.pista::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.pista.abajo::after{bottom:auto;top:-5px}
+.pista.der::after{left:auto;right:22px}
+.dark .pista{background:#0a84ff}
+@keyframes pistaIn{from{opacity:0;transform:translateY(6px) scale(.9)}}
+@keyframes pistaPing{70%{box-shadow:0 0 0 8px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+
+/* ---------- «Desliza para ver más» ---------- */
+.desliza{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);z-index:60;display:flex;align-items:center;gap:6px;padding:10px 14px 10px 18px;border-radius:980px;
+ background:color-mix(in srgb,var(--solid) 92%,transparent);color:var(--blue);font-weight:600;font-size:15px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);
+ box-shadow:0 10px 30px rgba(0,0,0,.16);transform:translate(-50%,20px);opacity:0;transition:opacity .35s,transform .45s var(--spring)}
+.desliza.on{opacity:1;transform:translate(-50%,0)}
+.desliza svg{animation:desl 1.3s ease-in-out infinite}
+@keyframes desl{50%{transform:translateY(4px)}}
+.mon-on .desliza,.mon-on .pista{display:none}
+@media (prefers-reduced-motion:reduce){.desliza svg,.pista i{animation:none}}
+
+/* ---------- Caras del corazón ---------- */
+.sheet .cz h2{font-size:24px}
+.cz-g{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:center;margin:8px 0 12px}
+@media(max-width:520px){.cz-g{grid-template-columns:1fr}.cz-h{max-width:300px;margin:0 auto}}
+.cz-l{display:grid;gap:6px}
+.cz-f{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--ctrl);text-align:left;font-size:14px;border:1.5px solid transparent;transition:background .25s,border-color .25s}
+.cz-f b{color:var(--c)}
+.cz-f span{color:var(--ink2);font-size:13px}
+.cz-f.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--ctrl))}
+.cz-b{padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--blue) 9%,transparent);margin-bottom:10px}
+.cz-b .grp{margin:0 0 4px;font-weight:700;color:var(--blue);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.cz-b p{margin:0}
+.cz .pill{margin-top:8px}
+
+/* ---------- Guía de órdenes en la hoja (inicio) y en el monitor ---------- */
+.go-sheet .grp{margin:18px 0 6px;font-weight:700;font-size:15px}
+.go-sheet .loglist li{border-bottom-color:var(--line)}
+.go-sheet .loglist time{color:var(--blue);width:118px}
+.go-sheet .go-intro p,.go-intro p{margin:0 0 8px;line-height:1.5}
+.go-list time{width:118px!important;flex:none}
+.mwin .go-list time{color:#64b5ff}
+@media(max-width:520px){.go-list li{flex-direction:column;gap:2px}.go-list time{width:auto!important}}
+.gsec .go-intro,.gsec .go-list{font-size:15px}
+.gsec .grp{margin:16px 0 4px;font-weight:700}
+.gsec .loglist li{border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.gsec .loglist time{color:var(--blue)}
+
+/* ---------- Monitor: Atrás en las ventanas ---------- */
+.mhead .wbk{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 8px;border-radius:980px;background:#0a84ff;color:#fff;font-weight:600;font-size:15px;flex:none}
+.mhead .wbk svg{width:18px;height:18px}
+.mhead .wbk[hidden]{display:none}
+.mhead .wbk-ph{width:36px;flex:none}
+.mhead .wbk-ph[hidden]{display:none}
+
+/* ---------- Monitor: Iniciar el caso ---------- */
+.ini-f{position:absolute;left:50%;top:38%;z-index:12;transform:translate(-50%,-50%);display:flex;align-items:center;gap:14px;padding:16px 26px 16px 20px;border-radius:22px;
+ background:#30d158;color:#06210f;text-align:left;box-shadow:0 16px 50px rgba(48,209,88,.35),0 0 0 6px rgba(48,209,88,.18);animation:iniLat 1.6s ease-in-out infinite}
+.ini-f svg{width:30px;height:30px;fill:currentColor;stroke:none}
+.ini-f b{display:block;font-size:22px;font-weight:700}
+.ini-f small{display:block;font-size:13px;font-weight:500;opacity:.8;max-width:240px}
+@media (max-width:820px),(max-height:520px){.ini-f{position:fixed;top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 8px);transform:translateX(-50%);width:min(92vw,420px)}}
+@keyframes iniLat{50%{box-shadow:0 16px 50px rgba(48,209,88,.35),0 0 0 12px rgba(48,209,88,.08)}}
+.mfoot .ini-go{background:#30d158!important;color:#06210f!important;font-weight:700}
+.mfoot .ini-go svg{fill:currentColor;stroke:none}
+
+/* ---------- Monitor: aplicar cambios del instructor con cuenta de 3 segundos ---------- */
+.iapl{position:sticky;bottom:-24px;margin:16px -16px -24px;padding:12px 16px 18px;background:#15171b;border-top:1px solid #333944}
+.iapl #iApply{width:100%;min-height:50px;justify-content:center;background:#0a84ff;color:#fff;font-weight:700;font-size:16px}
+.iapl #iApply:disabled{background:#2a2f37;color:#8e8e93}
+.iapl #iApply svg{fill:currentColor;stroke:none}
+.iapl .sub2{margin:8px 0 0}
+.cta3{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,rgba(0,0,0,.45),rgba(0,0,0,.15) 60%)}
+.cta3.on{display:flex}
+.cta3 small{font-size:18px;font-weight:600;color:#e8e8ed;text-shadow:0 2px 12px #000}
+.cta3 b{font-size:120px;line-height:1;font-weight:800;color:#ffb020;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.cta3.pop b{animation:ctaPop .9s var(--spring,ease)}
+@keyframes ctaPop{from{transform:scale(1.5);opacity:0}30%{opacity:1}to{transform:scale(1)}}
+#ordG{color:#64b5ff}
