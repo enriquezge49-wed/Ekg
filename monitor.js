@@ -244,7 +244,7 @@ function wMeds(){const own=store.get('ownMeds',[]);const all=[...MEDS,['Procedim
  $('#mPumpB').onclick=()=>wPump();}
 function wMed(n){const ds=DOSIS[n]||[['otro','Administrar','Dosis según indicación y protocolo institucional.']];
  win(n,`<p class="note" style="margin:0 0 10px">Paciente ${S.ped?'pediátrico':'adulto'} de <b>${S.peso} kilogramos</b>${S.mode==='real'?' · Modo realista: el paciente responde según la dosis que pongas':''}.</p>`+ds.map((d,i)=>{const k=d[0],di=doseInfo(k),inf=k in INF;
-  const pt=S.ped&&PED_TXT[k],txt=pt?`<b>Pediátrico:</b> ${PED_TXT[k]}`:d[2],ttl=pt?(d[1].includes(':')?d[1].split(':')[0]+': dosis por peso':({aden6:'Primera dosis',aden12:'Segunda dosis'}[k]||'Dosis por peso')):d[1];
+  const ov=curE()&&curE().dosis&&curE().dosis[k],pt=S.ped&&PED_TXT[k],txt=pt?`<b>Pediátrico:</b> ${PED_TXT[k]}`:d[2],ttl=ov&&ov.t?ov.t:pt?(d[1].includes(':')?d[1].split(':')[0]+': dosis por peso':({aden6:'Primera dosis',aden12:'Segunda dosis'}[k]||'Dosis por peso')):d[1];
   return`<div class="dose" data-k="${k}"><p class="grp" style="margin-top:${i?16:0}px">${ttl}</p><p>${txt}</p>${inf?`<button class="mb row give" data-inf="${INF[k]}">${ic('pump')}<span>Programar en la bomba de infusión</span></button>`:di?`
   <div class="sug">Sugerida por la guía: <b>${fmtD(di.sug)} ${di.u}</b>${di.kg?` <span>(${fmtD(di.base)} ${di.u} por kilogramo × ${S.peso})</span>`:''}</div>
   <div class="amt"><button class="mb" data-st="-1" aria-label="Menos">−</button><input type="number" inputmode="decimal" step="any" min="0" value="${fmtD(di.sug)}" aria-label="Cantidad en ${di.u}"><span class="un">${di.u}</span><button class="mb" data-st="1" aria-label="Más">+</button></div>
@@ -366,9 +366,9 @@ const DOSIS={
  'Lidocaína en infusión':[['lidoInf','Infusión','1 a 4 miligramos por minuto después del bolo.']],
  'Digoxina':[['digox','0.25 a 0.5 miligramos','0.25 a 0.5 miligramos intravenoso para control de frecuencia; su efecto tarda horas.']],
  'Procainamida':[['proca','Infusión','20 a 50 miligramos por minuto hasta suprimir la arritmia, hipotensión, ensanchamiento del QRS mayor de 50 % o dosis máxima de 17 miligramos por kilogramo. Evitar con QT largo o insuficiencia cardiaca.']],
- 'Gluconato de calcio':[['calcio','10 mililitros al 10 %','10 mililitros al 10 % (1 gramo) intravenoso en 2 a 3 minutos; repetir si persisten los cambios. Estabiliza la membrana; no baja el potasio. No de rutina en el paro.']],
- 'Cloruro de calcio':[['calcioCl','10 mililitros al 10 %','10 mililitros al 10 % intravenoso lento, de preferencia por vía central.']],
- 'Bicarbonato de sodio':[['bicar','50 miliequivalentes','50 miliequivalentes intravenoso. No de rutina en el paro; útil en hiperpotasemia con acidosis metabólica.']],
+ 'Gluconato de calcio':[['calcio','30 mililitros al 10 %','30 mililitros al 10 % (3 gramos) intravenoso lento, en 5 a 10 minutos. Da el mismo calcio que 10 mililitros de cloruro de calcio al 10 %: 10 mililitros de gluconato se quedan cortos. Repetir si los cambios del electrocardiograma siguen después de 5 a 10 minutos. Estabiliza la membrana; no baja el potasio. No de rutina en el paro.']],
+ 'Cloruro de calcio':[['calcioCl','10 mililitros al 10 %','10 mililitros al 10 % intravenoso lento (5 a 10 minutos), de preferencia por vía central. Tiene tres veces más calcio que el gluconato.']],
+ 'Bicarbonato de sodio':[['bicar','50 miliequivalentes','50 miliequivalentes intravenoso. No de rutina en el paro; útil en hiperpotasemia con acidosis metabólica. En la intoxicación por antidepresivos tricíclicos y otros bloqueadores de sodio: 1 a 2 miliequivalentes por kilogramo en bolo, repetido hasta que el QRS se estreche, con meta de pH de 7.45 a 7.55.']],
  'Insulina con glucosa':[['insul','10 unidades con 25 gramos de glucosa','10 unidades de insulina rápida intravenosa con 25 gramos de glucosa (50 mililitros al 50 %).']],
  'Glucosa al 10 %':[['gluc','250 mililitros','250 mililitros (25 gramos) intravenoso, según glucosa capilar.']],
  'Glucosa al 50 %':[['gluc50','50 mililitros','50 mililitros (25 gramos) intravenoso, según glucosa capilar.']],
@@ -376,8 +376,8 @@ const DOSIS={
 'Clopidogrel':[['clopi','Carga de 600 miligramos','600 miligramos por vía oral antes de la intervención coronaria percutánea primaria (300 miligramos si recibe fibrinolítico y es menor de 75 años).']],
 'Nitroglicerina':[['nitro','0.4 miligramos sublingual','0.4 miligramos sublingual cada 5 minutos, hasta 3 dosis, para el dolor isquémico. Contraindicada con presión sistólica menor de 90, infarto del ventrículo derecho o uso reciente de inhibidores de la fosfodiesterasa 5 (sildenafil).']],
 'Ácido acetilsalicílico':[['asa','150 a 300 miligramos','150 a 300 miligramos masticado (síndrome coronario agudo).']],
- 'Heparina':[['hep','70 a 100 unidades por kilogramo','Heparina no fraccionada 70 a 100 unidades por kilogramo intravenoso (síndrome coronario agudo).']],
- 'Fibrinolítico':[['fibrino','Según peso','Dosis según peso y protocolo institucional. En el paro por tromboembolia pulmonar masiva sospechada o confirmada.']],
+ 'Heparina':[['hep','70 a 100 unidades por kilogramo','Heparina no fraccionada. Síndrome coronario agudo con intervención coronaria: 70 a 100 unidades por kilogramo intravenoso. Tromboembolia pulmonar: 80 unidades por kilogramo en bolo y luego 18 unidades por kilogramo por hora en la bomba de infusión.']],
+ 'Fibrinolítico':[['fibrino','Alteplasa','Paro por tromboembolia pulmonar sospechada o confirmada: alteplasa 50 miligramos en bolo; si no regresa la circulación, un segundo bolo de 50 miligramos a los 15 minutos, y seguir la reanimación al menos 15 minutos después. Tromboembolia de alto riesgo con pulso (choque): 100 miligramos en 2 horas. La dosis sugerida cambia según el paciente tenga pulso o no.']],
  'Salbutamol':[['salbu','10 a 20 miligramos','10 a 20 miligramos nebulizado (hiperpotasemia).']],
  'Hidrocortisona':[['hidro','Según indicación','Dosis según indicación (anafilaxia, insuficiencia suprarrenal).']],
  'Naloxona':[['nalox','0.4 a 2 miligramos','0.4 a 2 miligramos intravenoso o intramuscular, o 2 a 4 miligramos intranasal; repetir cada 2 a 3 minutos según respuesta. La meta es que respire bien, no que despierte por completo. No retrases la ventilación ni la reanimación por darla.']],
@@ -450,7 +450,7 @@ function onShock(){const n=NOM(),J=ENERGIAS[S.energy],sync=S.sync,jk=J/S.peso;S.
 function aplicaMed(key,label,amt,lvl){const n=NOM();ev('med',{m:key,l:label,amt,lvl,pl:pulseless()});addLog((PROC[key]&&key!=='abx'?'Procedimiento: ':'Medicamento: ')+label);
  const pl=pulseless();if(key==='atrop')S.atropMg+=amt||1;
  if(lvl&&lvl!=='ok'){const di=doseInfo(key),t=(lvl==='baja'?'Dosis menor':'Dosis mayor')+' a la recomendada ('+fmtD(di.sug)+' '+di.u+'): '+label;if(lvl==='toxica')err('Dosis tóxica: '+label);else ev('aviso',{m:t});
-  if(!libro()&&lvl==='baja'&&lowDose(key,n,pl))return;
+  if(!libro()&&lvl==='baja'&&lowDose(key,n,pl,amt))return;
   if(libro())toast(t,3200)}
  S.adenLvl=lvl;medFx(key,n,pl);
  if(!libro()&&(lvl==='alta'||lvl==='toxica'))adverse(key,lvl,n,pl)}
@@ -466,7 +466,7 @@ function medFx(key,n,pl){const flash=m=>toast(m,3400);const sfc=S.ped?(S.peso<12
   else if(C_BRADI_NO.has(n)){if(S.sc&&S.sc.id==='iam_inf'&&S.sc.ext){if(chance(.65)){flash('En el infarto inferior el bloqueo suele ser del nodo y responde a la atropina');later(8,()=>{goTo(null,{fc:64,pas:Math.max(92,S.v.pas||90),pad:58},{...S.sc.ext,p:{...S.sc.ext.p,rate:64}},true);ev('atropOk')})}else flash('Sin respuesta a la atropina: usa marcapasos transcutáneo');return}if(S.gen.p.esc==='n'&&chance(.6)){flash('El escape es de QRS estrecho: el bloqueo está en el nodo y puede responder a la atropina');later(6,()=>{if(NOM()===n&&!S.capture){setRate(Math.min(62,(S.hr||44)+14));bp(14)}});return}
    flash('Sin respuesta: en el bloqueo por debajo del nodo la atropina suele no funcionar. Usa marcapasos o una infusión.')}
   else ev('aviso',{m:'Atropina sin bradicardia'});return;
- case'amio300':if(pl){S.amio=true;flash('Amiodarona 300 miligramos. Si persiste, la segunda dosis es de 150 miligramos.')}else err('En un paciente con pulso la dosis es de 150 miligramos en 10 minutos');return;
+ case'amio300':if(pl){const seg=S.amio;S.amio=true;flash(S.ped?(seg?'Otra dosis de amiodarona: 5 miligramos por kilogramo, máximo 150 miligramos. Hasta 3 dosis en total.':'Amiodarona 5 miligramos por kilogramo. Puede repetirse hasta 3 dosis; las siguientes, máximo 150 miligramos.'):'Amiodarona 300 miligramos. Si persiste, la segunda dosis es de 150 miligramos.')}else err(S.ped?'En un niño con pulso la amiodarona es de 5 miligramos por kilogramo en 20 a 60 minutos':'En un paciente con pulso la dosis es de 150 miligramos en 10 minutos');return;
  case'amio150':if(pl){if(S.amio){S.amio2=true;flash('Segunda dosis de amiodarona: 150 miligramos')}else err('En el paro la primera dosis de amiodarona es de 300 miligramos');return}
   if(n==='Taquicardia ventricular monomórfica con pulso'){if(chance(.55))later(20,()=>goTo('Ritmo sinusal normal',{fc:88,pas:112,pad:70}));else flash('La taquicardia persiste: prepara la cardioversión sincronizada')}
   else if(C_FA.has(n)||n==='Flutter auricular'){setRate(Math.max(80,(S.hr||110)-20));flash('Baja la frecuencia')}return;
@@ -672,6 +672,7 @@ const ESC=[
   pac:'Mujer de 52 años en el quinto día de posoperatorio de histerectomía. Disnea súbita, dolor pleurítico y un desmayo. Presión de 82 sobre 54, saturación de 84 % y yugulares ingurgitadas. La pierna izquierda está edematizada.',
   causa:['tep'],pistas:{tep:'Posoperatorio, disnea súbita, hipoxemia e hipotensión. El ultrasonido muestra el ventrículo derecho dilatado con el tabique desplazado.',hipoxia:'La hipoxemia es por la embolia; la vía aérea está libre.',taponamiento:'Sin derrame pericárdico.',coronaria:'Sin dolor opresivo; la troponina sube por la sobrecarga del ventrículo derecho.'},
   labs:{gaso:{ph:7.47,pco2:29,po2:51,lac:3.2},trop:{t:0.4}},
+  dosis:{hep:{ak:1,a:[80,60,100,200],t:'Tromboembolia: 80 unidades por kilogramo en bolo'}},
   start:()=>{const x={n:'Taquicardia sinusal con patrón S1Q3T3',def:D_('tep'),p:{rate:124},v:{fc:124,pas:82,pad:54,sat:84,co2:26,fr:30,temp:36.8},pulso:.7,alta:true};S.sc.ext=x;goTo(null,null,x,true)},
   items:[['Oxígeno suplementario',10,()=>!!first('o2')],
    ['Electrocardiograma de 12 derivaciones',10,()=>!!first('doce')],
@@ -685,6 +686,7 @@ const ESC=[
   pac:'Mujer de 19 años encontrada somnolienta junto a un frasco vacío de amitriptilina hace 2 horas. Pupilas dilatadas, piel caliente y seca, mucosas secas. Presión de 92 sobre 56.',peso:60,
   causa:['toxicos'],pistas:{toxicos:'Frasco vacío de amitriptilina. QRS ancho con R terminal alta en aVR: bloqueo de canales de sodio.',acidosis:'pH de 7.28: la acidosis empeora la toxicidad; alcalinizar ayuda.',hipoxia:'Saturación de 95 %; respira de forma suficiente por ahora.'},
   labs:{gaso:{ph:7.28,pco2:38,hco3:17},gluc:{g:112}},
+  dosis:{bicar:{ak:1,a:[1,1,2,4],t:'1 a 2 miliequivalentes por kilogramo'}},
   start:()=>{const x={n:'Taquicardia sinusal con QRS ancho',def:D_('tca'),p:{rate:128},v:{fc:128,pas:92,pad:56,sat:95,co2:36,fr:14,temp:37.6},pulso:.85,alta:true};S.sc.ext=x;goTo(null,null,x,true)},
   items:[['Electrocardiograma de 12 derivaciones',10,()=>!!first('doce')],
    ['Bicarbonato de sodio en bolo (1 a 2 miliequivalentes por kilogramo)',35,()=>medT(['bicar'],1)!=null],
@@ -831,16 +833,16 @@ const VIV=['Intravenosa','Intraósea'];
 const DS={
  adr1:{u:'miligramos',a:[1,.9,1.1,2.5],p:[.01,.008,.012,.03],pmax:1,v:VIV,st:.1},
  amio300:{u:'miligramos',a:[300,270,330,600],p:[5,4.5,5.5,15],pmax:300,v:VIV,st:10},
- amio150:{u:'miligramos',a:[150,135,165,450],p:[5,4.5,5.5,15],pmax:150,v:['Intravenosa en 10 minutos'],st:10},
+ amio150:{u:'miligramos',a:[150,135,165,450],p:[5,4.5,5.5,15],pmax:300,v:['Intravenosa en 10 minutos'],st:10},
  lido:{u:'miligramos',ak:1,a:[1.25,1,1.5,3],p:[1,.9,1.1,3],v:VIV,st:5},
  mg:{u:'gramos',a:[2,1,2,6],p:[.04,.025,.05,.1],pmax:2,v:['Intravenosa'],st:.5},
  aden6:{u:'miligramos',a:[6,5.5,6.5,18],p:[.1,.09,.11,.3],pmax:6,v:['Intravenosa en bolo rápido'],st:1},
  aden12:{u:'miligramos',a:[12,11,13,24],p:[.2,.18,.22,.4],pmax:12,v:['Intravenosa en bolo rápido'],st:1},
- atrop:{u:'miligramos',a:[1,.5,1,3],p:[.02,.015,.025,.06],pmin:.1,pmax:.5,v:VIV,st:.1},
+ atrop:{u:'miligramos',a:[1,1,1,3],p:[.02,.015,.025,.06],pmin:.1,pmax:.5,v:VIV,st:.1},
  dilt:{u:'miligramos',ak:1,a:[.25,.2,.3,.45],v:['Intravenosa en 2 minutos'],st:1},
  meto:{u:'miligramos',a:[5,2.5,5,15],v:['Intravenosa en 2 minutos'],st:.5},
  digox:{u:'miligramos',a:[.5,.25,.5,1.5],v:['Intravenosa'],st:.05},
- calcio:{u:'mililitros',a:[10,10,30,60],p:[1,.6,1,3],pmax:30,v:['Intravenosa lenta'],st:1},
+ calcio:{u:'mililitros',a:[30,30,30,60],p:[1,.6,1,3],pmax:30,v:['Intravenosa lenta'],st:1},
  calcioCl:{u:'mililitros',a:[10,10,20,40],p:[.2,.1,.2,.6],pmax:10,v:['Intravenosa lenta, de preferencia central'],st:1},
  bicar:{u:'miliequivalentes',a:[50,50,100,200],p:[1,1,1,3],pmax:50,v:VIV,st:10},
  insul:{u:'unidades',a:[10,8,10,20],p:[.1,.1,.1,.3],pmax:10,v:['Intravenosa'],st:1},
@@ -860,8 +862,8 @@ const DS={
 };
 const PED_TXT={
  adr1:'0.01 miligramos por kilogramo (concentración de 0.1 miligramos por mililitro), máximo 1 miligramo, cada 3 a 5 minutos.',
- amio300:'5 miligramos por kilogramo en bolo (máximo 300 miligramos). Puede repetirse hasta 3 dosis.',
- amio150:'5 miligramos por kilogramo en 20 a 60 minutos (taquicardia con pulso).',
+ amio300:'5 miligramos por kilogramo en bolo (máximo 300 miligramos). Puede repetirse hasta 3 dosis; en las siguientes, máximo 150 miligramos.',
+ amio150:'5 miligramos por kilogramo en 20 a 60 minutos (taquicardia con pulso), máximo 300 miligramos por dosis.',
  lido:'1 miligramo por kilogramo.',mg:'25 a 50 miligramos por kilogramo, máximo 2 gramos.',
  aden6:'0.1 miligramos por kilogramo en bolo rápido (máximo 6 miligramos), seguido de solución salina.',
  aden12:'Segunda dosis: 0.2 miligramos por kilogramo (máximo 12 miligramos).',
@@ -875,7 +877,11 @@ const PED_TXT={
  fluma:'0.01 miligramos por kilogramo, máximo 0.2 miligramos.',
  vagal:'En el lactante: bolsa con hielo y agua sobre la cara 15 a 20 segundos, sin tapar la nariz ni la boca. En el niño mayor: soplar por un popote tapado.'
 };
-function doseInfo(k){const d=DS[k];if(!d)return null;const ped=!!(S.ped&&d.p),arr=ped?d.p:d.a,mul=ped||d.ak?S.peso:1;
+function doseInfo(k){let d=DS[k];if(!d)return null;
+ /* Ajustes: dosis propia del escenario (E.dosis), alteplasa según haya pulso y amiodarona pediátrica repetida */
+ const E0=curE();if(E0&&E0.dosis&&E0.dosis[k])d={...d,...E0.dosis[k]};
+ if(k==='fibrino')d={...d,a:pulseless()?[50,50,100,150]:[100,90,100,150]};
+ if(k==='amio300'&&S.ped&&S.amio)d={...d,pmax:150};const ped=!!(S.ped&&d.p),arr=ped?d.p:d.a,mul=ped||d.ak?S.peso:1;
  let[sug,lo,hi,tox]=arr.map(x=>x*mul);
  if(ped&&d.pmax){sug=Math.min(sug,d.pmax);lo=Math.min(lo,d.pmax*.9);hi=Math.min(hi,d.pmax*1.05);tox=Math.max(tox,d.pmax*2)}
  if(ped&&d.pmin){sug=Math.max(sug,d.pmin);lo=Math.max(lo,d.pmin*.9);hi=Math.max(hi,d.pmin*1.1)}
@@ -887,9 +893,9 @@ function doseLevel(di,amt){if(!di)return null;if(amt>di.tox)return'toxica';if(am
 const LVL_TX={ok:['g','Dentro del rango recomendado'],baja:['y','Menor a la recomendada'],alta:['y','Mayor a la recomendada'],toxica:['r','Dosis tóxica']};
 
 /* Dosis baja en modo realista: sin efecto o efecto parcial. Devuelve true si ya no hay más efecto. */
-function lowDose(key,n,pl){const flash=m=>toast(m,3600);
+function lowDose(key,n,pl,amt){const flash=m=>toast(m,3600);
  switch(key){
- case'atrop':S.atrop++;if(!pl&&(C_BRADI_SI.has(n)||C_BRADI_NO.has(n))){setRate(Math.max(25,(S.hr||45)-8));bp(-5);flash('Dosis baja de atropina: puede causar bradicardia paradójica')}else flash('Dosis insuficiente de atropina: sin respuesta');return true;
+ case'atrop':S.atrop++;if(!pl&&(C_BRADI_SI.has(n)||C_BRADI_NO.has(n))&&amt!=null&&amt<(S.ped?.1:.5)){setRate(Math.max(25,(S.hr||45)-8));bp(-5);flash('Dosis baja de atropina: puede causar bradicardia paradójica')}else flash('Dosis insuficiente de atropina: sin respuesta. La guía indica '+(S.ped?'0.02 miligramos por kilogramo':'1 miligramo')+'.');return true;
  case'insul':case'salbu':case'bicar':if(S.extra&&S.extra.def.id==='hiperk'){S.kReal-=.25;S.extra.p.k=Math.max(5.6,Math.min(S.extra.p.k,S.kReal));goTo(null,{},S.extra,true);flash('Con esa dosis el potasio casi no baja: '+S.kReal.toFixed(1)+' miliequivalentes por litro')}else flash('Dosis insuficiente');return true;
  case'calcio':case'calcioCl':flash('Con esa dosis de calcio el QRS casi no cambia');return true;
  case'adr1':if(pl){S.lastAdr=S.code;S.adrWarn=0;flash('Dosis insuficiente de adrenalina')}return true;

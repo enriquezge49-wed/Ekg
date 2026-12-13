@@ -1,6 +1,6 @@
 # EKG
 
-Versión 2.0: https://enriquezge49-wed.github.io/Ekg/
+Versión 2.0.1: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,6 +33,15 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 2.0.1
+
+- Cotejo de dosis de los 18 escenarios anteriores del monitor (guías 2025 de la Asociación Americana del Corazón, adulto y pediátrico; hiperpotasemia de la Asociación Renal del Reino Unido 2023).
+- Gluconato de calcio: 30 mililitros al 10 % en 5 a 10 minutos (`DS.calcio`); el texto aclara la equivalencia con el cloruro. También en Aprender (`leccion.js`, `motor.js`, `casos-guardia.js`).
+- Dosis propias del escenario en `E.dosis`, que `doseInfo` mezcla con `DS`: bicarbonato de 1 a 2 miliequivalentes por kilogramo en tricíclicos (`tca`) y heparina de 80 unidades por kilogramo en tromboembolia (`tep_m`).
+- Alteplasa: sugerida de 50 miligramos sin pulso y de 100 con pulso (`doseInfo`, `fibrino`).
+- Amiodarona pediátrica: dosis siguientes del paro con tope de 150 miligramos; con pulso, tope de 300 por dosis.
+- Atropina del adulto: 1 miligramo (0.5 cuenta como baja); la bradicardia paradójica solo aparece por debajo de 0.5 miligramos (0.1 en el niño).
 
 ## Versión 2.0
 
