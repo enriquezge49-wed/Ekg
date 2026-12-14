@@ -121,7 +121,7 @@ function inicio(){
   ${typeof V21!=='undefined'?m22('#avance','#af52de','avance','Mi avance','Lecturas, cuestionarios, ritmos, escenarios, tu constancia y lo que más te cuesta.',av,5,'wide'):''}
  </div>
  <div class="rdd-row rdd16">${rddHTML()}</div>
- <div class="links rise" style="--i:7"><a class="pill ghost" href="#instructivo">${svgI('book',18)}Instructivo del monitor</a><button class="pill ghost" onclick="V16.editarNombre()">${svgI('user',18)}${n?esc(n):'Mi nombre'}</button><button class="pill ghost" id="ahBtn" onclick="setAhorro(!getAhorro())">${ahTxt()}</button>${typeof V21!=='undefined'?`<button class="pill ghost" onclick="V21.letra()">${svgI('textsize',18)}Tamaño de letra</button>`:''}</div>
+ <div class="links rise" style="--i:7"><a class="pill ghost" href="#ayuda">${svgI('help',18)}Cómo usar la app y sugerencias</a><a class="pill ghost" href="#instructivo">${svgI('book',18)}Instructivo del monitor</a><button class="pill ghost" onclick="V16.editarNombre()">${svgI('user',18)}${n?esc(n):'Mi nombre'}</button><button class="pill ghost" id="ahBtn" onclick="setAhorro(!getAhorro())">${ahTxt()}</button>${typeof V21!=='undefined'?`<button class="pill ghost" onclick="V21.letra()">${svgI('textsize',18)}Tamaño de letra</button>`:''}</div>
  <p class="credits rise" style="--i:8">Realizado por <b>Dr. Genaro Chicatti Enríquez</b><br>Colaborador: <b>Dr. Juvenal Rasgado Gurrion</b><br>GECHIEN: EKG · ${VERSION}</p>
  <p class="aviso rise" style="--i:9">${AVISO}</p>`}
 vInicio=function(){setTimeout(()=>{wireClima();wireFrase()},0);return inicio()};
