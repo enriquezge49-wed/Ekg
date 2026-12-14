@@ -1,6 +1,6 @@
 # EKG
 
-Versión 2.1: https://enriquezge49-wed.github.io/Ekg/
+Versión 2.3: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,6 +33,13 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 2.3
+
+- Sugerencias (`v23.js`, `v23.css`): apartado dentro de Ayuda (`#ayuda`; `#ayuda/sugerencias` baja directo a él) con tipo (error médico, falla de la app, idea nueva u otro), sección y detalle, calificación de 1 a 5 estrellas, mensaje de hasta 1500 caracteres y nombre o correo opcional.
+- El envío no usa servidor: arma un enlace `mailto:` a gechien.2026@gmail.com con asunto y cuerpo ya escritos, y se abre la app de correo del usuario. Se agregan la versión, el sistema, si está instalada, el tamaño de pantalla y el modo claro u oscuro. Si no hay app de correo, la confirmación permite copiar el texto.
+- El borrador se guarda en el dispositivo (`ekg_sugBorrador`) y se borra al enviar. `ekg_sugEnviadas` cuenta los envíos.
+- En el monitor, la ventana Ayuda tiene «Enviar sugerencia»: abre el formulario en una hoja con la sección «Monitor» o «Monitor: escenarios» y el nombre del escenario (o «Caso aleatorio», sin revelar el diagnóstico).
 
 ## Versión 2.1
 
