@@ -239,7 +239,7 @@ function fichaCmp(el,a){if($('.v21-fcmp',el))return;const f=$('.lfoot',el);if(!f
  if(r!==false){try{insertaTarjeta(el,p);if(sec==='atlas'&&(a==null||a===''))atlasLista(el);if(sec==='atlas'&&a!=null&&a!=='')fichaCmp(el,+a);if(sec==='comparar')comparar(el,p);liga(el);setTimeout(()=>{if(el.isConnected)liga(el)},450)}catch(e){console.error(e)}}
  return r}}
 
-return{COBRO,vAvance,miniAvance,letra,pendientes,preg,tema,get,GL,banco}})();
+return{COBRO,datos,vAvance,miniAvance,letra,pendientes,preg,tema,get,GL,banco}})();
 window.V21=V21;
 /* Si la app abrió antes de cargar este archivo, se vuelve a dibujar la pantalla actual */
 if(typeof route==='function'&&/^(#?$|#inicio$|#avance|#aprender)/.test(location.hash))setTimeout(route,0);

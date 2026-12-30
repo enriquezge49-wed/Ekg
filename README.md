@@ -1,6 +1,6 @@
 # EKG
 
-Versión 2.3.2: https://enriquezge49-wed.github.io/Ekg/
+Versión 3.0: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 

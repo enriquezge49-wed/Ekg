@@ -9,13 +9,14 @@ const store={
   get(k,d){try{const v=localStorage.getItem('ekg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('ekg_'+k,JSON.stringify(v))}catch(e){}}
 };
-const VERSION='Versión 2.3.2';
+const VERSION='Versión 3.0';
 const AVISO='EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reemplaza la valoración de un médico, el juicio clínico ni los protocolos de tu hospital. Ante cualquier decisión sobre un paciente, consulta a un profesional de la salud.';
 /* Versión 1.9: el escáner se retiró. Mientras no regrese, se borra lo que haya guardado en el dispositivo (claves ekg_esc_ y base ekg_escaner). */
 setTimeout(()=>{if(typeof Escaner!=='undefined')return;try{if(localStorage.getItem('ekg_esc_limpio'))return;Object.keys(localStorage).filter(k=>k.startsWith('ekg_esc_')).forEach(k=>localStorage.removeItem(k));if(window.indexedDB)indexedDB.deleteDatabase('ekg_escaner');localStorage.setItem('ekg_esc_limpio','1')}catch(e){}},0);
 const VISITANTE_PREVIO=(()=>{try{return localStorage.getItem('ekg_theme')!==null}catch(e){return false}})();
 /* Novedades: la primera es la versión actual. Se muestran en la pestañita de «Nueva actualización». */
 const NOVEDADES=[
+['Versión 3.0',['Diseño nuevo, de la misma familia que GECHIEN: un paisaje de playa y cerros en movimiento, donde el sol, la luna y las nubes siguen la hora y el clima de tu ubicación.','Botón Personalizar en el inicio: elige mar y cerros, solo cerros o solo playa, y si quieres los botones de vidrio, sólidos o solo con el ícono.','Seis botones con íconos en tercera dimensión que se animan al tocarlos: Aprender, Monitor, Atlas de ritmos, Casos clínicos, Práctica y Mi avance.','Menú a la izquierda con todas las secciones, y panel del día a la derecha con tu avance, el ritmo del día, tus repasos y la frase.','«Continuar donde te quedaste» te regresa a tu última lección.','Aprender ordenado en tres grupos: Estudiar, Practicar y Consultar. El contenido y el monitor siguen igual.','Corrección: el fondo de estrellas ya no se queda congelado.']],
 ['Versión 2.3.2',['Corrección: a veces la app se quedaba en la pantalla del búho al abrirla. La letra ahora viene dentro de la app.']],
 ['Versión 2.3.1',['Regresa al inicio el botón «Cómo usar la app y sugerencias», que se había perdido en la versión 2.2. Ahí están las instrucciones de toda la app y el nuevo apartado de Sugerencias.']],
 ['Versión 2.3',['Nuevo apartado de Sugerencias en Ayuda («Cómo usar la app»): cuéntanos si encontraste un error médico, una falla de la app o tienes una idea nueva.','Eliges la sección, calificas la app con estrellas y, si quieres que te respondamos, dejas tu nombre o correo.','Al tocar «Enviar por correo» se abre tu app de correo con todo ya escrito: solo revisa y toca Enviar.','En el monitor, Ayuda también tiene el botón «Enviar sugerencia», que anota el escenario en el que estás.']],
@@ -181,7 +182,7 @@ function route(){
  const hasMon=typeof Monitor!=='undefined';
  const antes=current,esEsc=typeof Escaner!=='undefined';if(esEsc&&antes.startsWith('escanear')&&!h.startsWith('escanear'))Escaner.cierra();
  if(current==='monitor'&&h!=='monitor'&&hasMon){Monitor.unmount();setTimeout(netLoop,60)}
- current=h;
+ current=h;if(window.V30)V30.ruta(h);
  if(h==='monitor'){document.body.classList.add('mon-on');app.innerHTML='';hasMon&&Monitor.mount(app);return}
  document.body.classList.remove('mon-on');
  const parts=h.split('/'),[a,b]=parts;
@@ -221,12 +222,12 @@ const netSize=()=>{const d=1;nw=innerWidth;nh=innerHeight;nc.width=nw*d;nc.heigh
 netSize();
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){ptr.x=e.clientX;ptr.y=e.clientY}},{passive:true});
 document.addEventListener('pointerleave',()=>{ptr.x=ptr.y=-999});
-const ND=150,GS=28,GLW={};
+const ND=150,GS=28,GLW={},COLS=['#0071e3','#8668ff','#00a1b3','#ff9f0a','#03aa49'];
 const glowDot=c=>{if(GLW[c])return GLW[c];const k=Math.min(2,devicePixelRatio||1),g0=document.createElement('canvas');g0.width=g0.height=GS*k;const g=g0.getContext('2d');g.scale(k,k);g.fillStyle=c;g.shadowColor=c;g.shadowBlur=10;g.beginPath();g.arc(GS/2,GS/2,2.6,0,6.3);g.fill();return GLW[c]=g0};
 function netLoop(){if(netRun||!netOn)return;netRun=true;nlast=performance.now();requestAnimationFrame(netFrame)}
 let ndraw=0;
 function netFrame(now){
- if(!netOn||AHORRO||document.body.classList.contains('mon-on')){netRun=false;nx.clearRect(0,0,nw,nh);return}
+ if(!netOn||AHORRO||document.body.classList.contains('mon-on')||root.classList.contains('cie')){netRun=false;nx.clearRect(0,0,nw,nh);return}
  if(document.hidden||scl||now-ndraw<44){requestAnimationFrame(netFrame);return}
  const dt=Math.max(0,Math.min(.06,(now-nlast)/1000));nlast=now;ndraw=now;
  const dark=root.classList.contains('dark'),lc=dark?'255,255,255':'0,113,227',la=dark?.16:.14;

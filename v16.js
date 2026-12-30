@@ -30,12 +30,14 @@ const WMO=c=>c===0?['Despejado','clear']:c===1?['Mayormente despejado','clear']:
 const CK='clima',MEDIA_HORA=30*60*1000;
 let cBusy=false,cTimer=null,cMsg='';
 const cGet=()=>store.get(CK,null);
+/* «2026-12-30T06:58» → 6.97: con esto el sol y la luna del paisaje salen y se meten a la hora de tu ciudad */
+const hDec=a=>{const m=/T(\d+):(\d+)/.exec(a&&a[0]||'');return m?+m[1]+m[2]/60:null};
 async function fetchClima(lat,lon,lugar,manual){
- const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+ const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=1`;
  const r=await fetch(u);if(!r.ok)throw new Error('clima');const j=await r.json();
  if(!lugar){try{const g=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=es`).then(x=>x.json());lugar=g.city||g.locality||g.principalSubdivision||''}catch(e){lugar=''}}
  const o={lat,lon,lugar:lugar||'Tu ubicación',manual:!!manual,t:Math.round(j.current.temperature_2m),st:Math.round(j.current.apparent_temperature),code:j.current.weather_code,dia:j.current.is_day===1,
-  max:Math.round(j.daily.temperature_2m_max[0]),min:Math.round(j.daily.temperature_2m_min[0]),ts:Date.now()};
+  max:Math.round(j.daily.temperature_2m_max[0]),min:Math.round(j.daily.temperature_2m_min[0]),sal:hDec(j.daily.sunrise),pue:hDec(j.daily.sunset),ts:Date.now()};
  store.set(CK,o);return o}
 function ubicar(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('sin'));navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{maximumAge:15*60*1000,timeout:12000,enableHighAccuracy:false})})}
 async function actualizar(forzarUbic){if(cBusy)return;cBusy=true;const c=cGet();pintar('cargando');
@@ -54,7 +56,7 @@ function capas(sky,dia){let h='';
  if(sky==='storm')h+='<i class="wx-rayo"></i>';
  return`<div class="wx-capas" aria-hidden="true">${h}</div>`}
 function climaHTML(){return`<section class="wx sky-clear dia rise" style="--i:2" id="wx" role="button" tabindex="0" aria-label="Clima. Toca para cambiar de ciudad."></section>`}
-function pintar(estado){const el=$('#wx');if(!el)return;const c=cGet();
+function pintar(estado){const el=$('#wx');if(!el)return;const c=cGet();if(window.V30)return V30.clima(el,c,estado,cMsg);
  if(!c){const t=estado==='cargando'?'<p class="wx-c">Buscando tu ubicación…</p>':cMsg==='permiso'?'<p class="wx-c">No diste permiso de ubicación.</p><span class="wx-acc">Elegir mi ciudad</span>':cMsg==='offline'?'<p class="wx-c">Sin conexión a internet.</p><span class="wx-acc">Elegir mi ciudad</span>':'<p class="wx-c">Toca para ver el clima de tu ciudad.</p><span class="wx-acc">Elegir ciudad</span>';
   el.className='wx sky-clear dia';el.innerHTML=capas('clear',true)+`<div class="wx-tx"><p class="wx-lug">${svgI('loc',14)}Clima</p><p class="wx-t wx-t0">--°</p>${t}</div>`;return}
  const[desc,sky]=WMO(c.code),dia=c.dia;el.className=`wx sky-${sky} ${dia?'dia':'noche'}${estado==='cargando'?' busy':''}`;
@@ -102,29 +104,6 @@ const ondaArt=`<svg class="card-art onda16" viewBox="0 0 220 110" aria-hidden="t
  <circle class="o16-d" r="4.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M6 70H52L60 62L68 70H78L85 78L95 14L105 98L112 70H134Q148 54 162 70H214"/></circle></svg>`;
 
 const escArt=`<svg class="card-art" viewBox="0 0 220 120" aria-hidden="true"><g transform="rotate(-4 110 60)"><rect x="34" y="20" width="152" height="80" rx="7" class="fp" stroke="color-mix(in srgb,var(--c) 40%,transparent)" stroke-width="1.6"/><path d="M34 40H186M34 60H186M34 80H186M64 20V100M94 20V100M124 20V100M154 20V100" stroke="color-mix(in srgb,var(--c) 18%,transparent)" stroke-width="1"/><path class="k a-draw" d="M42 66H62L67 61L72 66H77L82 40L88 80L92 66H104Q111 56 118 66H126L131 61L136 66H141L146 40L152 80L156 66H178"/></g><path class="k" d="M22 34V20A10 10 0 0 1 32 10H46M174 10H188A10 10 0 0 1 198 20V34M198 86V100A10 10 0 0 1 188 110H174M46 110H32A10 10 0 0 1 22 100V86" style="stroke-width:4"/><g class="ea-luz"><path d="M28 28H192" stroke="var(--c)" stroke-width="3" stroke-linecap="round"/><path d="M28 28H192V16H28Z" fill="var(--c)" opacity=".13"/></g></svg>`;
-
-/* ---------- Inicio (versión 2.2): panel con reloj, fecha, clima y frase; botones al estilo GECHIEN ---------- */
-const CHEV='<svg class="m22-ch" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-const m22=(href,c,ic,t,d,st,i,cls='')=>`<a class="m22 rise ${cls}" style="--c:${c};--i:${i}" href="${href}"><span class="m22-ic">${svgI(ic,32)}</span><span class="m22-tx"><b>${t}</b><small>${d}</small>${st?`<span class="m22-st">${st}</span>`:''}</span>${CHEV}</a>`;
-let t22=0;
-function reloj22(){const e=$('#h22R');if(!e){clearInterval(t22);t22=0;return}const d=new Date();e.innerHTML=`${d.getHours()%12||12}<span>:</span>${hh(d.getMinutes())}<small>${d.getHours()<12?'a. m.':'p. m.'}</small>`}
-function inicio(){
- const f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}),n=nombre();
- const av=typeof V21!=='undefined'?((V21.miniAvance().match(/<small>([\s\S]*?)<\/small>/)||[])[1]||''):'';
- setTimeout(()=>{reloj22();clearInterval(t22);t22=setInterval(reloj22,10000)},0);
- return`<p class="h22-hola rise" style="--i:0"><span>${saludo()}${n?`, <span class="nom16">${esc(n)}</span>`:''}, <em>te damos la bienvenida</em></span>${n?'':`<button class="nom-ask" onclick="V16.editarNombre()">${svgI('user',16)}¿Cómo te llamas?</button>`}</p>
- <div class="h22 rise" style="--i:1"><div class="h22-izq"><div class="h22-reloj" id="h22R"></div><p class="h22-fecha">${f.charAt(0).toUpperCase()+f.slice(1)}</p>${climaHTML()}</div>${fraseHTML()}</div>
- <div class="m22s">
-  ${m22('#aprender','#007aff','book','Aprender a leer el electrocardiograma','Fundamentos, lectura en 7 pasos, atlas de 36 ritmos, casos clínicos y práctica.','Lectura en 7 pasos · 36 ritmos',2)}
-  ${m22('#monitor','#00a1b3','monitor','Monitor','36 ritmos, desfibrilador, marcapasos, bomba de infusión, vía aérea, 30 escenarios y casos al azar con 20 minutos.','30 escenarios',3)}
-  ${typeof Escaner!=='undefined'?m22('#escanear','#5e5ce6','scan','Escanear para practicar','Fotografía un electrocardiograma en papel, contesta lo que ves y recibe una lectura razonada con sus criterios.','',4):''}
-  ${typeof V21!=='undefined'?m22('#avance','#af52de','avance','Mi avance','Lecturas, cuestionarios, ritmos, escenarios, tu constancia y lo que más te cuesta.',av,5,'wide'):''}
- </div>
- <div class="rdd-row rdd16">${rddHTML()}</div>
- <div class="links rise" style="--i:7"><a class="pill ghost" href="#ayuda">${svgI('help',18)}Cómo usar la app y sugerencias</a><a class="pill ghost" href="#instructivo">${svgI('book',18)}Instructivo del monitor</a><button class="pill ghost" onclick="V16.editarNombre()">${svgI('user',18)}${n?esc(n):'Mi nombre'}</button><button class="pill ghost" id="ahBtn" onclick="setAhorro(!getAhorro())">${ahTxt()}</button>${typeof V21!=='undefined'?`<button class="pill ghost" onclick="V21.letra()">${svgI('textsize',18)}Tamaño de letra</button>`:''}</div>
- <p class="credits rise" style="--i:8">Realizado por <b>Dr. Genaro Chicatti Enríquez</b><br>Colaborador: <b>Dr. Juvenal Rasgado Gurrion</b><br>GECHIEN: EKG · ${VERSION}</p>
- <p class="aviso rise" style="--i:9">${AVISO}</p>`}
-vInicio=function(){setTimeout(()=>{wireClima();wireFrase()},0);return inicio()};
 
 /* ---------- Corazón anatómico con el sistema de conducción ---------- */
 const CORAZON=`<svg class="anat-svg" viewBox="0 0 400 420" role="img" aria-label="Corazón en vista anterior con el sistema de conducción">
@@ -236,16 +215,16 @@ const TOUR_TX={
 function tourSteps(){const s=[{t:'Aprender a leer',d:'Aquí está toda la teoría y la práctica. Te enseño dónde está cada cosa.'},
  {sel:'#anat',t:'El corazón',d:'Mira cómo viaja el impulso eléctrico por el sistema de conducción. Tócalo para ver el nombre de cada parte.'}];
  s.push({sel:'#bqCampo',t:'Buscador',d:'Encuentra cualquier ritmo, tema, caso o dosis. También entiende siglas.'},{sel:'#sem16',t:'Esta semana',d:'Un caso clínico y un reto nuevos cada lunes.'});
- APRENDER.forEach((a,i)=>s.push({sel:`.subs .card:nth-child(${i+1})`,t:a.t,d:TOUR_TX[a.id]||a.d}));
+ APRENDER.forEach((a,i)=>s.push({sel:`[data-ap="${a.id}"]`,t:a.t,d:TOUR_TX[a.id]||a.d}));
  s.push({sel:'#tourBtn',t:'Cuando quieras',d:'Repite este recorrido desde aquí.'});return s}
 store.set('tour_aprender',true);
 vAprender=function(){setTimeout(()=>{wireAnat();cardFx();setTimeout(()=>tour('aprender16',tourSteps()),500)},0);
  return`<a class="back rise" href="#inicio">${svgI('back',18)}Inicio</a>
  <div class="pg-head h1 apr16"><div class="pg-txt"><h1 class="rise" style="--i:1">Aprender a leer</h1>
- <p class="lead rise" style="--i:2">De lo básico a lo práctico. Si empiezas de cero, sigue el orden de las tarjetas.</p>${EX.campoHTML()}</div>${anatHTML()}</div>
+ <p class="lead rise" style="--i:2">De lo básico a lo práctico. Si empiezas de cero, sigue el orden de «Estudiar».</p>${EX.campoHTML()}</div>${anatHTML()}</div>
  ${EX.semanaHTML()}
- <div class="subs">${APRENDER.map((s,i)=>card('#aprender/'+s.id,s.c,s.ic,s.t,s.d,i+3,'sub')).join('')}</div>
+ ${V30.grupos()}
  <div class="links rise" style="--i:11"><button class="pill ghost" id="tourBtn" onclick="tour('aprender16',V16.tourSteps(),true)">${svgI('help',18)}Ver el recorrido</button></div>`};
 
-return{editarNombre,nombre,tourSteps,actualizar,CORAZON}})();
+return{editarNombre,nombre,tourSteps,actualizar,ciudad,wireClima,WMO,esc,CORAZON}})();
 window.V16=V16;
