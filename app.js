@@ -9,13 +9,14 @@ const store={
   get(k,d){try{const v=localStorage.getItem('ekg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('ekg_'+k,JSON.stringify(v))}catch(e){}}
 };
-const VERSION='Versión 2.3.1';
+const VERSION='Versión 2.3.2';
 const AVISO='EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reemplaza la valoración de un médico, el juicio clínico ni los protocolos de tu hospital. Ante cualquier decisión sobre un paciente, consulta a un profesional de la salud.';
 /* Versión 1.9: el escáner se retiró. Mientras no regrese, se borra lo que haya guardado en el dispositivo (claves ekg_esc_ y base ekg_escaner). */
 setTimeout(()=>{if(typeof Escaner!=='undefined')return;try{if(localStorage.getItem('ekg_esc_limpio'))return;Object.keys(localStorage).filter(k=>k.startsWith('ekg_esc_')).forEach(k=>localStorage.removeItem(k));if(window.indexedDB)indexedDB.deleteDatabase('ekg_escaner');localStorage.setItem('ekg_esc_limpio','1')}catch(e){}},0);
 const VISITANTE_PREVIO=(()=>{try{return localStorage.getItem('ekg_theme')!==null}catch(e){return false}})();
 /* Novedades: la primera es la versión actual. Se muestran en la pestañita de «Nueva actualización». */
 const NOVEDADES=[
+['Versión 2.3.2',['Corrección: a veces la app se quedaba en la pantalla del búho al abrirla. La letra ahora viene dentro de la app.']],
 ['Versión 2.3.1',['Regresa al inicio el botón «Cómo usar la app y sugerencias», que se había perdido en la versión 2.2. Ahí están las instrucciones de toda la app y el nuevo apartado de Sugerencias.']],
 ['Versión 2.3',['Nuevo apartado de Sugerencias en Ayuda («Cómo usar la app»): cuéntanos si encontraste un error médico, una falla de la app o tienes una idea nueva.','Eliges la sección, calificas la app con estrellas y, si quieres que te respondamos, dejas tu nombre o correo.','Al tocar «Enviar por correo» se abre tu app de correo con todo ya escrito: solo revisa y toca Enviar.','En el monitor, Ayuda también tiene el botón «Enviar sugerencia», que anota el escenario en el que estás.']],
 ['Versión 2.2',['La aplicación ahora se llama GECHIEN: EKG, con logo nuevo: el búho con el bastón y la serpiente.','Bienvenida nueva: las partículas arman el búho y el nombre. Pasa el dedo para apartarlas y tócalas para que estallen y se vuelvan a armar.','Inicio renovado: un panel con el reloj, la fecha, el clima de tu ciudad y la frase del día, y botones nuevos para Aprender, Monitor y Mi avance.','Ícono nuevo de la aplicación instalada.']],
