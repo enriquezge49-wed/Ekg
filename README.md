@@ -1,6 +1,6 @@
 # EKG
 
-Versión 2.3.1: https://enriquezge49-wed.github.io/Ekg/
+Versión 2.3.2: https://ekg.enriquez-ge49.workers.dev (Cloudflare Workers, `wrangler.jsonc`)
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,6 +33,11 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 2.3.2
+
+- Publicación en Cloudflare con acceso por código (Cloudflare Access). `sw.js` ya no guarda `index.html`, que Cloudflare redirige a la raíz: con él fallaba la instalación de la copia sin internet.
+- `revisaAcceso` (`app.js`): si el acceso venció, muestra un aviso que abre `./?entrar=1`; `sw.js` deja pasar a la red esa dirección y `/cdn-cgi/`. El manifiesto se pide con credenciales.
 
 ## Versión 2.3.1
 
