@@ -55,7 +55,7 @@ El diagnóstico de cualquier falla se reduce a tres preguntas:
 ['El código de letras','Cámara que estimula, cámara que detecta, respuesta',`
 - {VVI>ir:#aprender/marcapasos/0}: estimula y detecta en el ventrículo, y se inhibe con los latidos propios. Es el habitual en la fibrilación auricular permanente.
 - {DDD>ir:#aprender/marcapasos/1}: trabaja en las dos cámaras. Sigue a la aurícula y conserva la sincronía.
-- **AAI**: solo aurícula, cuando el nodo auriculoventricular está sano.
+- **AAI**: solo aurícula, cuando el nodo auriculoventricular está sano. Si falla el nodo sinusal, hoy se prefiere el DDD, programado para estimular el ventrículo lo menos posible.
 - Una **R** al final (VVIR, DDDR) indica que acelera con la actividad física.
 
 Un **imán** sobre el generador de un marcapasos lo pasa a estimulación fija, sin detectar. Sobre un **desfibrilador** hace algo distinto: suspende la detección de arritmias y las descargas, sin cambiar la estimulación.^MP`],
@@ -121,7 +121,7 @@ Un paro por hiperpotasemia, hipovolemia, tromboembolia o taponamiento no se resu
 ['Tratar el compromiso, no el número','Cinco signos',`
 Hipotensión, alteración del estado mental, choque, dolor isquémico e insuficiencia cardiaca aguda. Sin ninguno de ellos, la bradicardia se vigila y se estudia. Confirma también que la bradicardia sea la **causa** y no la consecuencia: la hipoxia es una de las más frecuentes, sobre todo en niños.^ALS^PALS`],
 ['Cuándo funciona la atropina','Arriba del haz de His, sí; abajo, no',`
-Bloquea al nervio vago, que actúa sobre el nodo sinusal y el auriculoventricular. En el {Mobitz II>r:Bloqueo auriculoventricular de segundo grado Mobitz II} y en el {bloqueo completo>r:Bloqueo auriculoventricular de tercer grado (completo)} con QRS ancho el daño está por debajo y no responde. Tampoco en el corazón trasplantado, que no tiene inervación vagal.^BRADI`],
+Bloquea al nervio vago, que actúa sobre el nodo sinusal y el auriculoventricular. En el {Mobitz II>r:Bloqueo auriculoventricular de segundo grado Mobitz II} y en el {bloqueo completo>r:Bloqueo auriculoventricular de tercer grado (completo)} con QRS ancho el daño está por debajo y no responde. Tampoco en el corazón trasplantado, que no tiene inervación vagal; ahí la guía indica no usarla si no hay evidencia de reinervación, porque puede hacer daño.^BRADI`],
 ['Marcapasos transcutáneo','Captura eléctrica y captura mecánica',`
 Sube la corriente hasta que cada espícula tenga un QRS ancho con T, y después confirma el **pulso** en la femoral o con la curva de oximetría; en el cuello, la contracción muscular engaña. Deja un margen por arriba del umbral y da analgesia.^ALS`]]},
 'alg/taqui':{t:'Por qué cada paso de la taquicardia',s:[

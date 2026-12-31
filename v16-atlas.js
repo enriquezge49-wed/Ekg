@@ -108,7 +108,7 @@ Una **vía accesoria** conecta la aurícula con el ventrículo fuera del nodo. E
 
 En la forma antidrómica el recorrido es al revés, el QRS es ancho y se confunde con una taquicardia ventricular.`],
 ['Cómo leerlo en el trazo','La P se separa',`
-Los {R–R>m:RR} son regulares, con frecuencia mayor de 200 por minuto. El impulso tarda en recorrer el ventrículo antes de subir, así que la {P retrógrada>m:Pr} aparece **después** del {QRS>m:QRS}, dentro del ST, a más de 70 milisegundos. En {DII, DIII y aVF>d:II+III+aVF} se ve como una muesca negativa. Es común que el voltaje del QRS alterne y que el ST descienda; a esa frecuencia no significan isquemia por sí solos.`],
+Los {R–R>m:RR} son regulares, con frecuencia mayor de 200 por minuto. El impulso tarda en recorrer el ventrículo antes de subir, así que la {P retrógrada>m:Pr} aparece **después** del {QRS>m:QRS}, dentro del ST, a más de 90 milisegundos del inicio del QRS. En {DII, DIII y aVF>d:II+III+aVF} se ve como una muesca negativa. Es común que el voltaje del QRS alterne y que el ST descienda; a esa frecuencia no significan isquemia por sí solos.`],
 ['En la práctica','Lo peligroso no es esta taquicardia',`
 El episodio se trata como cualquier taquicardia regular estrecha. El riesgo real es que el paciente desarrolle **fibrilación auricular** y la vía lleve impulsos a los ventrículos sin freno. Después de la adenosina ten a la mano el desfibrilador: puede inducir fibrilación auricular.
 
