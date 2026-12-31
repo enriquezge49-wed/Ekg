@@ -1,6 +1,6 @@
 # EKG
 
-Versión 3.1.1: https://enriquezge49-wed.github.io/Ekg/
+Versión 3.2: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,6 +33,12 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 3.2
+
+- Diseño del inicio en lecciones, casos y cuestionarios (`v32.js`, `v32.css`, `img/v32`). Solo cambia la presentación: `v32.js` pone la clase `d32` en las secciones de `ICO` y decora lo que cada pantalla ya dibuja (portada `.po32` sobre `.pg-head`, `.sec-head` o `.step-head`; barra `.av32`; íconos `.i32`). Los estilos cuelgan de `.d32`, así que el monitor, el inicio y las secciones de Consultar no cambian.
+- `dia.webp` y `noche.webp` son capturas del paisaje de `cielo.js`; la portada usa una u otra según el modo claro u oscuro.
+- Un observador vuelve a aplicar la portada cuando un caso o un cuestionario se redibuja solo.
 
 ## Versión 3.1.1
 

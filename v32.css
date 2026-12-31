@@ -1,0 +1,121 @@
+/* GECHIEN: EKG · versión 3.2: lecciones, casos y cuestionarios con el diseño del inicio (paisaje, cristal e íconos en tercera dimensión).
+   Todo cuelga de .d32, que v32.js pone solo en esas secciones: el monitor y las demás pantallas no cambian.
+   Realizado por Dr. Genaro Chicatti Enríquez · Colaborador: Dr. Juvenal Rasgado Gurrion */
+/* ---------- Portada ---------- */
+.d32 .po32{--x:0;--y:0;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;min-height:216px;margin:0 0 18px!important;padding:26px 218px 28px 30px;border-radius:32px;color:#fff;background:linear-gradient(#2a63ae,#3d7f9e);border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 18px 44px -14px rgba(10,40,100,.42);text-shadow:0 1px 10px rgba(0,16,46,.6)}
+.dark.d32 .po32{background:linear-gradient(#0a1130,#141b33);border-color:rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 44px -14px rgba(0,0,0,.7)}
+.fo32{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit}
+.fo32::before{content:"";position:absolute;inset:-7% -3%;background:url(img/v32/dia.webp) 50% 64%/cover;transform:translate(calc(var(--x)*-16px),calc(var(--y)*-10px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.dark .fo32::before{background-image:url(img/v32/noche.webp)}
+.fo32::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,52,128,.84),rgba(10,60,140,.62) 44%,rgba(12,66,150,.04) 84%),linear-gradient(0deg,rgba(4,18,44,.28),transparent 40%)}
+.dark .fo32::after{background:linear-gradient(90deg,rgba(5,10,28,.66),rgba(5,10,28,.3) 60%,transparent)}
+.d32 .po32 .pg-txt{flex:none;display:block;max-width:100%;margin:0}
+.d32 .po32 h1,.d32 .po32 h2{margin:0;color:#fff;font-size:clamp(28px,3.7vw,42px);line-height:1.1;letter-spacing:-.03em;font-weight:700;text-wrap:balance;overflow-wrap:break-word}
+.d32 .po32 .eyebrow{margin:0 0 7px;color:#d3e8ff;font-size:15px;font-weight:650}
+.d32 .po32 .lsub,.d32 .po32 .lead,.d32 .po32 .q{margin:9px 0 0;color:rgba(255,255,255,.94);font-size:17px;line-height:1.42;max-width:38em}
+.d32 .po32 .arte{display:none}
+.ic32{position:absolute;right:26px;top:50%;width:168px;height:168px;margin-top:-84px;pointer-events:none;transform:translate(calc(var(--x)*14px),calc(var(--y)*10px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.ic32 img{display:block;width:100%;height:100%;filter:drop-shadow(0 16px 14px rgba(0,8,30,.42));animation:fl31 5.5s ease-in-out infinite}
+/* Paso: su número en cristal */
+.d32 .po32.step-head{flex-direction:row;align-items:flex-end;justify-content:flex-start;gap:18px}
+.d32 .po32 .step-num{width:64px;height:64px;border-radius:20px;font-size:30px;color:#fff;background:rgba(14,44,90,.46);border:1px solid rgba(255,255,255,.34);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.nob .po32 .step-num,.ahorro .po32 .step-num{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Avance por partes */
+.av32{position:absolute;left:30px;right:30px;bottom:14px;display:flex;gap:4px}.av32[hidden]{display:none}
+.av32 i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.32);transition:background .35s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.av32 .ya{background:rgba(255,255,255,.82)}.av32 .on{background:#ffd76a;transform:scaleY(1.5)}.av32 .ok{background:#5be584}.av32 .bad{background:#ff8f86}.av32 .ok.on,.av32 .bad.on{box-shadow:0 0 0 1.5px #ffd76a}
+.av32 i:nth-last-child(n+31),.av32 i:nth-last-child(n+31)~i{margin:0 -1px}
+.po32:has(.av32:not([hidden])){padding-bottom:40px!important}
+/* Contadores dentro de la portada */
+.d32 .po32 .qbar{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}.d32 .po32 .ltag{color:#fff!important;background:rgba(10,34,76,.6);border:1px solid rgba(255,255,255,.28);text-shadow:none}.d32 .po32 .ltag.r{background:#c5221f}
+.d32 .po32 .rt-barra{align-self:stretch;background:rgba(255,255,255,.3)}
+/* Durante un cuestionario la portada es baja, para que la pregunta quede a la vista */
+.d32 .po32.mini32{min-height:0;padding:18px 130px 34px 26px;border-radius:28px}.d32 .mini32 h2{font-size:clamp(20px,2.4vw,27px)}.d32 .mini32 .eyebrow{margin-bottom:3px;font-size:14px}.mini32 .av32{left:26px;right:26px;bottom:13px}.mini32 .ic32{width:96px;height:96px;margin-top:-52px;right:22px}
+/* Entrada */
+.ent32{animation:en32 .6s cubic-bezier(.2,.8,.2,1) backwards}.ent32 .ic32 img{animation:ei32 .75s .12s cubic-bezier(.2,1.4,.4,1) backwards,fl31 5.5s .9s ease-in-out infinite}
+@keyframes en32{from{opacity:0;transform:translateY(16px) scale(.985)}}@keyframes ei32{from{opacity:0;transform:translateY(26px) scale(.7) rotate(-8deg)}}
+
+/* ---------- Menú de temas y casos ---------- */
+.d32 .lec .lnav{gap:6px;padding:5px;margin:0 0 14px;border-radius:99px;background:color-mix(in srgb,var(--solid) 84%,transparent);border:1px solid var(--line);scroll-padding:0 60px}
+.d32 .lec{--line:color-mix(in srgb,var(--ink) 13%,transparent)}
+.d32 .lec .lchip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:none;font-size:15px;transition:background .25s,color .25s}
+.d32 .lec .lchip.on{background:var(--az);color:#fff}
+@media(hover:hover){.d32 .lec .lchip:not(.on):hover{background:var(--caja)}}
+
+/* ---------- Tarjetas ---------- */
+.d32 .lec .grid2,.d32 .lec .grid3{margin-bottom:18px}
+.d32 .lec .lcard{border-radius:28px;background:color-mix(in srgb,var(--solid) 94%,transparent);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 34px -8px rgba(20,50,110,.12)}
+.dark.d32 .lec .lcard{background:color-mix(in srgb,#171b26 94%,transparent);border-color:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 34px -8px rgba(0,0,0,.5)}
+.d32 .lec .lcard.pearl{background:linear-gradient(135deg,color-mix(in srgb,#0a84ff 13%,var(--solid)),color-mix(in srgb,#bf5af2 13%,var(--solid)))}
+.d32 .lec .lcard.cmpc{border-top:4px solid var(--c)}
+.dark.d32 .lec{--fill:rgba(255,255,255,.12)}.dark.d32 .glass{--ctrl:rgba(255,255,255,.12)}.dark.d32 .anum{background:rgba(100,177,255,.17)}
+.d32 .lec .dx.ok{background:linear-gradient(var(--greenbg),var(--greenbg)),var(--solid)}.d32 .lec .dx.bad{background:linear-gradient(var(--redbg),var(--redbg)),var(--solid)}.d32 .lec .dx.neutral{background:linear-gradient(var(--accentbg),var(--accentbg)),var(--solid)}
+.d32 .lec .dx{border-radius:28px;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.d32 .lec .normal-box,.d32 .lec .warn-box,.d32 .lec .result,.d32 .lec .lb-ojo{border-radius:20px}
+.d32 .lec .ecg-scroll,.d32 .lec .strip-wrap{border-radius:18px}
+.d32 .lec .cart{border-radius:22px}
+.d32 .lec .vitals span{border-radius:14px;padding:8px 13px;background:var(--caja)}
+.d32 .glass.arow,.d32 .glass.v21-fila,.d32 .glass.sub{background:color-mix(in srgb,var(--solid) 92%,transparent);border-color:var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
+.dark.d32 .glass.arow,.dark.d32 .glass.v21-fila,.dark.d32 .glass.sub{background:color-mix(in srgb,#171b26 92%,transparent);border-color:rgba(255,255,255,.11)}
+.d32 .arow,.d32 .v21-fila{border-radius:22px;min-height:68px}
+.d32 .anum{width:40px;height:40px;border-radius:14px;color:var(--azt);background:color-mix(in srgb,var(--blue) 13%,var(--solid));font-size:15px}
+.d32 .v21-fcmp .go,.d32 .v21-fila .go,.d32 .v21-exa .go{position:static;flex:none;display:grid;place-items:center;transform:none}
+/* Íconos en tercera dimensión de las tarjetas */
+.d32 .i32{width:76px;height:76px;flex:none;margin:-8px 0 -8px -8px;padding:0;background:none!important;box-shadow:none!important;border:0;border-radius:0}
+.d32 .i32::before,.d32 .i32::after{display:none}
+.i32 img{display:block;width:100%;height:100%;filter:drop-shadow(0 8px 8px rgba(0,8,30,.28));transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
+.d32 .sub .i32{width:104px;height:104px}
+.d32 .subs:has(>.sub .i32){grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}.d32 .fn-bar+.lcard,.d32 .fn-bar+.v21-tarj{margin-top:14px}
+@media(hover:hover){.d32 a:hover .i32 img,.v21-tarj:hover .i32 img{transform:translateY(-3px) scale(1.06) rotate(-3deg)}}
+.d32 .lec .v21-tarj{border:1px solid color-mix(in srgb,var(--az) 34%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--az) 13%,var(--solid)),var(--solid) 62%)}
+
+/* ---------- Botones y respuestas ---------- */
+.d32 .lec .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;font-weight:600;color:var(--azt)}
+.d32 .lec .btn[hidden]{display:none}
+.d32 .lec .btn.small{min-height:44px;padding:0 16px}
+.d32 .lec .btn.primary{color:#fff;background:var(--az);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -10px rgba(0,90,200,.7)}
+.d32 .lec .expo-only{display:none}
+.d32 .lec .lfoot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.d32 .lec .lfoot .btn{min-height:58px;padding:8px 18px;border-radius:22px;text-align:center;line-height:1.2}
+.d32 .lec .lfoot .btn:not(.primary){background:color-mix(in srgb,var(--solid) 92%,transparent);border:1px solid var(--line)}
+.d32 .lec .opts{gap:11px}
+.d32 .lec .opt{min-height:62px;padding:11px 16px 11px 12px;border-radius:20px;font-size:17px;line-height:1.35;background:color-mix(in srgb,var(--ink) 3%,var(--solid));transition:border-color .25s,background .25s,transform .35s cubic-bezier(.2,1.4,.4,1),opacity .3s}
+.dark.d32 .lec .opt{background:rgba(255,255,255,.045)}
+.d32 .lec .opt .letter{width:38px;height:38px;border-radius:13px;font-weight:700;font-size:16px;color:var(--azt);background:color-mix(in srgb,var(--blue) 13%,var(--solid))}
+.d32 .lec .opt:active{transform:scale(.98)}
+@media(hover:hover){.d32 .lec .opt:not(.ok,.bad,.dim):hover{border-color:color-mix(in srgb,var(--az) 55%,transparent);transform:translateY(-1px)}}
+.d32 .lec .opt.sel{border-color:var(--az);background:color-mix(in srgb,var(--az) 12%,var(--solid))}.d32 .lec .opt.sel .letter{background:var(--az);color:#fff}
+.d32 .lec .opt.ok{border-color:var(--green);background:var(--greenbg);animation:ok32 .5s cubic-bezier(.2,1.5,.4,1)}.d32 .lec .opt.ok .letter{background:#1d8a3a;color:#fff}
+.d32 .lec .opt.bad{border-color:var(--red);background:var(--redbg);animation:ma32 .4s ease}.d32 .lec .opt.bad .letter{background:#d70015;color:#fff}
+.d32 .lec .opt.dim{opacity:.68}
+@keyframes ok32{40%{transform:scale(1.018)}}@keyframes ma32{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.d32 .lec .v21-p{font-size:clamp(20px,2.2vw,24px);line-height:1.3;letter-spacing:-.015em}
+.d32 .lec .v21-nota{margin-top:14px}
+.d32 .lec .v21-dots button{width:40px;height:40px;border-radius:14px;font-size:14px;background:color-mix(in srgb,var(--solid) 90%,transparent)}
+.d32 .lec .v21-dots button.resp{background:color-mix(in srgb,var(--az) 17%,var(--solid));color:var(--azt)}.d32 .lec .v21-dots button.on{background:var(--az);color:#fff}
+.d32 .lec .v21-reglas{padding-left:22px}.d32 .lec .v21-reglas li{margin:9px 0}
+.d32 .lec .v21-rev li{border-radius:20px;padding:15px 17px}
+
+/* ---------- Lectura ---------- */
+.d32 .lb-n{width:36px;height:36px;border-radius:13px;font-weight:650}
+.d32 .lb-i{padding-left:50px}
+.d32 .lb-tt b{font-size:18px}
+
+@media(max-width:700px){
+ .d32 .po32{min-height:0;padding:20px 20px 22px;border-radius:28px}
+ .ic32{width:92px;height:92px;top:10px;right:12px;margin:0}
+ .fo32::after{background:linear-gradient(0deg,rgba(8,56,134,.8),rgba(12,66,150,.6) 62%,rgba(16,76,164,.2))}.dark .fo32::after{background:linear-gradient(0deg,rgba(5,10,28,.66),rgba(5,10,28,.2))}
+ .d32 .po32 .eyebrow{display:flex;align-items:center;min-height:66px;padding-right:98px;margin-bottom:8px}
+ .d32 .po32 h1{display:flex;align-items:center;min-height:76px;padding-right:98px;font-size:clamp(25px,7.2vw,32px)}
+ .d32 .po32.step-head{gap:0;align-items:flex-start;flex-direction:column}.d32 .po32 .step-num{width:56px;height:56px;border-radius:18px;font-size:26px}.d32 .step-head.po32 .eyebrow{min-height:0;padding:0;margin:14px 0 4px}
+ .av32{left:20px;right:20px}
+ .d32 .po32.mini32{padding:15px 18px 32px;border-radius:24px}.mini32 .ic32{display:none}.d32 .mini32 .eyebrow{min-height:0;padding:0;margin:0 0 3px}.mini32 .av32{left:18px;right:18px}
+ .d32 .lec .lcard{border-radius:24px;padding:20px 18px}.d32 .lec .ctx{padding:14px}.d32 .lec .libro{padding:8px 18px 18px}
+ .d32 .lb-i{padding-left:0}
+ .d32 .lec .v21-dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px}.d32 .lec .v21-dots button{width:100%}
+ .d32 .lec .v21-dots.tira32{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 14px;padding:4px 14px}.d32 .lec .v21-dots.tira32 button{flex:none;width:40px}
+ .d32 .sub .i32{width:84px;height:84px}
+}
+.d32 .lchip:focus-visible,.d32 .opt:focus-visible,.d32 .btn:focus-visible{outline:3px solid #6db3ff;outline-offset:2px}
+.ahorro .ic32 img,.ahorro .ent32,.ahorro .d32 .opt{animation:none!important}.ahorro .fo32::before,.ahorro .ic32{transform:none;transition:none}
+@media(prefers-reduced-motion:reduce){.ic32 img,.ent32,.d32 .lec .opt{animation:none!important}.fo32::before,.ic32,.av32 i,.i32 img{transition:none!important}}
