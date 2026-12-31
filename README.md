@@ -1,6 +1,6 @@
 # EKG
 
-Versión 3.1: https://enriquezge49-wed.github.io/Ekg/
+Versión 3.1.1: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,6 +33,12 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 3.1.1
+
+- Los 22 textos del corazón en grande (`VISTAS` en `v31.js`) llevan un quinto dato: las claves de `LIBRO.REF` que los respaldan. `fuente()` las muestra como cita corta con enlace.
+- Precisados: vías internodales, nodo auriculoventricular y arteria coronaria derecha.
+- `LIBRO.REF` admite una dirección `https:` completa cuando la fuente no tiene identificador digital (DOI). Grupo nuevo «Corazón en grande» y guía de hiperpotasemia de la Asociación Renal del Reino Unido (`UKKA`).
 
 ## Versión 3.1
 

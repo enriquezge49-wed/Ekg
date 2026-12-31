@@ -206,7 +206,7 @@ La secuencia orienta, pero el corazón no siempre la respeta: hay pacientes que 
 Un trazo normal no descarta la hiperpotasemia, pero un trazo alterado se trata sin esperar la confirmación del laboratorio.^HK`],
 ['Qué hacer con un trazo de hiperpotasemia','Proteger, mover y sacar',`
 El tratamiento tiene tres tiempos y conviene no confundirlos:
-- **Proteger** el corazón: calcio intravenoso. Actúa en minutos, dura de 30 a 60 y **no baja el potasio**. Si el QRS no se estrecha, se repite.
+- **Proteger** el corazón: calcio intravenoso. Actúa en minutos, dura de 30 a 60 y **no baja el potasio**. Si el QRS no se estrecha, se repite.^UKKA^HK
 - **Mover** el potasio a las células: insulina rápida con glucosa, y salbutamol nebulizado. Vigila la glucosa capilar durante varias horas: la hipoglucemia es la complicación más común.
 - **Sacar** el potasio del cuerpo: diuréticos si hay orina, quelantes intestinales o hemodiálisis.^HK^POT
 

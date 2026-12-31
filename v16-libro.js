@@ -73,6 +73,21 @@ const REF={
  HKA:["Lloyd C, et al. Hypokalemic Cardiac Arrest: Narrative Review of Case Reports and Current State of Science. Journal of Emergency Nursing. 2022;48:310-316.","10.1016/j.jen.2021.12.008"],
  AHO:["Dezfulian C, et al. 2024 American Heart Association and American Academy of Pediatrics Focused Update on Special Circumstances: Resuscitation Following Drowning. Circulation. 2024;150:e501-e516.","10.1161/CIR.0000000000001274"],
  DES:["Florez ID, et al. Balanced crystalloid solutions versus 0.9% saline for treating acute diarrhoea and severe dehydration in children. Cochrane Database of Systematic Reviews. 2023;5:CD013640.","10.1002/14651858.CD013640.pub2"],
+ AUR:["Anderson RH, Cook AC. The structure and components of the atrial chambers. Europace. 2007;9(supl. 6):vi3-vi9.","10.1093/europace/eum200"],
+ CCS:["Bhattacharyya S, Munshi NV. Development of the Cardiac Conduction System. Cold Spring Harbor Perspectives in Biology. 2020;12:a037408.","10.1101/cshperspect.a037408"],
+ STE:["Stephenson RS, et al. High resolution 3-Dimensional imaging of the human cardiac conduction system from microanatomy to mathematical modeling. Scientific Reports. 2017;7:7188.","10.1038/s41598-017-07694-8"],
+ HEMI:["Elizari MV, et al. Hemiblocks revisited. Circulation. 2007;115:1154-1163.","10.1161/CIRCULATIONAHA.106.637389"],
+ MEEK:["Meek S, Morris F. Introduction. II: Basic terminology. BMJ. 2002;324:470-473.","10.1136/bmj.324.7335.470"],
+ ANAT:["O’Rahilly R, et al. Basic Human Anatomy. Edición en línea. Dartmouth Medical School; 2008. Capítulo 23: The pericardium and heart.","https://humananatomy.host.dartmouth.edu/BHA/public_html/part_4/chapter_23.html"],
+ CAVA:["Oliveira JD, Martins I. Congenital systemic venous return anomalies to the right atrium review. Insights into Imaging. 2019;10:115.","10.1186/s13244-019-0802-y"],
+ OREJ:["Singhi AK, et al. Juxtaposed atrial appendages: A curiosity with some clinical relevance. Annals of Pediatric Cardiology. 2016;9:186-189.","10.4103/0974-2069.173546"],
+ TROM:["Cresti A, et al. Prevalence of extra-appendage thrombosis in non-valvular atrial fibrillation and atrial flutter in patients undergoing cardioversion: a large transoesophageal echo study. EuroIntervention. 2019;15:e225-e230.","10.4244/EIJ-D-19-00128"],
+ VDE:["Ho SY, Nihoyannopoulos P. Anatomy, echocardiography, and normal right ventricular dimensions. Heart. 2006;92(supl. 1):i2-i13.","10.1136/hrt.2005.077875"],
+ DOM:["Aricatt DP, et al. A study of coronary dominance and its clinical significance. Folia Morphologica. 2023;82:102-107.","10.5603/FM.a2022.0005"],
+ BIR:["Birnbaum Y, et al. ECG diagnosis and classification of acute coronary syndromes. Annals of Noninvasive Electrocardiology. 2014;19:4-14.","10.1111/anec.12130"],
+ DESC:["Fakoya AO (ed.). Anatomy, Thorax, Heart Left Anterior Descending (LAD) Artery. StatPearls. StatPearls Publishing; 2026.","https://www.statpearls.com/point-of-care/24148"],
+ NIK:["Nikus K, et al. Conduction Disorders in the Setting of Acute STEMI. Current Cardiology Reviews. 2021;17:41-49.","10.2174/1573403X16666200702121937"],
+ UKKA:["Alfonzo A, et al. Clinical Practice Guideline: Treatment of Acute Hyperkalaemia in Adults. UK Kidney Association (Asociación Renal del Reino Unido); 2023, actualizada en julio de 2026.","https://www.ukkidney.org/sites/default/files/documents/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20UPDATED%20JULY%202026_0.pdf"],
  POT:["Finkenstedt A, et al. Acute disorders of potassium homeostasis : Diagnosis and emergency treatment. Medizinische Klinik, Intensivmedizin und Notfallmedizin. 2026;121:153-165.","10.1007/s00063-025-01331-3"]
 };
 const CAP={};                                   // capítulos: id → {t, s:[[título, resumen, texto]]}
@@ -80,7 +95,7 @@ const add=o=>Object.assign(CAP,o);
 const K='ekg_libro';
 const leido=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
 const marca=(id,i)=>{const o=leido(),a=o[id]||[];if(!a.includes(i)){a.push(i);o[id]=a;try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}return true}return false};
-const refHTML=k=>{const r=REF[k];return r?`${r[0]}${r[1]?` <a href="https://doi.org/${r[1]}" target="_blank" rel="noopener">Abrir</a>`:''}`:''};
+const refHTML=k=>{const r=REF[k];return r?`${r[0]}${r[1]?` <a href="${/^https:/.test(r[1])?'':'https://doi.org/'}${r[1]}" target="_blank" rel="noopener">Abrir</a>`:''}`:''};
 
 /* ---------- Texto → HTML ---------- */
 function texto(s,refs){
@@ -231,7 +246,7 @@ function comparar(el){const a=$('#cA'),b=$('#cB');if(!a)return;const pinta=()=>{
 const BOLREL={'Valores normales':['#aprender/fundamentos/3','Ondas e intervalos'],'Frecuencia':['#aprender/pasos/1','Frecuencia'],'Eje con DI y aVF':['#aprender/pasos/2','Eje eléctrico'],'Crecimientos':['#aprender/pasos/4','Complejo QRS'],'Bloqueos de rama y fasciculares':['#aprender/pasos/4','Complejo QRS'],'Infarto con elevación del ST':['#aprender/pasos/5','Segmento ST y onda T'],'Equivalentes de oclusión':['#aprender/pasos/5','Segmento ST y onda T'],'Electrolitos':['#aprender/fundamentos/4','Electrolitos en vivo'],'Otros patrones que no se olvidan':['#aprender/pasos/5','Segmento ST y onda T'],'Dosis del soporte vital avanzado (adulto)':['#aprender/algoritmos','Algoritmos de urgencia']};
 function bolsillo(el){const L=$('#bList',el);if(!L)return;const pinta=()=>{$$('h4',L).forEach(h=>{const t=h.textContent.trim().replace(/\s*\d+$/,''),b=BOLREL[t];const c=h.closest('details,.lcard');if(b&&c&&!$('.lb-bol',c))c.insertAdjacentHTML('beforeend',`<p class="lb-bol"><a href="${b[0]}">Leerlo completo: ${b[1]} ›</a></p>`)})};pinta();new MutationObserver(pinta).observe(L,{childList:true})}
 /* Bibliografía general: todas las fuentes citadas */
-const GRUPOS=[['Casos de la semana','CHA VAL EMB PACES ATA AVR BCC MAT RIVA'],['Libro de base y técnica del registro','GOL KLI MASON BAT ART'],['Ondas, conducción, hipertrofia y repolarización','SUR RAU HAN BAY PEG MAC DREW'],['Isquemia e infarto','UDMI SCAA SCAE WAG SGA SMI MEY WIN WEL ASL'],['Arritmias y conducción','FAA FAE TSV TSVA TV BRADI BRUG VER BASEL WCT REV PROC'],['Marcapasos','MP FIS CSP'],['Electrolitos','HK POT DUR'],['Pericardio y tromboembolia pulmonar','PERI TEPA TEPE'],['Deportistas y niños','ATL DRZ RIJ DIC'],['Reanimación','ALS ESP PALS'],['Casos nuevos del monitor','ANA SEP ICC NTX HEM HTE HKA AHO DES']];
+const GRUPOS=[['Casos de la semana','CHA VAL EMB PACES ATA AVR BCC MAT RIVA'],['Libro de base y técnica del registro','GOL KLI MASON BAT ART'],['Ondas, conducción, hipertrofia y repolarización','SUR RAU HAN BAY PEG MAC DREW'],['Corazón en grande','AUR CCS STE HEMI MEEK ANAT CAVA OREJ TROM VDE DOM BIR DESC NIK'],['Isquemia e infarto','UDMI SCAA SCAE WAG SGA SMI MEY WIN WEL ASL'],['Arritmias y conducción','FAA FAE TSV TSVA TV BRADI BRUG VER BASEL WCT REV PROC'],['Marcapasos','MP FIS CSP'],['Electrolitos','HK UKKA POT DUR'],['Pericardio y tromboembolia pulmonar','PERI TEPA TEPE'],['Deportistas y niños','ATL DRZ RIJ DIC'],['Reanimación','ALS ESP PALS'],['Casos nuevos del monitor','ANA SEP ICC NTX HEM HTE HKA AHO DES']];
 function biblio(el){const o=$('ol.refs',el);if(!o)return;o.outerHTML=GRUPOS.map(([t,l])=>`<p class="eyebrow" style="margin-top:18px">${t}</p><ul class="refs" style="padding-left:20px">${l.split(' ').map(k=>`<li>${refHTML(k)}</li>`).join('')}</ul>`).join('')}
 return{add,CAP,REF,PAR,html,wire,accion,refHTML,texto,tiempos}})();
 window.LIBRO=LIBRO;
