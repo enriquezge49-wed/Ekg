@@ -39,6 +39,7 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Los 22 textos del corazón en grande (`VISTAS` en `v31.js`) llevan un quinto dato: las claves de `LIBRO.REF` que los respaldan. `fuente()` las muestra como cita corta con enlace.
 - Precisados: vías internodales, nodo auriculoventricular y arteria coronaria derecha.
 - `LIBRO.REF` admite una dirección `https:` completa cuando la fuente no tiene identificador digital (DOI). Grupo nuevo «Corazón en grande» y guía de hiperpotasemia de la Asociación Renal del Reino Unido (`UKKA`).
+- Gluconato de calcio del adulto en hiperpotasemia: 30 mililitros al 10 % en 10 minutos en `monitor.js`, `leccion.js`, `casos-guardia.js`, `motor.js` y `fichas.js` (esta decía de 10 a 30 mililitros en 2 a 5 minutos).
 
 ## Versión 3.1
 
