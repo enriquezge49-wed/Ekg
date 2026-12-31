@@ -1,6 +1,6 @@
 # EKG
 
-Versión 3.0: https://enriquezge49-wed.github.io/Ekg/
+Versión 3.1: https://enriquezge49-wed.github.io/Ekg/
 
 Aplicación para aprender a leer el electrocardiograma y practicar con un monitor de signos vitales interactivo. Funciona sin internet y se instala desde el navegador.
 
@@ -33,6 +33,17 @@ EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reempla
 - Práctica: rápida, examen, contrarreloj, guardia nocturna y tarjetas de repaso.
 - Mi progreso con racha, aciertos por grupo, escenarios y respaldo en archivo.
 - Panel de instructor con línea de tiempo y cambio gradual; desde el atlas se abre cualquier ritmo en el monitor.
+
+## Versión 3.1
+
+- Corazón anatómico en tercera dimensión en Aprender (`v31.js`, `v31.css`, `cor31-datos.js`): `img/v31/corazon.webp` y `corazon-m.webp` traen 20 cuadros de un latido (5 por 4) y el impulso eléctrico se dibuja encima. Al tocarlo se abre en grande (`V31.grande`) con dos vistas: Conducción y Anatomía. Sustituye al corazón de `v16.js`.
+- Menú, panel del día y barra superior de cristal.
+- Íconos en tercera dimensión en las tarjetas de Aprender (`V31.icono`) y en los encabezados de cada sección (`IMG3` en `v15.js`; los dibujos de `ART` quedan como respaldo).
+- `cor31-datos.js` y `v31.js` se cargan antes de `v16.js`, que los usa. `route()` espera a que carguen todos los archivos; antes, al recargar en Aprender, fallaba un primer dibujo sin que se notara.
+
+## Versión 3.0
+
+- Diseño nuevo con paisaje según la hora y el clima (`cielo.js`, `cielo-datos.js`), Personalizar, menú, panel del día y seis botones animados (`v30.js`, `v30.css`, `img/v30`). Aprender en tres grupos.
 
 ## Versión 2.3.2
 

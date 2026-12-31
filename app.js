@@ -9,13 +9,14 @@ const store={
   get(k,d){try{const v=localStorage.getItem('ekg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('ekg_'+k,JSON.stringify(v))}catch(e){}}
 };
-const VERSION='Versión 3.0';
+const VERSION='Versión 3.1';
 const AVISO='EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reemplaza la valoración de un médico, el juicio clínico ni los protocolos de tu hospital. Ante cualquier decisión sobre un paciente, consulta a un profesional de la salud.';
 /* Versión 1.9: el escáner se retiró. Mientras no regrese, se borra lo que haya guardado en el dispositivo (claves ekg_esc_ y base ekg_escaner). */
 setTimeout(()=>{if(typeof Escaner!=='undefined')return;try{if(localStorage.getItem('ekg_esc_limpio'))return;Object.keys(localStorage).filter(k=>k.startsWith('ekg_esc_')).forEach(k=>localStorage.removeItem(k));if(window.indexedDB)indexedDB.deleteDatabase('ekg_escaner');localStorage.setItem('ekg_esc_limpio','1')}catch(e){}},0);
 const VISITANTE_PREVIO=(()=>{try{return localStorage.getItem('ekg_theme')!==null}catch(e){return false}})();
 /* Novedades: la primera es la versión actual. Se muestran en la pestañita de «Nueva actualización». */
 const NOVEDADES=[
+['Versión 3.1',['Corazón nuevo en Aprender: anatómico, en tercera dimensión, con el impulso eléctrico que lo recorre desde el nodo sinusal hasta las fibras de Purkinje.','Tócalo para verlo en grande, con dos vistas: Conducción y Anatomía. Cada nombre se señala en el corazón y te explica qué hace.','El menú, el panel del día y la barra de arriba ahora son de cristal, como los botones del inicio.','Íconos e ilustraciones en tercera dimensión en las tarjetas de Aprender y en los encabezados de cada sección.']],
 ['Versión 3.0',['Diseño nuevo, de la misma familia que GECHIEN: un paisaje de playa y cerros en movimiento, donde el sol, la luna y las nubes siguen la hora y el clima de tu ubicación.','Botón Personalizar en el inicio: elige mar y cerros, solo cerros o solo playa, y si quieres los botones de vidrio, sólidos o solo con el ícono.','Seis botones con íconos en tercera dimensión que se animan al tocarlos: Aprender, Monitor, Atlas de ritmos, Casos clínicos, Práctica y Mi avance.','Menú a la izquierda con todas las secciones, y panel del día a la derecha con tu avance, el ritmo del día, tus repasos y la frase.','«Continuar donde te quedaste» te regresa a tu última lección.','Aprender ordenado en tres grupos: Estudiar, Practicar y Consultar. El contenido y el monitor siguen igual.','Corrección: el fondo de estrellas ya no se queda congelado.']],
 ['Versión 2.3.2',['Corrección: a veces la app se quedaba en la pantalla del búho al abrirla. La letra ahora viene dentro de la app.']],
 ['Versión 2.3.1',['Regresa al inicio el botón «Cómo usar la app y sugerencias», que se había perdido en la versión 2.2. Ahí están las instrucciones de toda la app y el nuevo apartado de Sugerencias.']],
@@ -177,6 +178,7 @@ function vGuia(){return`<a class="back rise" href="#inicio">${svgI('back',18)}In
 /* ---------- Navegación ---------- */
 let current='';
 function route(){
+ if(document.readyState==='loading')return;/* faltan archivos por cargar: WEL.init dibuja la primera pantalla al terminar */
  const h=(location.hash||'#inicio').slice(1)||'inicio';
  const app=$('#app');
  const hasMon=typeof Monitor!=='undefined';

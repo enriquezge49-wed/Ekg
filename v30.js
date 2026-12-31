@@ -51,7 +51,7 @@ const GRUPOS=[['Estudiar',['fundamentos','pasos','atlas','algoritmos','variantes
 function grupos(){const puestos=new Set(GRUPOS.flatMap(g=>g[1])),D=V21.datos(),r=repasos();
  const av=id=>{const T=D.temas.filter(x=>id==='atlas'?x.t.grupo:id==='algoritmos'?x.t.cap==='alg':!!x.t.cap&&(x.t.cap===id||x.t.cap.startsWith(id+'/')));return T.length?Math.round(T.reduce((a,x)=>a+x.lec,0)/T.length):null};
  return GRUPOS.map(([t,ids],g)=>{const L=ids.map(id=>APRENDER.find(x=>x.id===id)).filter(Boolean);if(g===2)L.push(...APRENDER.filter(x=>!puestos.has(x.id)));
-  return`<h2 class="gt30">${t}</h2><div class="gr30">${L.map(s=>{const p=g===0?av(s.id):null;return`<a class="ap30" data-ap="${s.id}" href="#aprender/${s.id}"><span class="sq30">${svgI(s.ic,23)}</span><span class="tx30"><b>${s.t}</b><small>${s.d}</small>${p!=null?`<span class="pt30" role="img" aria-label="${p} por ciento leído"><i style="width:${p}%"></i></span>`:''}${s.id==='errores'&&r?`<em>${r} para hoy</em>`:''}</span>${svgI('flecha',18)}</a>`}).join('')}</div>`}).join('')}
+  return`<h2 class="gt30">${t}</h2><div class="gr30">${L.map(s=>{const p=g===0?av(s.id):null;return`<a class="ap30" data-ap="${s.id}" href="#aprender/${s.id}">${V31.icono(s.id)?`<span class="sq30 i31">${V31.icono(s.id)}</span>`:`<span class="sq30">${svgI(s.ic,23)}</span>`}<span class="tx30"><b>${s.t}</b><small>${s.d}</small>${p!=null?`<span class="pt30" role="img" aria-label="${p} por ciento leído"><i style="width:${p}%"></i></span>`:''}${s.id==='errores'&&r?`<em>${r} para hoy</em>`:''}</span>${svgI('flecha',18)}</a>`}).join('')}</div>`}).join('')}
 
 /* ---------- Menú, panel y barra inferior ---------- */
 const crea=(t,c,id)=>{const e=document.createElement(t);e.className=c;e.id=id;document.body.appendChild(e);return e};

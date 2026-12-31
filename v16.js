@@ -105,97 +105,6 @@ const ondaArt=`<svg class="card-art onda16" viewBox="0 0 220 110" aria-hidden="t
 
 const escArt=`<svg class="card-art" viewBox="0 0 220 120" aria-hidden="true"><g transform="rotate(-4 110 60)"><rect x="34" y="20" width="152" height="80" rx="7" class="fp" stroke="color-mix(in srgb,var(--c) 40%,transparent)" stroke-width="1.6"/><path d="M34 40H186M34 60H186M34 80H186M64 20V100M94 20V100M124 20V100M154 20V100" stroke="color-mix(in srgb,var(--c) 18%,transparent)" stroke-width="1"/><path class="k a-draw" d="M42 66H62L67 61L72 66H77L82 40L88 80L92 66H104Q111 56 118 66H126L131 61L136 66H141L146 40L152 80L156 66H178"/></g><path class="k" d="M22 34V20A10 10 0 0 1 32 10H46M174 10H188A10 10 0 0 1 198 20V34M198 86V100A10 10 0 0 1 188 110H174M46 110H32A10 10 0 0 1 22 100V86" style="stroke-width:4"/><g class="ea-luz"><path d="M28 28H192" stroke="var(--c)" stroke-width="3" stroke-linecap="round"/><path d="M28 28H192V16H28Z" fill="var(--c)" opacity=".13"/></g></svg>`;
 
-/* ---------- Corazón anatómico con el sistema de conducción ---------- */
-const CORAZON=`<svg class="anat-svg" viewBox="0 0 400 420" role="img" aria-label="Corazón en vista anterior con el sistema de conducción">
-<defs>
- <radialGradient id="hRV" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="#e0656a"/><stop offset=".45" stop-color="#b52f37"/><stop offset="1" stop-color="#6a0f18"/></radialGradient>
- <radialGradient id="hLV" cx=".3" cy=".35" r=".85"><stop offset="0" stop-color="#b9373e"/><stop offset=".55" stop-color="#861720"/><stop offset="1" stop-color="#43070e"/></radialGradient>
- <radialGradient id="hRA" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#d9585e"/><stop offset=".6" stop-color="#9e2430"/><stop offset="1" stop-color="#5a0d16"/></radialGradient>
- <radialGradient id="hAur" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e46a6f"/><stop offset="1" stop-color="#8c1c26"/></radialGradient>
- <linearGradient id="hAo" x1="0" x2="1"><stop offset="0" stop-color="#7e1d27"/><stop offset=".35" stop-color="#d8676c"/><stop offset=".6" stop-color="#c1454d"/><stop offset="1" stop-color="#6c1420"/></linearGradient>
- <linearGradient id="hPa" x1="0" x2="1"><stop offset="0" stop-color="#2c3d82"/><stop offset=".4" stop-color="#7d8fd6"/><stop offset=".65" stop-color="#5468b6"/><stop offset="1" stop-color="#25336e"/></linearGradient>
- <linearGradient id="hVc" x1="0" x2="1"><stop offset="0" stop-color="#22306a"/><stop offset=".4" stop-color="#6a7cc4"/><stop offset="1" stop-color="#1f2b5f"/></linearGradient>
- <filter id="hTex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.18"/><feComposite in2="SourceGraphic" operator="in"/></filter>
- <filter id="hBlur"><feGaussianBlur stdDeviation="6"/></filter><filter id="hBlur2"><feGaussianBlur stdDeviation="2.2"/></filter>
- <filter id="hGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <clipPath id="hBody"><path d="M128 150C102 156 88 182 90 210C92 240 102 262 116 280C150 318 222 352 290 368C308 372 322 362 326 346C338 300 342 252 330 214C322 190 306 174 288 168C250 156 196 150 160 146C148 145 136 147 128 150Z"/></clipPath>
-</defs>
-<ellipse cx="215" cy="392" rx="120" ry="14" fill="#000" opacity=".35" filter="url(#hBlur)"/>
-<g class="an-vasos">
- <g fill="none" stroke-linecap="round">
-  <path d="M196 54V6M228 44V4M258 50L270 6" stroke="#5e1019" stroke-width="20"/><path d="M196 54V6M228 44V4M258 50L270 6" stroke="url(#hAo)" stroke-width="15"/>
-  <path d="M190 52V8M222 42V6M252 50L262 8" stroke="#f3a3a6" stroke-width="3" opacity=".45" filter="url(#hBlur2)"/>
-  <path d="M178 178C172 124 166 84 186 58C206 32 258 28 282 50C298 64 302 88 300 124" stroke="#5e1019" stroke-width="46"/>
-  <path d="M178 178C172 124 166 84 186 58C206 32 258 28 282 50C298 64 302 88 300 124" stroke="url(#hAo)" stroke-width="40"/>
-  <path d="M166 160C162 118 160 86 178 62C196 40 240 32 268 44" stroke="#f6b3b5" stroke-width="7" opacity=".5" filter="url(#hBlur2)"/>
-  <path d="M248 106C226 98 198 100 168 110" stroke="#1d275a" stroke-width="26"/><path d="M248 106C226 98 198 100 168 110" stroke="url(#hVc)" stroke-width="21"/>
-  <path d="M134 22V158" stroke="#18224f" stroke-width="36" stroke-linecap="butt"/><path d="M134 22V158" stroke="url(#hVc)" stroke-width="31" stroke-linecap="butt"/>
-  <path d="M127 26V150" stroke="#aebcf0" stroke-width="5" opacity=".4" filter="url(#hBlur2)" stroke-linecap="butt"/>
-  <ellipse cx="134" cy="22" rx="15.5" ry="5" fill="#141c45" stroke="none"/>
- </g>
- <g fill="none" stroke-linecap="round">
-  <path d="M216 184C212 150 218 122 238 106C254 94 276 92 296 100C314 106 330 114 346 126" stroke="#1b2658" stroke-width="44"/>
-  <path d="M216 184C212 150 218 122 238 106C254 94 276 92 296 100C314 106 330 114 346 126" stroke="url(#hPa)" stroke-width="38"/>
-  <path d="M206 170C204 142 212 120 230 106C246 96 264 94 282 96" stroke="#c9d3ff" stroke-width="6" opacity=".45" filter="url(#hBlur2)"/>
-  <ellipse cx="352" cy="130" rx="8" ry="19" transform="rotate(-50 352 130)" fill="#151d48"/>
- </g>
-</g>
-<g class="an-cor">
- <path d="M128 150C102 156 88 182 90 210C92 240 102 262 116 280C150 318 222 352 290 368C308 372 322 362 326 346C338 300 342 252 330 214C322 190 306 174 288 168C250 156 196 150 160 146C148 145 136 147 128 150Z" fill="url(#hLV)"/>
- <g clip-path="url(#hBody)">
-  <path class="an-vd" d="M150 158C180 154 230 160 262 172C264 220 270 270 282 318C287 338 291 352 292 366C240 352 170 322 122 286C136 262 146 232 150 206C152 188 152 172 150 158Z" fill="url(#hRV)"/>
-  <path class="an-ad" d="M128 150C102 156 88 182 90 210C92 240 102 262 120 284C138 262 148 234 152 206C154 186 152 168 146 156C140 151 134 150 128 150Z" fill="url(#hRA)"/>
-  <g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.2">
-   <path d="M160 180C190 200 222 240 248 300M170 176C200 196 236 236 262 296M182 172C214 192 248 234 272 290M150 200C176 230 208 270 236 316M146 226C168 254 196 290 220 326"/>
-   <path d="M276 190C300 220 316 260 320 300M286 186C306 214 324 252 328 290M272 210C292 246 304 286 304 330"/>
-  </g>
-  <rect width="400" height="420" filter="url(#hTex)" opacity=".5"/>
-  <ellipse cx="205" cy="215" rx="42" ry="26" fill="#ffd2d4" opacity=".28" filter="url(#hBlur)"/>
-  <ellipse cx="112" cy="196" rx="12" ry="22" fill="#ffd2d4" opacity=".22" filter="url(#hBlur)"/>
-  <path d="M300 200C318 240 324 290 312 344" stroke="#000" stroke-opacity=".28" stroke-width="18" fill="none" filter="url(#hBlur)"/>
- </g>
- <g class="an-surcos" fill="none" stroke-linecap="round">
-  <path d="M168 168C156 196 150 230 140 258C132 278 122 290 112 294" stroke="#e6c46b" stroke-width="13" opacity=".85"/>
-  <path d="M262 174C264 220 270 270 282 318C288 340 292 356 294 368" stroke="#e6c46b" stroke-width="14" opacity=".85"/>
-  <path d="M266 232C284 242 300 254 312 272" stroke="#e6c46b" stroke-width="8" opacity=".7"/>
-  <path d="M168 168C156 196 150 230 140 258C132 278 122 290 112 294M140 260C162 282 192 302 222 316" stroke="#b81f26" stroke-width="5"/>
-  <path d="M168 168C156 196 150 230 140 258" stroke="#ff9b9b" stroke-width="1.6" opacity=".7"/>
-  <path d="M264 174C266 220 272 270 284 318C290 340 293 356 295 368M268 232C286 242 302 254 314 272M266 200C250 210 234 222 222 238" stroke="#b81f26" stroke-width="5"/>
-  <path d="M265 176C267 220 273 268 285 314" stroke="#ff9b9b" stroke-width="1.6" opacity=".7"/>
-  <path d="M255 182C257 226 261 274 274 320C278 336 282 350 285 362" stroke="#34529e" stroke-width="4.2"/>
- </g>
- <path d="M142 150C150 138 170 140 178 152C184 164 176 176 166 180C156 184 146 178 142 170C138 162 138 156 142 150Z" fill="url(#hAur)"/>
- <path d="M150 158C158 152 168 154 172 162" stroke="#fff" stroke-opacity=".2" stroke-width="3" fill="none" filter="url(#hBlur2)"/>
- <path d="M266 168C272 152 294 150 306 160C314 168 310 180 300 184C290 188 278 186 270 180C264 176 263 172 266 168Z" fill="url(#hAur)"/>
- <path d="M300 168C298 178 292 182 284 182" stroke="#000" stroke-opacity=".25" stroke-width="2" fill="none"/>
- <path d="M200 186C198 172 202 164 216 162C226 162 232 172 232 184" fill="url(#hPa)"/>
- <path d="M104 272L128 286L124 314L98 302Z" fill="url(#hVc)"/>
-</g>
-<g class="cs" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#hGlow)">
- <path class="cs-at" pathLength="1" d="M140 160C150 190 168 214 196 232"/>
- <path class="cs-at" pathLength="1" d="M140 160C176 158 230 160 282 172"/>
- <path class="cs-at" pathLength="1" d="M140 160C128 190 128 220 160 228C176 232 188 232 196 232"/>
- <path class="cs-hv" pathLength="1" d="M196 232L216 254"/>
- <path class="cs-rr" pathLength="1" d="M216 254C204 280 190 302 178 322"/>
- <path class="cs-rr" pathLength="1" d="M216 254C238 272 262 298 280 332"/>
- <path class="cs-rr" pathLength="1" d="M218 258C250 268 290 282 314 304"/>
- <path class="cs-pk" pathLength="1" d="M178 322L160 316M178 322L170 340M178 322L192 336M280 332L270 350M280 332L292 352M280 332L300 330M314 304L318 326M314 304L326 300M314 304L302 318"/>
- <circle class="cs-sa" cx="140" cy="160" r="6"/><circle class="cs-av" cx="196" cy="232" r="5"/>
-</g>
-<g class="an-lab" font-size="11" font-weight="600">
- <g><path d="M140 160L70 128"/><circle cx="140" cy="160" r="2"/><text x="8" y="124">Nodo sinusal</text></g>
- <g><path d="M196 232L112 238"/><circle cx="196" cy="232" r="2"/><text x="8" y="232">Nodo</text><text x="8" y="245">auriculoventricular</text></g>
- <g><path d="M208 246L340 202"/><text x="394" y="200" text-anchor="end">Haz de His</text></g>
- <g><path d="M188 302L80 334"/><text x="8" y="338">Rama derecha</text></g>
- <g><path d="M262 300L330 252"/><text x="394" y="248" text-anchor="end">Rama izquierda</text></g>
- <g><path d="M300 330L340 346"/><text x="394" y="350" text-anchor="end">Purkinje</text></g>
- <g class="an-lab2"><text x="176" y="16" text-anchor="end">Aorta</text><text x="394" y="66" text-anchor="end">Tronco</text><text x="394" y="79" text-anchor="end">pulmonar</text><text x="108" y="40" text-anchor="end">Vena cava</text><text x="108" y="53" text-anchor="end">superior</text></g>
-</g>
-</svg>`;
-function anatHTML(){return`<figure class="anat rise" style="--i:2" id="anat" tabindex="0" role="button" aria-pressed="false" aria-label="Corazón con el sistema de conducción. Toca para ver los nombres.">${CORAZON}<figcaption>Toca para ver los nombres</figcaption></figure>`}
-function wireAnat(){const f=$('#anat');if(!f)return;const t=()=>{const on=f.classList.toggle('lab');f.setAttribute('aria-pressed',on);$('figcaption',f).textContent=on?'Toca para ocultar los nombres':'Toca para ver los nombres'};
- f.onclick=t;f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}}
-
 /* ---------- Aprender: encabezado con el corazón y recorrido completo ---------- */
 const TOUR_TX={
  fundamentos:'Empieza aquí si vas de cero: el papel, las 12 derivaciones y sus caras, dónde van los electrodos, cada onda del latido y los electrolitos.',
@@ -218,13 +127,13 @@ function tourSteps(){const s=[{t:'Aprender a leer',d:'Aquí está toda la teorí
  APRENDER.forEach((a,i)=>s.push({sel:`[data-ap="${a.id}"]`,t:a.t,d:TOUR_TX[a.id]||a.d}));
  s.push({sel:'#tourBtn',t:'Cuando quieras',d:'Repite este recorrido desde aquí.'});return s}
 store.set('tour_aprender',true);
-vAprender=function(){setTimeout(()=>{wireAnat();cardFx();setTimeout(()=>tour('aprender16',tourSteps()),500)},0);
+vAprender=function(){setTimeout(()=>{V31.wire();cardFx();setTimeout(()=>tour('aprender16',tourSteps()),500)},0);
  return`<a class="back rise" href="#inicio">${svgI('back',18)}Inicio</a>
  <div class="pg-head h1 apr16"><div class="pg-txt"><h1 class="rise" style="--i:1">Aprender a leer</h1>
- <p class="lead rise" style="--i:2">De lo básico a lo práctico. Si empiezas de cero, sigue el orden de «Estudiar».</p>${EX.campoHTML()}</div>${anatHTML()}</div>
+ <p class="lead rise" style="--i:2">De lo básico a lo práctico. Si empiezas de cero, sigue el orden de «Estudiar».</p>${EX.campoHTML()}</div>${V31.html()}</div>
  ${EX.semanaHTML()}
  ${V30.grupos()}
  <div class="links rise" style="--i:11"><button class="pill ghost" id="tourBtn" onclick="tour('aprender16',V16.tourSteps(),true)">${svgI('help',18)}Ver el recorrido</button></div>`};
 
-return{editarNombre,nombre,tourSteps,actualizar,ciudad,wireClima,WMO,esc,CORAZON}})();
+return{editarNombre,nombre,tourSteps,actualizar,ciudad,wireClima,WMO,esc}})();
 window.V16=V16;

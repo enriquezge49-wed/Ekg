@@ -1,0 +1,51 @@
+/* GECHIEN: EKG · versión 3.1: barras de cristal y corazón en tercera dimensión.
+   Realizado por Dr. Genaro Chicatti Enríquez · Colaborador: Dr. Juvenal Rasgado Gurrion */
+/* ---------- Barras de cristal: el mismo vidrio de los botones, apenas más oscuro para que se lea ---------- */
+:root.cie .x30.pan30,:root.cie .bar{--solid:transparent;--ink:#fff;--ink2:rgba(255,255,255,.88);--azt:#b5dbff;--line:rgba(255,255,255,.16);--caja:rgba(255,255,255,.13);color:#fff;
+ background:rgba(12,38,80,.52);border-color:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(16px) saturate(145%);backdrop-filter:blur(16px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 40px rgba(0,10,34,.22)}
+:root.dark.cie .x30.pan30,:root.dark.cie .bar{background:rgba(9,17,38,.48);border-color:rgba(255,255,255,.17)}
+html:not(.cie) .pan30,.hub30:not(.cie) .bar{background:rgba(255,255,255,.62);--caja:rgba(10,40,90,.07);border-color:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:inset 0 1px 0 #fff,0 12px 34px rgba(20,50,110,.10)}
+html.dark:not(.cie) .pan30,.dark.hub30:not(.cie) .bar{background:rgba(44,58,92,.34);--caja:rgba(255,255,255,.085);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 34px rgba(0,0,0,.3)}
+.cie .bar .ib,.cie .bar .logo{color:#fff}.cie .bar .ib[aria-expanded=true]{color:#fff;background:rgba(255,255,255,.16)}.cie .bar .logotx small{color:rgba(255,255,255,.86)}
+.pan30 .bx30{border:1px solid rgba(255,255,255,.10)}.cie .ring30 .v{stroke:#8cc6ff}
+.lk30.on{background:color-mix(in srgb,var(--az) 88%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+@media(hover:hover){.cie .lk30:not(.on):hover{background:rgba(255,255,255,.12)}}
+/* Encimados al contenido (celular, tableta vertical y lecciones) el cristal es más denso */
+@media(max-width:1039px){:root.cie .x30.pan30{background:rgba(12,38,80,.82)}:root.dark.cie .x30.pan30{background:rgba(9,17,38,.82)}html:not(.cie) .pan30{background:rgba(250,252,255,.88)}html.dark:not(.cie) .pan30{background:rgba(20,26,44,.86)}}
+html:not(.hub30):not(.cie) .pan30{background:rgba(250,252,255,.88)}html.dark:not(.hub30):not(.cie) .pan30{background:rgba(20,26,44,.86)}
+/* Modo ahorro o equipos sin desenfoque: mismo color, sin efecto */
+.nob .pan30,.ahorro .pan30,.nob .bar,.ahorro .bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root.nob.cie .x30.pan30,:root.ahorro.cie .x30.pan30,:root.nob.cie .bar,:root.ahorro.cie .bar{background:rgba(9,24,54,.68)!important}@media(max-width:1039px){:root.nob.cie .x30.pan30,:root.ahorro.cie .x30.pan30{background:rgba(9,24,54,.97)!important}}
+.nob:not(.cie) .pan30,.ahorro:not(.cie) .pan30{background:rgba(250,252,255,.97)}.nob.dark:not(.cie) .pan30,.ahorro.dark:not(.cie) .pan30{background:rgba(20,24,36,.97)}
+/* ---------- Íconos en tercera dimensión ---------- */
+.sq30.i31{width:68px;height:68px;margin:-6px 0 -6px -6px;background:none;border-radius:0}.sq30.i31 img{display:block;width:100%;height:100%;filter:drop-shadow(0 7px 7px rgba(0,8,30,.28));transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
+@media(hover:hover){.ap30:hover .i31 img{transform:translateY(-3px) scale(1.07) rotate(-3deg)}}.ap30:active .i31 img{transform:scale(.92)}
+/* ---------- Corazón ---------- */
+.anat{overflow:visible;background:none;box-shadow:none;border-radius:32px;width:clamp(230px,31vw,350px)}
+.anat::before{content:"";position:absolute;inset:4% 0 6%;border-radius:50%;background:radial-gradient(closest-side,rgba(74,120,255,.34),rgba(210,40,90,.12) 62%,transparent)}
+.anat canvas{position:relative;display:block;width:100%;height:auto;aspect-ratio:400/432;filter:drop-shadow(0 18px 18px rgba(0,8,30,.34))}
+.anat .fl31{display:block;animation:fl31 5.5s ease-in-out infinite}@keyframes fl31{0%,100%{transform:translateY(3px)}50%{transform:translateY(-5px)}}
+.ahorro .fl31{animation:none}
+.anat figcaption{position:static;width:max-content;max-width:100%;margin:2px auto 0;padding:7px 14px;border-radius:99px;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+@media(max-width:600px){.anat{width:min(74vw,290px);max-width:none}.anat figcaption{font-size:13px}}
+@media(min-width:1040px){.hub30.pL.pR .apr16{grid-template-columns:minmax(0,1fr) 270px!important}.hub30.pL.pR .apr16 .anat{width:270px!important;max-width:270px!important}}
+/* Vista grande con nombres */
+body:has(.gr31) #upd{display:none!important}
+.gr31{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;color:#fff;background:radial-gradient(70% 60% at 50% 42%,#1c3672,#0a1430 62%,#050a1a);opacity:0;transition:opacity .3s;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.gr31.on{opacity:1}.gr31 button{font:inherit;color:inherit;border:0;cursor:pointer}
+.ca31{display:flex;align-items:center;gap:12px;flex:none}.ca31 h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.ca31 .vol31{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px 0 12px;border-radius:99px;background:#0068d6;font-weight:650}
+.sg31{display:flex;gap:4px;margin:12px auto 4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.12);flex:none}.sg31 button{min-height:44px;padding:0 20px;border-radius:99px;background:none;font-weight:600}.sg31 button[aria-pressed=true]{background:#fff;color:#0a1a3c}
+.es31{position:relative;flex:none;margin:auto;width:min(94vw,calc((100dvh - 250px)*1.62),1080px);aspect-ratio:700/432}
+.es31 canvas{position:absolute;left:21.43%;top:0;width:57.14%;height:100%;filter:drop-shadow(0 30px 30px rgba(0,0,0,.4))}.es31 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.es31 svg path{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.1;vector-effect:non-scaling-stroke;transition:stroke .2s}.es31 svg circle{fill:#fff;stroke:#0a1a3c;stroke-width:1;transition:fill .2s}.es31 svg g.on path{stroke:#ffd76a;stroke-width:2.2}.es31 svg g.on circle{fill:#ffd76a}.es31 svg text{display:none}
+.nm31 button{position:absolute;transform:translateY(-50%);min-height:44px;max-width:21%;padding:4px 2px;background:none;font-size:clamp(13px,1.35vw,17px);line-height:1.18;font-weight:600;transition:color .2s}.nm31 .iz{right:80%;text-align:right}.nm31 .de{left:80%;text-align:left}.nm31 button.on{color:#ffd76a}
+.tx31{flex:none;width:min(680px,100%);min-height:92px;margin:10px auto 0;padding:14px 18px;border-radius:22px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);font-size:16px;line-height:1.42}.tx31 b{display:block;font-size:17px;margin-bottom:2px}
+@media(max-width:700px){.es31{width:min(100%,400px);aspect-ratio:400/432;margin:6px auto}.es31 canvas{left:0;width:100%}.es31 svg path{display:none}.es31 svg text{display:block;font-size:12px;font-weight:700;fill:#0a1a3c;text-anchor:middle;dominant-baseline:central}
+ .nm31{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;flex:none}.nm31 button{position:static;transform:none;max-width:none;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.12);font-size:14px;text-align:center}.nm31 button.on{background:#ffd76a;color:#0a1a3c}.tx31{order:1;min-height:0}.gr31 .cel{order:2;margin-top:12px}.sg31 button{padding:0 16px}}
+.gr31 :focus-visible,.anat:focus-visible{outline:3px solid #6db3ff;outline-offset:2px}
+/* ---------- Ilustraciones de los encabezados en tercera dimensión ---------- */
+.arte.a31{display:flex;align-items:center;justify-content:center}
+.arte.a31 img{position:relative;display:block;height:92%;width:auto;aspect-ratio:1;filter:drop-shadow(0 12px 12px rgba(0,8,30,.26));animation:fl31 5.5s ease-in-out infinite}
+.ahorro .arte.a31 img{animation:none}
+@media(prefers-reduced-motion:reduce){.arte.a31 img,.fl31{animation:none}}
