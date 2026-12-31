@@ -9,13 +9,14 @@ const store={
   get(k,d){try{const v=localStorage.getItem('ekg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('ekg_'+k,JSON.stringify(v))}catch(e){}}
 };
-const VERSION='Versión 3.2';
+const VERSION='Versión 3.2.1';
 const AVISO='EKG es una herramienta educativa. Su contenido apoya el estudio, pero no reemplaza la valoración de un médico, el juicio clínico ni los protocolos de tu hospital. Ante cualquier decisión sobre un paciente, consulta a un profesional de la salud.';
 /* Versión 1.9: el escáner se retiró. Mientras no regrese, se borra lo que haya guardado en el dispositivo (claves ekg_esc_ y base ekg_escaner). */
 setTimeout(()=>{if(typeof Escaner!=='undefined')return;try{if(localStorage.getItem('ekg_esc_limpio'))return;Object.keys(localStorage).filter(k=>k.startsWith('ekg_esc_')).forEach(k=>localStorage.removeItem(k));if(window.indexedDB)indexedDB.deleteDatabase('ekg_escaner');localStorage.setItem('ekg_esc_limpio','1')}catch(e){}},0);
 const VISITANTE_PREVIO=(()=>{try{return localStorage.getItem('ekg_theme')!==null}catch(e){return false}})();
 /* Novedades: la primera es la versión actual. Se muestran en la pestañita de «Nueva actualización». */
 const NOVEDADES=[
+['Versión 3.2.1',['Gluconato de calcio en la hiperpotasemia: se aclara que la dosis se repite si los cambios del electrocardiograma siguen de 5 a 10 minutos después de terminarla, con su fuente.']],
 ['Versión 3.2',['Lecciones, casos y cuestionarios con el diseño del inicio: portada con el paisaje, de día en modo claro y de noche en modo oscuro, e íconos en tercera dimensión.','Una barra en la portada muestra en qué tema, caso, etapa o pregunta vas. En los casos también marca aciertos y errores.','Respuestas más grandes y fáciles de tocar, con animación al acertar o fallar.','En el celular, los números del examen general van en una sola fila que se desliza, así la pregunta queda a la vista.','El contenido médico, el monitor y tu avance siguen igual.']],
 ['Versión 3.1.1',['Corazón en grande: los 22 textos se cotejaron con bibliografía médica y cada uno muestra su fuente con enlace.','Se precisaron tres textos: vías internodales, nodo auriculoventricular y arteria coronaria derecha.','Bibliografía: se agrega la guía de hiperpotasemia de la Asociación Renal del Reino Unido, actualizada en julio de 2026.','Gluconato de calcio en la hiperpotasemia del adulto: 30 mililitros al 10 % en 10 minutos, igual en toda la aplicación.']],
 ['Versión 3.1',['Corazón nuevo en Aprender: anatómico, en tercera dimensión, con el impulso eléctrico que lo recorre desde el nodo sinusal hasta las fibras de Purkinje.','Tócalo para verlo en grande, con dos vistas: Conducción y Anatomía. Cada nombre se señala en el corazón y te explica qué hace.','El menú, el panel del día y la barra de arriba ahora son de cristal, como los botones del inicio.','Íconos e ilustraciones en tercera dimensión en las tarjetas de Aprender y en los encabezados de cada sección.']],
